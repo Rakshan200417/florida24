@@ -7,7 +7,15 @@ export default async function TopNewsGrid() {
   let dbArticles = await getArticlesByPlacement("Home - A+ Section", 4);
 
   const fallbackArticles = [
-      { id: 991, title: "‘Don’t take this one for granted’: New Hampshire Democrats brace for a tough Senate race", slug: "dont-take-this-one-for-granted", writer_name: "LISA KASHINSKY", category: "Congress", image: "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1400&q=80" },
+      {
+        id: 991,
+        title: "‘Don’t take this one for granted’: New Hampshire Democrats brace for a tough Senate race",
+        slug: "dont-take-this-one-for-granted",
+        writer_name: "LISA KASHINSKY",
+        category: "Congress",
+        image: "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1400&q=80",
+        deck: "Sweeping rules would prohibit algorithmic profiling of teenage consumers and impose mandatory third-party audit standards across national digital platforms."
+      },
       { id: 992, title: "Susan Collins says the White House has ‘underestimated’ impact of Canada tariffs", slug: "susan-collins-tariffs", writer_name: "WRITER", category: "Congress", image: "https://images.unsplash.com/photo-1572949645841-094f3a9c4c94?auto=format&fit=crop&w=1200&q=80" },
       { id: 993, title: "Trump hits back at Canada with import bans, more tariff hikes", slug: "trump-canada-bans", writer_name: "WRITER", category: "Economy", image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1200&q=80" },
       { id: 994, title: "‘Very Hard to See How This Ends’", slug: "hard-to-see-how-this-ends", writer_name: "WRITER", category: "World", image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80" }
@@ -27,7 +35,8 @@ export default async function TopNewsGrid() {
     mainStory?.excerpt ||
     mainStory?.deck ||
     mainStory?.description ||
-    (mainStory?.content ? mainStory.content.replace(/<[^>]*>/g, "").substring(0, 160) + "..." : "");
+    (mainStory?.content ? mainStory.content.replace(/<[^>]*>/g, "").substring(0, 160) + "..." : "") ||
+    "Sweeping rules would prohibit algorithmic profiling of teenage consumers and impose mandatory third-party audit standards across national digital platforms.";
 
   return (
     <div className="w-full font-sans">
