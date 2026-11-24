@@ -92,7 +92,7 @@ export default function AdvertisePage() {
       <div className="w-full relative overflow-hidden bg-gray-900 select-none h-[calc(100vh-130px)] min-h-[500px]">
         <img
           src="/images/press-banner.webp"
-          alt="Washington Global Times News Broadcast Banner"
+          alt="Florida 24 News Broadcast Banner"
           className="w-full h-full object-cover object-center block"
         />
       </div>
@@ -109,7 +109,7 @@ export default function AdvertisePage() {
             </div>
 
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              The Washington Global Times reaches an influential global audience of corporate executives, investors, policy makers, and thought leaders. Position your brand alongside premium financial journalism and global reporting.
+              Florida 24 reaches an influential audience of corporate executives, investors, policy makers, and community leaders across Florida and beyond. Position your brand alongside premium regional journalism, breaking news, and in-depth reporting.
             </p>
 
             <div className="space-y-6 pt-2">
@@ -147,7 +147,7 @@ export default function AdvertisePage() {
 
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-gray-900">
-                    Washington Global Times Magazine
+                    Florida 24 Magazine
                   </h4>
                   <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5 leading-relaxed">
                     Reserve a premium print or digital full-page ad placement inside our quarterly business magazine.
@@ -257,7 +257,7 @@ export default function AdvertisePage() {
                       <option value="Publish Company Article">Publish Company Article</option>
                       <option value="Publish CEO Profile">Publish CEO Profile</option>
                       <option value="Report News">Report News</option>
-                      <option value="Washington Global Times Magazine">Washington Global Times Magazine</option>
+                      <option value="Florida 24 Magazine">Florida 24 Magazine</option>
                     </select>
                   </div>
                 </div>

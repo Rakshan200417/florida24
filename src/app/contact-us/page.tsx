@@ -87,7 +87,7 @@ export default function ContactUsPage() {
       <div className="w-full relative overflow-hidden bg-gray-900 select-none h-[calc(100vh-130px)] min-h-[500px]">
         <img
           src="/images/press-banner.webp"
-          alt="Washington Global Times News Broadcast Banner"
+          alt="Florida 24 News Broadcast Banner"
           className="w-full h-full object-cover object-center block"
         />
       </div>
@@ -98,7 +98,7 @@ export default function ContactUsPage() {
           <div className="lg:col-span-5 space-y-8">
             <div>
               <h1 className="text-3xl sm:text-4xl font-serif font-black tracking-tight text-[#111] leading-tight">
-                Washington Global Times
+                Florida 24
               </h1>
               <div className="w-16 h-1 bg-[#ce1126] mt-3" />
             </div>
@@ -108,9 +108,11 @@ export default function ContactUsPage() {
                 HEADQUARTERS ADDRESS
               </h3>
               <p className="text-base sm:text-lg font-bold text-gray-900 leading-snug">
-                2316 Eastgate St #160
+                Florida 24 News Network LLC
                 <br />
-                Walla Walla, Washington (WA) 99362
+                100 SE 2nd Street, Suite 2000
+                <br />
+                Miami, Florida (FL) 33131
                 <br />
                 United States
               </p>
@@ -121,10 +123,10 @@ export default function ContactUsPage() {
                 GENERAL INQUIRIES
               </h3>
               <a
-                href="mailto:Info@Washington-times.com"
+                href="mailto:contact@florida24.com"
                 className="text-base sm:text-lg font-bold text-blue-600 hover:text-blue-800 transition-colors block"
               >
-                Info@Washington-times.com
+                contact@florida24.com
               </a>
             </div>
           </div>

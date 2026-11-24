@@ -22,6 +22,8 @@ const config: Config = {
       fontFamily: {
         serif: ["Georgia", "Cambria", "Times New Roman", "Times", "serif"],
         sans: ["Arial", "Helvetica", "sans-serif"],
+        author: ["'Encercle Sans Cir'", "-apple-system", "BlinkMacSystemFont", "'Segoe UI'", "Roboto", "sans-serif"],
+        georgia: ["Georgia", "Cambria", "'Times New Roman'", "Times", "serif"],
       },
     },
   },

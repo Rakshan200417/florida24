@@ -1201,7 +1201,7 @@ export default function AdminDashboard() {
                   disabled={userModalState === "edit"}
                   onChange={e => setUserForm({...userForm, email: e.target.value})}
                   className="w-full border border-gray-200 rounded-none px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ce1126] focus:border-transparent transition-all disabled:bg-gray-50 disabled:text-gray-500"
-                  placeholder="e.g. richard@washington.com"
+                  placeholder="e.g. richard@florida24.com"
                   required
                 />
               </div>

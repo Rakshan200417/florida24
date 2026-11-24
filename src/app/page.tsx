@@ -33,51 +33,53 @@ export default async function Home() {
           <AdvertisementSlot variant="banner" dimensions="970 x 250" className="!my-0" />
         </div>
 
-        <main id="newsfeed" className="flex-1 max-w-[1440px] w-[98%] xl:w-[95%] 2xl:w-[1440px] mx-auto mt-6 lg:mt-10 mb-10 lg:mb-14 px-4 lg:px-8 pt-6 lg:pt-8 pb-16 lg:pb-20 space-y-6 bg-white shadow-2xl">
+        <main id="newsfeed" className="flex-1 max-w-[1300px] w-[94%] xl:w-[90%] 2xl:max-w-[1300px] mx-auto mt-6 lg:mt-8 mb-10 lg:mb-12 px-4 sm:px-6 lg:px-8 pt-5 lg:pt-7 pb-14 lg:pb-16 space-y-6 bg-white shadow-xl">
           {/* ── TOP FOLD (Spans all the way down until the Carousel) ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_320px] gap-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
+          <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 border border-gray-200">
             {/* Left Column: Latest News Sidebar (Sticky down across both rows until Carousel) */}
-            <div className="order-2 lg:order-1 pt-4 lg:pt-0 lg:sticky lg:top-[120px] lg:self-start lg:h-fit">
+            <div className="order-2 lg:order-1 pt-0 lg:sticky lg:top-[120px] lg:self-start lg:h-fit">
               <LatestNewsList />
             </div>
 
             {/* Right 2 Columns: Upper Row + Lower Row */}
             <div className="order-1 lg:order-2 lg:col-span-2 divide-y divide-gray-200">
               {/* Upper Section: Top News (Center) & Top Stories + Sticky Ad 01 (Right) */}
-              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 pb-8">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 pb-6">
                 {/* Center: Top News & Bottom Panel */}
-                <div className="pt-4 lg:pt-0 lg:px-4">
+                <div className="pt-0">
                   <TopNewsGrid />
                   <HomeBottomPanel />
                 </div>
 
                 {/* Right: Home Right Panel with last 2 articles & Ad 01 sticky until Newsletter */}
-                <div className="pt-4 lg:pt-0 h-full relative lg:pl-4">
+                <div className="pt-0 h-full relative">
                   <HomeRightPanel />
                 </div>
               </div>
 
               {/* Lower Section: Exactly Aligned - More Top Headlines (Center) & Newsletters (Right) */}
-              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 pt-8">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
                 {/* Center: More Top Headlines */}
-                <div className="pt-4 lg:pt-0 lg:px-4">
+                <div className="pt-0">
                   <MoreTopHeadlines />
                 </div>
 
-                {/* Right: NEWSLETTERS section (aligned and slightly spaced downwards) */}
-                <div className="pt-8 lg:pt-6 lg:pl-4 flex flex-col h-full">
-                  <div className="w-full max-w-[280px] mx-auto lg:mx-0">
-                    <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#d9d9d9]">
-                      <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block"></span>
-                      <h2 className="text-[9px] font-bold tracking-[0.12em] text-[#222222] uppercase font-sans">
-                        NEWSLETTERS
-                      </h2>
-                    </div>
-                    <h3 className="text-[22px] font-bold leading-[1.1] text-[#111111] mb-2 font-sans">
+                {/* Right: NEWSLETTERS section (aligned and matching table borders) */}
+                <div className="pt-0 flex flex-col h-full">
+                  {/* Header spanning 100% of column width */}
+                  <div className="w-full flex items-center gap-2 px-4 lg:px-5 py-2.5 border-b border-gray-200">
+                    <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block"></span>
+                    <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-sans">
+                      NEWSLETTERS
+                    </h2>
+                  </div>
+
+                  <div className="px-4 lg:px-5 pt-3 pb-6 flex flex-col h-full">
+                    <h3 className="text-[20px] font-bold leading-[1.1] text-[#111111] mb-2 font-sans">
                       Playbook
                     </h3>
-                    <p className="text-[13px] leading-[1.3] text-[#333333] font-sans mb-6">
-                      The unofficial guide to official Washington, every morning and weekday afternoons.
+                    <p className="text-[13px] leading-[1.3] text-[#333333] font-sans mb-5">
+                      The essential guide to Florida news, politics, and business, every morning and weekday afternoons.
                     </p>
                     
                     <form className="space-y-4">
@@ -112,26 +114,26 @@ export default async function Home() {
           </div>
 
           {/* ── MIDDLE FOLD: Below Carousel ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_320px] gap-6 mt-8 h-full">
+          <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 mt-6 h-full border border-gray-200">
             {/* Left Column: COMPANIES + Ads */}
-            <div className="flex flex-col space-y-8 h-full">
+            <div className="flex flex-col h-full divide-y divide-gray-200">
               <LeftCategorySection category="Companies" />
               
               {/* Sticky Block for Left Column */}
-              <div className="flex-1 space-y-6 w-full tall-sticky self-start pt-6 lg:pt-8 pb-10 border-t border-gray-100 lg:border-t-0 mt-6 lg:mt-0">
-                <div className="group cursor-pointer">
+              <div className="flex-1 w-full tall-sticky self-start divide-y divide-gray-200">
+                <div className="group cursor-pointer px-3 lg:px-4 py-4">
                   <a href={`/news/${slugify("Poll: Trump's MAGA voters would stick by a candidate through the most serious of scandals")}`} className="block">
                     <div className="w-full aspect-[4/3] bg-gray-200 mb-2 overflow-hidden">
                       <img src="https://picsum.photos/seed/53/800/600" alt="News" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
                     </div>
-                    <h3 className="text-[16px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans mb-1">
+                    <h3 className="text-[15px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans mb-1">
                       Poll: Trump&apos;s MAGA voters would stick by a candidate through the most serious of scandals
                     </h3>
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-gray-500 mt-2 font-sans">BY ERIN DOHERTY</p>
+                    <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-1.5 font-author">BY ERIN DOHERTY</p>
                   </a>
                 </div>
               
-                <div className="space-y-6 lg:sticky lg:top-[calc(100vh-620px)] tall-static flex flex-col items-center pb-8">
+                <div className="space-y-6 lg:sticky lg:top-[calc(100vh-620px)] tall-static flex flex-col items-center px-3 lg:px-4 py-6 pb-8">
                   {[2, 3].map((i) => (
                     <div key={i} className="w-full flex justify-center">
                       <AdvertisementSlot variant="square" dimensions="300 x 250" label={`Ad 0${i}`} className="!my-0" />
@@ -142,7 +144,7 @@ export default async function Home() {
             </div>
 
             {/* Center Column: DYNAMIC CATEGORIES */}
-            <div className="flex flex-col lg:px-6 border-l border-r border-gray-200 h-full pb-10">
+            <div className="flex flex-col h-full divide-y divide-gray-200 pb-10">
               <MainCategorySection category="Technology" />
               <MainCategorySection category="Leadership Strategies" />
               <MainCategorySection category="Economy" />
@@ -153,7 +155,7 @@ export default async function Home() {
             </div>
 
             {/* Right Column: LEADERS, MOST READ, ECONOMY, VIDEO */}
-            <div className="flex flex-col space-y-8 h-full">
+            <div className="flex flex-col h-full divide-y divide-gray-200">
               {/* LEADERS */}
               <div className="w-full">
                 <LeftCategorySection category="Leaders" count={1} />
@@ -163,14 +165,15 @@ export default async function Home() {
               <RightListCategorySection category="" isMostRead={true} />
               {/* STARTUPS */}
               <RightListCategorySection category="Startups" />
-              {/* VIDEO */}
-              <div>
-                <RightListCategorySection category="Interview" />
-              </div>
-              {/* Sticky Block Right */}
-              <div className="flex-1 w-full space-y-6 tall-sticky self-start mt-4 lg:mt-6 pb-10 border-t border-gray-100 lg:border-t-0 pt-4 lg:pt-0">
+              {/* ECONOMY */}
+              <RightListCategorySection category="Economy" />
+              
+              <div className="px-3 lg:px-4 pt-4">
                 <HomeVideoSection />
-                
+              </div>
+
+              {/* Sticky Block Right */}
+              <div className="flex-1 w-full space-y-6 tall-sticky self-start px-3 lg:px-4 mt-4 lg:mt-6 pb-10">
                 <div className="space-y-6 lg:sticky lg:top-[calc(100vh-620px)] tall-static flex flex-col items-center pb-8">
                   {[4, 5].map((i) => (
                     <div key={i} className="w-full flex justify-center">

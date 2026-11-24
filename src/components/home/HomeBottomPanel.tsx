@@ -1,7 +1,6 @@
 import React from 'react';
 import { slugify } from '@/data/newsArticles';
 import { getArticlesByPlacement } from "@/lib/articleService";
-import { formatPublishDate } from "@/utils/dateFormatter";
 
 export default async function HomeBottomPanel() {
   let dbArticles = await getArticlesByPlacement("Home - Bottom Panel", 2);
@@ -20,23 +19,23 @@ export default async function HomeBottomPanel() {
   }
 
   return (
-    <div className="mt-6 border-t border-gray-200 pt-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="w-full border-t border-gray-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-200">
         {articles.map((article, idx) => (
-          <article key={idx} className="group cursor-pointer">
-            <a href={`/news/${slugify(article.title)}`} className="block space-y-2">
-              <div className="aspect-[16/10] overflow-hidden bg-gray-100 mb-3">
+          <article key={idx} className="group cursor-pointer px-4 lg:px-5 py-3.5">
+            <a href={`/news/${slugify(article.title)}`} className="block space-y-1.5">
+              <div className="aspect-[16/10] overflow-hidden bg-gray-100 mb-2.5">
                 <img
                   src={article.image}
                   alt={article.title}
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-[17px] lg:text-[19px] font-bold leading-[1.1] tracking-[-0.01em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[15px] lg:text-[16.5px] font-bold leading-[1.18] tracking-[-0.01em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {article.title}
               </h3>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500 mt-2 font-sans">
-                BY {article.writer_name} <span className="mx-1">|</span> {formatPublishDate(article.updated_at || article.created_at)}
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mt-1.5 font-author">
+                BY {article.writer_name}
               </p>
             </a>
           </article>

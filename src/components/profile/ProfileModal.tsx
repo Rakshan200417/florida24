@@ -40,7 +40,7 @@ export default function ProfileModal({ isOpen, onClose, onProfileUpdated }: Prof
         .then((data) => {
           if (data.profile) {
             setFullName(data.profile.full_name || parsed.name || parsed.email.split("@")[0]);
-            setBio(data.profile.bio || "New Washington Global Times subscriber via Google.");
+            setBio(data.profile.bio || "New Florida 24 subscriber via Google.");
             // Do NOT pre-fill placeholder as text value - keep as user input or empty
             setLinkedinProfile(data.profile.linkedin_profile || "");
             if (data.profile.avatar_url) {
@@ -49,7 +49,7 @@ export default function ProfileModal({ isOpen, onClose, onProfileUpdated }: Prof
           }
         })
         .catch(() => {
-          setBio("New Washington Global Times subscriber via Google.");
+          setBio("New Florida 24 subscriber via Google.");
           setLinkedinProfile("");
         });
     }

@@ -146,7 +146,7 @@ export default function AdvertiseLeads() {
             <option>Publish Company Article</option>
             <option>Publish CEO Profile</option>
             <option>Report News</option>
-            <option>Washington Global Times Magazine</option>
+            <option>Florida 24 Magazine</option>
           </select>
         </div>
       </div>

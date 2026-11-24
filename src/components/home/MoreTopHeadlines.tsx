@@ -1,6 +1,5 @@
 import React from "react";
 import { slugify } from "@/data/newsArticles";
-import { formatPublishDate } from "@/utils/dateFormatter";
 import SaveShareButtons from "@/components/common/SaveShareButtons";
 import { getArticlesByPlacement } from "@/lib/articleService";
 
@@ -57,96 +56,102 @@ export default async function MoreTopHeadlines() {
   const secondaryStories = articles.slice(2, 5);
 
   return (
-    <div className="w-full font-sans border-t border-[#d9d9d9] pt-4">
-      <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#d9d9d9]">
+    <div className="w-full font-sans">
+      {/* Header spanning 100% of column width */}
+      <div className="w-full flex items-center gap-2 px-4 lg:px-5 py-2.5 border-b border-gray-200">
         <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block" />
-        <h2 className="text-[9px] font-bold tracking-[0.12em] text-[#222222] uppercase font-sans">
+        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-sans">
           MORE TOP HEADLINES
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        {top1 && (
-          <article className="group cursor-pointer">
-            <a href={`/news/${slugify(top1.title)}`} className="block space-y-2.5">
-              <div className="aspect-[16/10] bg-gray-100 overflow-hidden">
-                <img
-                  src={top1.image}
-                  alt={top1.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <h3 className="text-[16px] lg:text-[18px] font-bold leading-[1.05] text-[#222222] group-hover:text-[#d32f2f] transition-colors tracking-tight font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
-                {top1.title}
-              </h3>
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-black text-gray-500 uppercase tracking-wider font-sans">
-                  BY {top1.writer_name} <span className="mx-1">|</span> {formatPublishDate(top1.updated_at || top1.created_at)}
-                </p>
-                <SaveShareButtons
-                  title={top1.title}
-                  slug={slugify(top1.title)}
-                  image={top1.image}
-                  category={top1.category || "News"}
-                  byline={top1.writer_name}
-                  size="sm"
-                />
-              </div>
-            </a>
-          </article>
-        )}
+      <div className="w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+          {top1 && (
+            <article className="group cursor-pointer px-4 lg:px-5 py-3.5">
+              <a href={`/news/${slugify(top1.title)}`} className="block space-y-2">
+                <div className="aspect-[16/10] bg-gray-100 overflow-hidden">
+                  <img
+                    src={top1.image}
+                    alt={top1.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <h3 className="text-[15px] lg:text-[16.5px] font-bold leading-[1.15] text-[#222222] group-hover:text-[#d32f2f] transition-colors tracking-tight font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  {top1.title}
+                </h3>
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.14em] font-author">
+                    BY {top1.writer_name}
+                  </p>
+                  <SaveShareButtons
+                    title={top1.title}
+                    slug={slugify(top1.title)}
+                    image={top1.image}
+                    category={top1.category || "News"}
+                    byline={top1.writer_name}
+                    size="sm"
+                  />
+                </div>
+              </a>
+            </article>
+          )}
 
-        {top2 && (
-          <article className="group cursor-pointer">
-            <a href={`/news/${slugify(top2.title)}`} className="block space-y-2.5">
-              <div className="aspect-[16/10] bg-gray-100 overflow-hidden">
-                <img
-                  src={top2.image}
-                  alt={top2.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <h3 className="text-[16px] lg:text-[18px] font-bold leading-[1.05] text-[#222222] group-hover:text-[#333333] transition-colors tracking-tight font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
-                {top2.title}
-              </h3>
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-black text-gray-500 uppercase tracking-wider font-sans">
-                  BY {top2.writer_name} <span className="mx-1">|</span> {formatPublishDate(top2.updated_at || top2.created_at)}
-                </p>
-                <SaveShareButtons
-                  title={top2.title}
-                  slug={slugify(top2.title)}
-                  image={top2.image}
-                  category={top2.category || "News"}
-                  byline={top2.writer_name}
-                  size="sm"
-                />
-              </div>
-            </a>
-          </article>
-        )}
+          {top2 && (
+            <article className="group cursor-pointer px-4 lg:px-5 py-3.5">
+              <a href={`/news/${slugify(top2.title)}`} className="block space-y-2">
+                <div className="aspect-[16/10] bg-gray-100 overflow-hidden">
+                  <img
+                    src={top2.image}
+                    alt={top2.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <h3 className="text-[15px] lg:text-[16.5px] font-bold leading-[1.15] text-[#222222] group-hover:text-[#333333] transition-colors tracking-tight font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  {top2.title}
+                </h3>
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.14em] font-author">
+                    BY {top2.writer_name}
+                  </p>
+                  <SaveShareButtons
+                    title={top2.title}
+                    slug={slugify(top2.title)}
+                    image={top2.image}
+                    category={top2.category || "News"}
+                    byline={top2.writer_name}
+                    size="sm"
+                  />
+                </div>
+              </a>
+            </article>
+          )}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 pb-2">
-        {secondaryStories.map((story, index) => (
-          <article key={index} className="group cursor-pointer border-t border-gray-200 pt-4">
-            <a href={`/news/${slugify(story.title)}`} className="block space-y-2.5">
-              <div className="aspect-[16/10] bg-gray-100 overflow-hidden">
-                <img
-                  src={story.image}
-                  alt={story.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <h3 className="text-[18px] lg:text-[20px] font-extrabold leading-snug text-gray-900 group-hover:text-[#d32f2f] transition-colors tracking-tight font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
-                {story.title}
-              </h3>
-              <p className="text-[10px] font-black text-gray-500 uppercase tracking-wider font-sans">
-                BY {story.writer_name}
-              </p>
-            </a>
-          </article>
-        ))}
+      {/* Secondary stories with border-t touching both vertical borders */}
+      <div className="w-full border-t border-gray-200">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+          {secondaryStories.map((story, index) => (
+            <article key={index} className="group cursor-pointer px-4 lg:px-5 py-3">
+              <a href={`/news/${slugify(story.title)}`} className="block space-y-1.5">
+                <div className="aspect-[16/10] bg-gray-100 overflow-hidden">
+                  <img
+                    src={story.image}
+                    alt={story.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <h3 className="text-[14px] lg:text-[15px] font-bold leading-snug text-gray-900 group-hover:text-[#d32f2f] transition-colors tracking-tight font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  {story.title}
+                </h3>
+                <p className="text-[9.5px] font-bold text-gray-500 uppercase tracking-[0.12em] font-author">
+                  BY {story.writer_name}
+                </p>
+              </a>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   );

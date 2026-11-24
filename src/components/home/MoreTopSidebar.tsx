@@ -73,7 +73,7 @@ export default function MoreTopSidebar() {
             </div>
 
             <p className="mt-3 text-[17px] leading-[1.1] text-[#111111] font-sans">
-              The unofficial guide to official Washington, every morning and weekday afternoons.
+              The essential guide to Florida news, politics, and business, every morning and weekday afternoons.
             </p>
 
             <div className="mt-5 space-y-4">

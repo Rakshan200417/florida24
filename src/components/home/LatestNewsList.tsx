@@ -48,45 +48,45 @@ export default async function LatestNewsList() {
   }
 
   return (
-    <aside className="w-full pr-0 lg:pr-3 font-sans">
-      {/* Section Header with Red Circle Indicator */}
-      <div className="flex items-center gap-2 pb-2 mb-3 border-b border-[#d9d9d9]">
+    <aside className="w-full font-sans">
+      {/* Section Header with Red Circle Indicator spanning 100% of column width */}
+      <div className="w-full flex items-center gap-2 px-3 lg:px-4 py-2.5 border-b border-gray-200">
         <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block"></span>
-        <h2 className="text-[10px] font-extrabold tracking-[0.12em] text-[#222222] uppercase font-sans">
+        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-sans">
           LATEST NEWS
         </h2>
       </div>
 
-      {/* News List */}
-      <div className="divide-y divide-[#e5e5e5]">
+      {/* News List spanning 100% full width with dividing lines touching vertical borders */}
+      <div className="w-full divide-y divide-gray-200">
         {displayArticles.map((item, index) => {
           const isSponsored = item.is_sponsored || (item as any).isSponsored || (item.tags && typeof item.tags === 'string' ? item.tags.includes("sponsored") : Array.isArray(item.tags) && item.tags.includes("sponsored"));
           return (
-            <article key={item.id} className="group cursor-pointer">
-              <div className="py-3 block relative">
-                <a href={`/news/${item.slug || slugify(item.title)}`} className="flex items-start gap-4">
+            <article key={item.id} className="group cursor-pointer w-full px-3 lg:px-4 py-2.5">
+              <div className="block relative">
+                <a href={`/news/${item.slug || slugify(item.title)}`} className="flex items-start gap-3">
                   <span
-                    className={`text-[11px] font-extrabold shrink-0 min-w-[24px] pt-1 ${index === 0 ? "text-[#d32f2f]" : "text-gray-500"}`}
+                    className={`text-[10.5px] font-extrabold shrink-0 min-w-[22px] pt-0.5 ${index === 0 ? "text-[#d32f2f]" : "text-gray-500"}`}
                   >
                     {getDisplayTime(index)}
                   </span>
                   <div>
-                    <h3 className="text-[15px] font-bold leading-[1.3] text-[#222222] font-sans group-hover:text-[#d32f2f] transition-colors line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                    <h3 className="text-[13.5px] sm:text-[14px] font-bold leading-[1.22] text-[#222222] font-sans group-hover:text-[#d32f2f] transition-colors line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                       {item.title}
                     </h3>
                     
-                    {/* Default timestamp (hidden on hover if sponsored) */}
-                    <p className={`text-[9px] font-bold uppercase tracking-widest text-gray-500 mt-2 font-sans ${isSponsored ? 'group-hover:hidden' : ''}`}>
-                      {formatPublishDate(item.updated_at || item.created_at)}
+                    {/* Author Byline (only author name, date/time removed) */}
+                    <p className={`text-[9px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-1 font-author ${isSponsored ? 'group-hover:hidden' : ''}`}>
+                      BY {item.writer_name || "FLORIDA 24"}
                     </p>
                     
                     {/* Hover expanded state for sponsored */}
                     {isSponsored && (
-                      <div className="hidden group-hover:block mt-3 bg-gray-50 p-3 rounded border border-gray-100 transition-all">
-                        <div className="text-[10px] font-extrabold text-[#00609d] uppercase tracking-[0.15em] mb-1 font-sans">
+                      <div className="hidden group-hover:block mt-2.5 bg-gray-50 p-2.5 rounded border border-gray-100 transition-all">
+                        <div className="text-[9.5px] font-extrabold text-[#00609d] uppercase tracking-[0.15em] mb-1 font-sans">
                           SPONSORED CONTENT
                         </div>
-                        <div className="text-[10px] text-[#767676] font-semibold font-sans">
+                        <div className="text-[9.5px] text-[#767676] font-semibold font-author">
                           Sponsored by {item.writer_name || "Partner"}
                         </div>
                       </div>

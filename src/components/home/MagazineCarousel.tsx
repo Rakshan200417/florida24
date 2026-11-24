@@ -346,7 +346,7 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
                   {article.deck}
                 </p>
               </div>
-              <p className="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider">
+              <p className="text-[9.5px] font-bold text-gray-500 uppercase tracking-[0.12em] font-author">
                 {article.writer_name ? `BY ${article.writer_name}` : article.author}
               </p>
             </a>

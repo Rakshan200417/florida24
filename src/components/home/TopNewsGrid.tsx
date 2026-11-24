@@ -2,7 +2,6 @@ import React from "react";
 import { slugify } from "@/data/newsArticles";
 import SaveShareButtons from "@/components/common/SaveShareButtons";
 import { getArticlesByPlacement } from "@/lib/articleService";
-import { formatPublishDate } from "@/utils/dateFormatter";
 
 export default async function TopNewsGrid() {
   let dbArticles = await getArticlesByPlacement("Home - A+ Section", 4);
@@ -22,30 +21,44 @@ export default async function TopNewsGrid() {
     fallbackIndex++;
   }
 
-  const mainStory = articles[0];
-  const smallStories = articles.slice(1, 4);
+  const mainStory = articles[0] as any;
+  const smallStories = articles.slice(1, 4) as any[];
+  const mainStoryDescription =
+    mainStory?.excerpt ||
+    mainStory?.deck ||
+    mainStory?.description ||
+    (mainStory?.content ? mainStory.content.replace(/<[^>]*>/g, "").substring(0, 160) + "..." : "");
 
   return (
     <div className="w-full font-sans">
-      <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#d9d9d9]">
+      {/* Header spanning 100% of column width from vertical border to vertical border */}
+      <div className="w-full flex items-center gap-2 px-4 lg:px-5 py-2.5 border-b border-gray-200">
         <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block" />
-        <h2 className="text-[9px] font-bold tracking-[0.12em] text-[#222222] uppercase font-sans">
+        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-sans">
           TOP NEWS
         </h2>
       </div>
 
-      <div className="flex flex-col gap-4">
-        {/* Main Article */}
+      <div className="w-full flex flex-col">
+        {/* Main Article with inner padding */}
         {mainStory && (
-          <article className="group cursor-pointer">
+          <article className="group cursor-pointer px-4 lg:px-5 pt-3 pb-2">
             <a href={`/news/${mainStory.slug || slugify(mainStory.title)}`} className="block">
-              <h1 className="text-[44px] sm:text-[52px] lg:text-[60px] font-bold leading-[0.95] tracking-[-0.03em] text-[#111111] group-hover:text-[#333333] transition-colors duration-150 mb-3 font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h1 className="text-[30px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.08] tracking-[-0.025em] text-[#111111] group-hover:text-[#333333] transition-colors duration-150 mb-2 font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word] pb-1.5">
                 {mainStory.title}
               </h1>
 
-              <div className="flex items-center justify-between mb-4">
-                <p className="text-[10px] font-black text-gray-500 uppercase tracking-[0.18em] font-sans">
-                  BY {mainStory.writer_name} <span className="mx-1">|</span> {formatPublishDate(mainStory.updated_at || mainStory.created_at)}
+              {/* Description comes under the Title in Georgia Regular */}
+              {mainStoryDescription && (
+                <p className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.4] text-[#2c2c2c] font-georgia-regular font-normal mb-2.5 line-clamp-3">
+                  {mainStoryDescription}
+                </p>
+              )}
+
+              {/* Author name comes under the description in Encercle Sans Cir */}
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.14em] font-author">
+                  BY {mainStory.writer_name}
                 </p>
                 <SaveShareButtons
                   title={mainStory.title}
@@ -57,7 +70,7 @@ export default async function TopNewsGrid() {
                 />
               </div>
 
-              <div className="relative w-full aspect-[16/10] overflow-hidden bg-gray-100 mb-4">
+              <div className="relative w-full aspect-[16/10] overflow-hidden bg-gray-100 mb-2">
                 <img
                   src={mainStory.image || `https://picsum.photos/seed/${mainStory.id}/1400/800`}
                   alt="Main story"
@@ -68,25 +81,32 @@ export default async function TopNewsGrid() {
           </article>
         )}
 
-        {/* Three smaller stories side-by-side */}
+        {/* Three smaller stories side-by-side with border-t touching both vertical borders */}
         {smallStories.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-[#e3e3e3] pt-4 mt-2">
-            {smallStories.map((story) => (
-              <article key={story.id} className="group cursor-pointer">
-                <a href={`/news/${story.slug || slugify(story.title)}`} className="block space-y-2">
-                  <div className="aspect-[16/10] overflow-hidden bg-gray-100">
-                    <img
-                      src={story.image || `https://picsum.photos/seed/${story.id}/800/600`}
-                      alt={story.title}
-                      className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                    />
-                  </div>
-                  <h3 className="text-[14px] lg:text-[15px] font-bold leading-[1.1] tracking-[-0.01em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
-                    {story.title}
-                  </h3>
-                </a>
-              </article>
-            ))}
+          <div className="w-full border-t border-gray-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+              {smallStories.map((story) => (
+                <article key={story.id} className="group cursor-pointer px-3.5 lg:px-4 py-3">
+                  <a href={`/news/${story.slug || slugify(story.title)}`} className="block space-y-1.5">
+                    <div className="aspect-[16/10] overflow-hidden bg-gray-100">
+                      <img
+                        src={story.image || `https://picsum.photos/seed/${story.id}/800/600`}
+                        alt={story.title}
+                        className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                    </div>
+                    <h3 className="text-[13px] lg:text-[13.5px] font-bold leading-[1.18] tracking-[-0.01em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                      {story.title}
+                    </h3>
+                    {story.writer_name && (
+                      <p className="text-[9px] font-bold text-gray-400 uppercase tracking-[0.12em] font-author">
+                        BY {story.writer_name}
+                      </p>
+                    )}
+                  </a>
+                </article>
+              ))}
+            </div>
           </div>
         )}
       </div>
