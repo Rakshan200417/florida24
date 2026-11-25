@@ -220,12 +220,15 @@ export default function SignupForm() {
                 </label>
               </div>
 
-              {/* Primary Sign Up Button */}
+              {/* Primary Create Account Button directing to /registration */}
               <button
-                type="submit"
-                className="w-full bg-[#ce1126] hover:bg-[#b00d1f] text-white font-bold py-3 text-xs tracking-wider uppercase rounded-sm shadow-md transition-all duration-200 mt-2 active:scale-[0.99]"
+                type="button"
+                onClick={() => {
+                  window.location.href = "/registration";
+                }}
+                className="w-full bg-[#ce1126] hover:bg-[#b00d1f] text-white font-bold py-3 text-xs tracking-wider uppercase rounded-sm shadow-md transition-all duration-200 mt-2 active:scale-[0.99] cursor-pointer"
               >
-                SIGN UP
+                CREATE ACCOUNT
               </button>
             </form>
 

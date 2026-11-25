@@ -184,8 +184,9 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
     displayedArticles = combined.slice(0, 12);
   }
   const [startIndex, setStartIndex] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(3);
-  const [cardWidth, setCardWidth] = useState(280);
+  const [visibleCount, setVisibleCount] = useState(4);
+  const [cardWidth, setCardWidth] = useState(260);
+  const containerRef = useRef<HTMLDivElement>(null);
   const wheelCooldownRef = useRef(0);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
@@ -193,7 +194,7 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
 
   // Get responsive visible count based on screen width
   const getResponsiveVisibleCount = () => {
-    if (typeof window === "undefined") return 3;
+    if (typeof window === "undefined") return 4;
     const width = window.innerWidth;
     if (width < 640) return 1;    // Mobile
     if (width < 1024) return 2;   // Tablet
@@ -201,28 +202,34 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
   };
 
   const getResponsiveCardWidth = () => {
-    if (typeof window === "undefined") return 280;
-    const width = Math.min(window.innerWidth, 1440);
+    const width = containerRef.current?.clientWidth || (typeof window !== "undefined" ? Math.min(window.innerWidth - 64, 1180) : 1180);
     const count = getResponsiveVisibleCount();
-    return count >= 4 ? (width - gap * (count - 1)) / count : 280;
+    return count >= 4 ? Math.floor((width - gap * (count - 1)) / count) : count === 2 ? Math.floor((width - gap) / 2) : width;
   };
 
-  // Handle window resize
+  // Handle window resize and container measurement
   useEffect(() => {
-    const handleResize = () => {
+    const updateDimensions = () => {
       const newVisibleCount = getResponsiveVisibleCount();
       setVisibleCount(newVisibleCount);
       setCardWidth(getResponsiveCardWidth());
-      setStartIndex(0); // Reset scroll position on resize
     };
 
-    // Set initial value
-    const initialCount = getResponsiveVisibleCount();
-    setVisibleCount(initialCount);
-    setCardWidth(getResponsiveCardWidth());
+    updateDimensions();
 
-    window.addEventListener("resize", handleResize, { passive: true });
-    return () => window.removeEventListener("resize", handleResize);
+    const resizeObserver = new ResizeObserver(() => {
+      updateDimensions();
+    });
+
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
+
+    window.addEventListener("resize", updateDimensions, { passive: true });
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateDimensions);
+    };
   }, []);
 
   // Total cards = articleCount (strictly 12)
@@ -250,9 +257,10 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
   const progressWidth = `${100 / totalPages}%`;
 
   return (
-    <section className="w-full my-10 font-sans">
+    <section className="w-full my-6 font-sans">
       <div
-        className="overflow-hidden"
+        ref={containerRef}
+        className="overflow-hidden w-full"
         style={{ 
           touchAction: "pan-y",
           width: "100%",
@@ -339,15 +347,16 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
                 <span className="text-[11px] font-black uppercase text-[#ce1126] tracking-wider block mb-2">
                   {article.category || article.tag || "MAGAZINE"}
                 </span>
-                <h3 className="font-sans text-[23px] font-black leading-[1.05] text-gray-900 group-hover:text-[#ce1126] transition-colors mb-3 tracking-[-0.03em] line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="font-ecoleta text-[17px] sm:text-[18px] font-bold leading-[1.2] text-gray-900 group-hover:text-[#ce1126] transition-colors mb-2.5 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {article.title}
                 </h3>
                 <p className="text-xs text-gray-600 font-sans leading-relaxed mb-4 line-clamp-2 overflow-hidden text-ellipsis break-words">
                   {article.deck}
                 </p>
               </div>
-              <p className="text-[9.5px] font-bold text-gray-500 uppercase tracking-[0.12em] font-author">
-                {article.writer_name ? `BY ${article.writer_name}` : article.author}
+              <p className="text-[9.5px] uppercase tracking-[0.12em] text-gray-500 font-author">
+                <span className="font-normal font-author">By </span>
+                <span className="font-bold font-author">{(article.writer_name || article.author || "Florida 24").replace(/^BY\s+/i, "")}</span>
               </p>
             </a>
           ))}

@@ -42,8 +42,7 @@ export default async function TopNewsGrid() {
     <div className="w-full font-sans">
       {/* Header spanning 100% of column width from vertical border to vertical border */}
       <div className="w-full flex items-center gap-2 px-4 lg:px-5 py-2.5 border-b border-gray-200">
-        <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block" />
-        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-sans">
+        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
           TOP NEWS
         </h2>
       </div>
@@ -53,7 +52,7 @@ export default async function TopNewsGrid() {
         {mainStory && (
           <article className="group cursor-pointer px-4 lg:px-5 pt-3 pb-2">
             <a href={`/news/${mainStory.slug || slugify(mainStory.title)}`} className="block">
-              <h1 className="text-[30px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.08] tracking-[-0.025em] text-[#111111] group-hover:text-[#333333] transition-colors duration-150 mb-2 font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word] pb-1.5">
+              <h1 className="text-[30px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.08] tracking-[-0.025em] text-[#111111] group-hover:text-[#333333] transition-colors duration-150 mb-2 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word] pb-1.5">
                 {mainStory.title}
               </h1>
 
@@ -66,8 +65,9 @@ export default async function TopNewsGrid() {
 
               {/* Author name comes under the description in Encercle Sans Cir */}
               <div className="flex items-center justify-between mb-3">
-                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.14em] font-author">
-                  BY {mainStory.writer_name}
+                <p className="text-[10px] text-gray-500 uppercase tracking-[0.14em] font-author">
+                  <span className="font-normal font-author">By </span>
+                  <span className="font-bold font-author">{mainStory.writer_name}</span>
                 </p>
                 <SaveShareButtons
                   title={mainStory.title}
@@ -104,12 +104,13 @@ export default async function TopNewsGrid() {
                         className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </div>
-                    <h3 className="text-[13px] lg:text-[13.5px] font-bold leading-[1.18] tracking-[-0.01em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                    <h3 className="text-[13px] lg:text-[13.5px] font-bold leading-[1.18] tracking-[-0.01em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                       {story.title}
                     </h3>
                     {story.writer_name && (
-                      <p className="text-[9px] font-bold text-gray-400 uppercase tracking-[0.12em] font-author">
-                        BY {story.writer_name}
+                      <p className="text-[9px] text-gray-400 uppercase tracking-[0.12em] font-author">
+                        <span className="font-normal font-author">By </span>
+                        <span className="font-bold font-author">{story.writer_name}</span>
                       </p>
                     )}
                   </a>

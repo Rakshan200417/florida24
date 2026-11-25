@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 import GlobalArticleLinkHandler from "@/components/common/GlobalArticleLinkHandler";
+import PrivacyConsentModal from "@/components/common/PrivacyConsentModal";
 
 
 export default function RootLayout({
@@ -35,6 +36,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-white flex flex-col text-slate-900">
         <GlobalArticleLinkHandler />
+        <PrivacyConsentModal />
         {children}
       </body>
     </html>

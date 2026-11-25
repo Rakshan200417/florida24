@@ -72,6 +72,7 @@ interface WriterEditorProps {
 }
 
 export const mainSectionCategories = [
+  "World Politics",
   "Companies",
   "Startups",
   "Markets",
@@ -83,7 +84,19 @@ export const mainSectionCategories = [
   "Interview",
 ];
 
+export const worldPoliticsSubcategories = [
+  "Congress",
+  "White House",
+  "Election",
+  "United Nations",
+];
+
 export const allAvailableSubcategories = [
+  // World Politics
+  "Congress",
+  "White House",
+  "Election",
+  "United Nations",
   // World / Regions
   "Asia",
   "Middle East",
@@ -1416,6 +1429,52 @@ setUploadSuccessMessage(null);
                     onClick={() => setIsCategoryDropdownOpen(false)}
                   ></div>
                   <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-none shadow-lg py-1 max-h-60 overflow-y-auto">
+                    {/* 1. World Politics (Click to expand accordion showing subcategories) */}
+                    <div>
+                      <div 
+                        className={`w-full text-left px-4 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${category === "World Politics" || worldPoliticsSubcategories.includes(category) ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveHoverCategory(activeHoverCategory === "World Politics" ? null : "World Politics");
+                        }}
+                      >
+                        <span>World Politics</span>
+                        <ChevronDown size={14} className={`text-gray-400 transition-transform ${activeHoverCategory === "World Politics" ? "rotate-180" : ""}`} />
+                      </div>
+
+                      {activeHoverCategory === "World Politics" && (
+                        <div className="bg-gray-50 py-1 border-y border-gray-100">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCategory("World Politics");
+                              setIsCategoryDropdownOpen(false);
+                              setSelectedSubcategories([]);
+                              setActiveHoverCategory(null);
+                            }}
+                            className={`w-full text-left px-6 py-2 text-xs transition-colors ${category === "World Politics" ? "bg-red-100 text-[#ce1126] font-bold" : "text-gray-600 hover:bg-gray-200 font-medium"}`}
+                          >
+                            All World Politics
+                          </button>
+                          {worldPoliticsSubcategories.map((sub) => (
+                            <button
+                              key={sub}
+                              type="button"
+                              onClick={() => {
+                                setCategory(sub);
+                                setIsCategoryDropdownOpen(false);
+                                setSelectedSubcategories([]);
+                                setActiveHoverCategory(null);
+                              }}
+                              className={`w-full text-left px-6 py-2 text-xs transition-colors ${category === sub ? "bg-red-100 text-[#ce1126] font-bold" : "text-gray-600 hover:bg-gray-200 font-medium"}`}
+                            >
+                              {sub}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
                     {/* 2. World (Click to expand accordion showing regions) */}
                     <div>
                       <div 
@@ -1648,6 +1707,7 @@ setUploadSuccessMessage(null);
                   <option value="Home - More Top Headlines">Home - More Top Headlines</option>
                   <option value="Home - Spotlight">Home - Spotlight</option>
                   <option value="Home - Most Read">Home - Most Read</option>
+                  <option value="Home - Editors Picks">Home - Editors Picks</option>
                 </select>
                 <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" />
               </div>

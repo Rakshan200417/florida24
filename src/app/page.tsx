@@ -13,6 +13,10 @@ import RightListCategorySection from "@/components/home/RightListCategorySection
 import HomeBottomPanel from "@/components/home/HomeBottomPanel";
 import HomeRightPanel from "@/components/home/HomeRightPanel";
 import HomeVideoSection from "@/components/home/HomeVideoSection";
+import EditorsPicks from "@/components/home/EditorsPicks";
+import UnitedStatesSection from "@/components/home/UnitedStatesSection";
+import EuropeSection from "@/components/home/EuropeSection";
+import AsiaSection from "@/components/home/AsiaSection";
 
 import { getArticlesByPlacement } from "@/lib/articleService";
 
@@ -44,7 +48,7 @@ export default async function Home() {
             {/* Right 2 Columns: Upper Row + Lower Row */}
             <div className="order-1 lg:order-2 lg:col-span-2 divide-y divide-gray-200">
               {/* Upper Section: Top News (Center) & Top Stories + Sticky Ad 01 (Right) */}
-              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 pb-6">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
                 {/* Center: Top News & Bottom Panel */}
                 <div className="pt-0">
                   <TopNewsGrid />
@@ -68,14 +72,13 @@ export default async function Home() {
                 <div className="pt-0 flex flex-col h-full">
                   {/* Header spanning 100% of column width */}
                   <div className="w-full flex items-center gap-2 px-4 lg:px-5 py-2.5 border-b border-gray-200">
-                    <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block"></span>
-                    <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-sans">
+                    <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
                       NEWSLETTERS
                     </h2>
                   </div>
 
                   <div className="px-4 lg:px-5 pt-3 pb-6 flex flex-col h-full">
-                    <h3 className="text-[20px] font-bold leading-[1.1] text-[#111111] mb-2 font-sans">
+                    <h3 className="text-[20px] font-bold leading-[1.1] text-[#111111] mb-2 font-din">
                       Playbook
                     </h3>
                     <p className="text-[13px] leading-[1.3] text-[#333333] font-sans mb-5">
@@ -99,19 +102,31 @@ export default async function Home() {
                         SIGN UP
                       </button>
                     </form>
-                    <p className="text-[8px] text-gray-500 mt-4 font-sans leading-tight">
+                    <p className="text-[11px] text-gray-600 mt-4 font-sans leading-relaxed">
                       By signing up, you acknowledge and agree to our <a href="#" className="underline">Privacy Policy</a> and <a href="#" className="underline">Terms of Service</a>. You may unsubscribe at any time by following the directions at the bottom of the email or by contacting us here. This site is protected by reCAPTCHA and the Google <a href="#" className="underline">Privacy Policy</a> and <a href="#" className="underline">Terms of Service</a> apply.
                     </p>
                   </div>
                 </div>
               </div>
+
+              {/* ── UNITED STATES SECTION (Category-based) ── */}
+              <UnitedStatesSection />
             </div>
           </div>
 
-          {/* ── FLORIDA 24 MAGAZINE Carousel ── */}
-          <div className="w-full border-t border-b border-gray-200 py-4">
+          {/* ── FLORIDA 24 MAGAZINE Carousel (No border line in gap - Image 5) ── */}
+          <div className="w-full py-4">
             <MagazineCarousel articles={spotlightArticles} />
           </div>
+
+          {/* ── EDITORS' PICKS: 6 Articles Full Width Section ── */}
+          <EditorsPicks />
+
+          {/* ── EUROPE SECTION (Image 2) ── */}
+          <EuropeSection />
+
+          {/* ── ASIA SECTION (Image 3) ── */}
+          <AsiaSection />
 
           {/* ── MIDDLE FOLD: Below Carousel ── */}
           <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 mt-6 h-full border border-gray-200">
@@ -126,10 +141,13 @@ export default async function Home() {
                     <div className="w-full aspect-[4/3] bg-gray-200 mb-2 overflow-hidden">
                       <img src="https://picsum.photos/seed/53/800/600" alt="News" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
                     </div>
-                    <h3 className="text-[15px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans mb-1">
+                    <h3 className="text-[15px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans mb-1 line-clamp-3">
                       Poll: Trump&apos;s MAGA voters would stick by a candidate through the most serious of scandals
                     </h3>
-                    <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-1.5 font-author">BY ERIN DOHERTY</p>
+                    <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 mt-1.5 font-author">
+                      <span className="font-normal font-author">By </span>
+                      <span className="font-bold font-author">ERIN DOHERTY</span>
+                    </p>
                   </a>
                 </div>
               
@@ -144,7 +162,7 @@ export default async function Home() {
             </div>
 
             {/* Center Column: DYNAMIC CATEGORIES */}
-            <div className="flex flex-col h-full divide-y divide-gray-200 pb-10">
+            <div className="flex flex-col h-full divide-y divide-gray-200 pb-10 space-y-6">
               <MainCategorySection category="Technology" />
               <MainCategorySection category="Leadership Strategies" />
               <MainCategorySection category="Economy" />

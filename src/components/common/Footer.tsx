@@ -4,10 +4,10 @@ import { Linkedin, Mail, Play } from "lucide-react";
 export default function Footer({ className = "" }: { className?: string }) {
   const currentYear = new Date().getFullYear();
 
-  // 1st line: Headings from user reference image
-  const navLinks = [
+  const editorialLinks = [
     { label: "About us", href: "/about-us" },
     { label: "Contact us", href: "/contact-us" },
+    { label: "Site Map", href: "/sitemap" },
     { label: "Terms & Conditions", href: "/terms" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Cookie Policy", href: "/cookies" },
@@ -16,7 +16,32 @@ export default function Footer({ className = "" }: { className?: string }) {
     { label: "RSS Feed", href: "/rss.xml" },
   ];
 
-  // 2nd line: Social media icons from user reference image
+  const mainCategories = [
+    { label: "World", href: "/category/world" },
+    { label: "World Politics", href: "/category/world-politics" },
+    { label: "Companies", href: "/category/companies" },
+    { label: "Startups", href: "/category/startups" },
+    { label: "Markets", href: "/category/markets" },
+    { label: "Economy", href: "/category/economy" },
+    { label: "Finance", href: "/category/finance" },
+    { label: "Technology", href: "/category/technology" },
+    { label: "Industries", href: "/category/industries" },
+    { label: "Leaders", href: "/category/leaders" },
+  ];
+
+  const subCategories = [
+    { label: "Congress", href: "/category/congress" },
+    { label: "White House", href: "/category/white-house" },
+    { label: "Election", href: "/category/election" },
+    { label: "United Nations", href: "/category/united-nations" },
+    { label: "Artificial Intelligence", href: "/category/artificial-intelligence" },
+    { label: "Cybersecurity", href: "/category/cybersecurity" },
+    { label: "Mergers & Acquisitions", href: "/category/mergers-acquisitions" },
+    { label: "Stock Market", href: "/category/stock-market" },
+    { label: "Venture Capital", href: "/category/venture-capital" },
+    { label: "Business Leaders", href: "/category/business-leaders" },
+  ];
+
   const socialLinks = [
     {
       name: "Facebook",
@@ -54,63 +79,112 @@ export default function Footer({ className = "" }: { className?: string }) {
     },
     {
       name: "Newsletter",
-      href: "#newsletter",
+      href: "/newsletters",
       icon: <Mail size={16} className="text-gray-400 group-hover:text-[#ce1126] transition-colors" />,
     },
   ];
 
   return (
-    <footer className={`w-full bg-[#10141e] text-white py-8 font-sans border-t-2 border-[#d32f2f] ${className}`}>
-      <div className="max-w-[1400px] mx-auto px-4 space-y-5">
-        {/* Brand Logo */}
-        <div className="pt-1">
-          <a href="/" className="inline-block" aria-label="Florida 24 Home">
-            <img
-              src="/images/footer-logo.svg"
-              alt="Florida 24 News Network"
-              className="h-8 md:h-9 w-auto object-contain"
-            />
-          </a>
-        </div>
-
-        {/* 1st Line: Headings */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-semibold text-gray-300">
-          {navLinks.map((link, idx) => (
-            <React.Fragment key={link.label}>
-              <a
-                href={link.href}
-                target={link.href.includes("rss") ? "_blank" : undefined}
-                rel={link.href.includes("rss") ? "noopener noreferrer" : undefined}
-                className="hover:text-white transition hover:underline"
-              >
-                {link.label}
-              </a>
-              {idx < navLinks.length - 1 && (
-                <span className="text-gray-600 font-normal">|</span>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-
-        {/* 2nd Line: Social Media Icons */}
-        <div className="flex flex-wrap items-center gap-6 text-[12px] font-medium text-gray-300 pt-1">
-          {socialLinks.map((social) => (
-            <a
-              key={social.name}
-              href={social.href}
-              target={social.href.startsWith("http") ? "_blank" : undefined}
-              rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="flex items-center gap-2 group hover:text-white transition-colors"
-            >
-              {social.icon}
-              <span className="group-hover:underline">{social.name}</span>
+    <footer className={`w-full bg-[#10141e] text-white py-12 font-sans border-t-2 border-[#d32f2f] ${className}`}>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          {/* Column 1: Company Info & Editorial Links */}
+          <div className="space-y-4">
+            <a href="/" className="inline-block" aria-label="Florida 24 Home">
+              <img
+                src="/images/footer-logo.svg"
+                alt="Florida 24 News Network"
+                className="h-8 md:h-9 w-auto object-contain"
+              />
             </a>
-          ))}
+            <p className="text-[12px] text-gray-400 leading-relaxed">
+              Florida 24 News Network delivers breaking journalism, authoritative investigative coverage, and financial news across Florida and the nation.
+            </p>
+            <ul className="space-y-2 text-[12px] text-gray-300 font-medium pt-2">
+              {editorialLinks.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href} className="hover:text-white hover:underline transition-colors">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 2: Main Categories */}
+          <div>
+            <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
+              MAIN CATEGORIES
+            </h3>
+            <ul className="space-y-2.5 text-[12.5px] text-gray-300 font-medium">
+              {mainCategories.map((cat) => (
+                <li key={cat.label}>
+                  <a href={cat.href} className="hover:text-white hover:underline transition-colors block">
+                    {cat.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Subcategories */}
+          <div>
+            <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
+              SUBCATEGORIES
+            </h3>
+            <ul className="space-y-2.5 text-[12.5px] text-gray-300 font-medium">
+              {subCategories.map((sub) => (
+                <li key={sub.label}>
+                  <a href={sub.href} className="hover:text-white hover:underline transition-colors block">
+                    {sub.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4: Social Media & Newsletter */}
+          <div className="space-y-4">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
+              FOLLOW US
+            </h3>
+            <div className="flex flex-col space-y-3 text-[12px] font-medium text-gray-300">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target={social.href.startsWith("http") ? "_blank" : undefined}
+                  rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="flex items-center gap-2.5 group hover:text-white transition-colors"
+                >
+                  {social.icon}
+                  <span className="group-hover:underline">{social.name}</span>
+                </a>
+              ))}
+            </div>
+            <div className="pt-4 border-t border-gray-800">
+              <a
+                href="/newsletters"
+                className="inline-block bg-[#ce1126] hover:bg-[#a00c1c] text-white text-[10px] font-bold uppercase tracking-wider py-2.5 px-4 rounded transition-colors"
+              >
+                SUBSCRIBE TO NEWSLETTER
+              </a>
+            </div>
+          </div>
         </div>
 
         {/* Copyright */}
-        <div className="pt-4 border-t border-gray-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-gray-400 gap-2">
+        <div className="mt-10 pt-6 border-t border-gray-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-gray-400 gap-2">
           <p>© {currentYear} Florida 24 News Network LLC. All rights reserved.</p>
+          <div className="flex items-center gap-3">
+            <a href="/sitemap" className="hover:text-white hover:underline transition-colors">Site Map</a>
+            <span>•</span>
+            <a href="/privacy" className="hover:text-white hover:underline transition-colors">Privacy</a>
+            <span>•</span>
+            <a href="/terms" className="hover:text-white hover:underline transition-colors">Terms</a>
+            <span>•</span>
+            <p className="text-[10px] text-gray-500">Unbiased. Essential. Relentless.</p>
+          </div>
         </div>
       </div>
     </footer>

@@ -6,7 +6,7 @@ import { formatPublishDate } from "@/utils/dateFormatter";
 
 export default async function LatestNewsList() {
   let articles = await getArticlesByPlacement("Home - Latest News", 10);
-  
+
   if (!articles || articles.length === 0) {
     articles = await getLatestPublishedArticles(10, true);
   }
@@ -49,10 +49,9 @@ export default async function LatestNewsList() {
 
   return (
     <aside className="w-full font-sans">
-      {/* Section Header with Red Circle Indicator spanning 100% of column width */}
+      {/* Section Header spanning 100% of column width */}
       <div className="w-full flex items-center gap-2 px-3 lg:px-4 py-2.5 border-b border-gray-200">
-        <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block"></span>
-        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-sans">
+        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
           LATEST NEWS
         </h2>
       </div>
@@ -71,15 +70,16 @@ export default async function LatestNewsList() {
                     {getDisplayTime(index)}
                   </span>
                   <div>
-                    <h3 className="text-[13.5px] sm:text-[14px] font-bold leading-[1.22] text-[#222222] font-sans group-hover:text-[#d32f2f] transition-colors line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                    <h3 className="text-[13.5px] sm:text-[14px] font-bold leading-[1.22] text-[#222222] font-din group-hover:text-[#d32f2f] transition-colors line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                       {item.title}
                     </h3>
-                    
-                    {/* Author Byline (only author name, date/time removed) */}
-                    <p className={`text-[9px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-1 font-author ${isSponsored ? 'group-hover:hidden' : ''}`}>
-                      BY {item.writer_name || "FLORIDA 24"}
+
+                    {/* Author Byline */}
+                    <p className={`text-[9px] uppercase tracking-[0.12em] text-gray-500 mt-1 font-author ${isSponsored ? 'group-hover:hidden' : ''}`}>
+                      <span className="font-normal font-author">By </span>
+                      <span className="font-bold font-author">{item.writer_name || "FLORIDA 24"}</span>
                     </p>
-                    
+
                     {/* Hover expanded state for sponsored */}
                     {isSponsored && (
                       <div className="hidden group-hover:block mt-2.5 bg-gray-50 p-2.5 rounded border border-gray-100 transition-all">

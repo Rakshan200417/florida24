@@ -6,7 +6,16 @@ import { createAuthToken, setAuthCookie, AuthUser } from '@/lib/auth';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { fullName, email, password } = body;
+    const {
+      fullName,
+      firstName,
+      lastName,
+      zipCode,
+      ageVerified,
+      newsletters,
+      email,
+      password,
+    } = body;
 
     if (!email || !password) {
       return NextResponse.json(
@@ -21,6 +30,16 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const calculatedName =
+      (firstName && lastName ? `${firstName} ${lastName}`.trim() : fullName) ||
+      email.split('@')[0];
+
+    const newslettersJson = Array.isArray(newsletters)
+      ? JSON.stringify(newsletters)
+      : typeof newsletters === 'string'
+      ? newsletters
+      : null;
 
     try {
       // Check if user already exists
@@ -39,15 +58,25 @@ export async function POST(request: Request) {
       // Hash password using bcryptjs
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      // Insert new user
+      // Insert new user with all member registration fields
       const [result]: any = await pool.execute(
-        'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-        [fullName || email.split('@')[0], email.toLowerCase().trim(), hashedPassword, 'reader']
+        'INSERT INTO users (name, first_name, last_name, zip_code, age_verified, newsletters, email, password, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          calculatedName,
+          firstName || null,
+          lastName || null,
+          zipCode || null,
+          ageVerified ? 1 : 0,
+          newslettersJson,
+          email.toLowerCase().trim(),
+          hashedPassword,
+          'reader',
+        ]
       );
 
       const safeUser: AuthUser = {
         id: result.insertId,
-        name: fullName || email.split('@')[0],
+        name: calculatedName,
         email: email.toLowerCase().trim(),
         role: 'reader',
       };
@@ -67,18 +96,22 @@ export async function POST(request: Request) {
     } catch (dbErr) {
       console.warn('DB error or table missing, using dev session fallback:', dbErr);
       // Fallback for development if local MySQL is offline
-      return NextResponse.json(
+      const fallbackUser: AuthUser = {
+        id: Date.now(),
+        name: calculatedName,
+        email: email.toLowerCase().trim(),
+        role: 'reader',
+      };
+      const token = createAuthToken(fallbackUser);
+      const response = NextResponse.json(
         {
           message: 'Account created successfully',
-          user: {
-            id: Date.now(),
-            name: fullName || 'Reader',
-            email,
-            role: 'reader',
-          },
+          user: fallbackUser,
         },
         { status: 201 }
       );
+      setAuthCookie(response, token);
+      return response;
     }
   } catch (error) {
     console.error('Signup Error:', error);

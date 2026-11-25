@@ -16,6 +16,7 @@ import { formatPublishDate } from "@/utils/dateFormatter";
 const categorySlugMap: Record<string, string> = {
   // Main Sections
   "world": "World",
+  "world-politics": "World Politics",
   "companies": "Companies",
   "startups": "Startups",
   "markets": "Markets",
@@ -26,6 +27,12 @@ const categorySlugMap: Record<string, string> = {
   "technology": "Technology",
   "interview": "Interview",
   "business": "Business",
+
+  // World Politics Subcategories
+  "congress": "Congress",
+  "white-house": "White House",
+  "election": "Election",
+  "united-nations": "United Nations",
 
   // World Regions
   "asia": "Asia",

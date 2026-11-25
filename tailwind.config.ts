@@ -24,6 +24,8 @@ const config: Config = {
         sans: ["Arial", "Helvetica", "sans-serif"],
         author: ["'Encercle Sans Cir'", "-apple-system", "BlinkMacSystemFont", "'Segoe UI'", "Roboto", "sans-serif"],
         georgia: ["Georgia", "Cambria", "'Times New Roman'", "Times", "serif"],
+        ecoleta: ["'Ecoleta Emi Old'", "'Ecoleta'", "Georgia", "serif"],
+        din: ["'DIN 2014'", "'DIN'", "-apple-system", "BlinkMacSystemFont", "'Segoe UI'", "Roboto", "sans-serif"],
       },
     },
   },

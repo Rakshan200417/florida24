@@ -7,6 +7,7 @@ import AdvertisementSlot from "@/components/common/AdvertisementSlot";
 import { getArticleBySlug, getLatestPublishedArticles, getAuthorProfile, getAuthorProfileByName } from "@/lib/articleService";
 import CommentsSection from "@/components/news/CommentsSection";
 import { slugify } from "@/data/newsArticles";
+import ArticleAudioPlayer from "@/components/article/ArticleAudioPlayer";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug, false);
@@ -226,7 +227,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
 
 
           {/* New Author Template (with top/bottom borders) */}
-          <div className="border-t border-b border-[#e3e3e3] py-3.5 mb-2 flex items-center gap-3">
+          <div className="border-t border-b border-[#e3e3e3] py-3.5 mb-2 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <a href={`/author/${slugify(articleData.writer_name)}`} className="group flex-shrink-0">
                 <img src={authorAvatarUrl} className="w-10 h-10 rounded-full object-cover shadow-sm group-hover:opacity-90 transition-opacity" alt="Author" />
@@ -251,6 +252,9 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                 </span>
               </div>
             </div>
+
+            {/* Audio narration listen feature */}
+            <ArticleAudioPlayer title={articleData.title} deck={articleData.deck} content={articleData.content} />
           </div>
         </header>
 

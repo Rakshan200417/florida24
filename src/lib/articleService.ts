@@ -74,6 +74,33 @@ export async function getPublishedArticlesByCategory(
         [limit, offset]
       );
       return { articles: rows as Article[], totalPages, currentPage: page, totalArticles };
+    } else if (category.toLowerCase() === "world-politics" || category.toLowerCase() === "world politics") {
+      const wpCategories = [
+        'World Politics',
+        'Congress',
+        'White House',
+        'Election',
+        'United Nations'
+      ];
+      const quotedCats = wpCategories.map(c => `'${c}'`).join(', ');
+
+      let condition = "";
+      if (mainCategoryOnly) {
+        condition = `status = 'published' AND category IN (${quotedCats})${placementFilter}`;
+      } else {
+        const subcatLikes = wpCategories.map(c => `subcategories LIKE '%"${c}"%' OR subcategories LIKE '%${c}%'`).join(' OR ');
+        condition = `status = 'published' AND (category IN (${quotedCats}) OR ${subcatLikes})${placementFilter}`;
+      }
+      
+      const [countRows] = await pool.query(`SELECT COUNT(*) as total FROM articles WHERE ${condition}`);
+      const totalArticles = (countRows as any)[0].total;
+      const totalPages = Math.ceil(totalArticles / limit);
+
+      const [rows] = await pool.query(
+        `SELECT * FROM articles WHERE ${condition} ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ? OFFSET ?`,
+        [limit, offset]
+      );
+      return { articles: rows as Article[], totalPages, currentPage: page, totalArticles };
     } else {
       let condition = "";
       let params: any[] = [];

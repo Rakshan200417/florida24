@@ -65,12 +65,14 @@ const menubarCategoryOptions: string[] = [
   "CEO Interviews",
   "China",
   "Companies",
+  "Congress",
   "Construction",
   "Corporate Announcements",
   "Cybersecurity",
   "Design",
   "Digital Banking",
   "Economy",
+  "Election",
   "Employment",
   "Energy",
   "Entertainment",
@@ -101,9 +103,12 @@ const menubarCategoryOptions: string[] = [
   "Stock Market",
   "Technology",
   "Textiles",
+  "United Nations",
   "United States",
   "Venture Capital",
+  "White House",
   "World",
+  "World Politics",
 ];
 
 export default function AdminDashboard() {
@@ -437,6 +442,9 @@ export default function AdminDashboard() {
       const categoryHierarchy: Record<string, string[]> = {
         world: [
           "world", "china", "united states", "europe", "britain", "middle east", "africa", "asia", "global", "americas"
+        ],
+        "world politics": [
+          "world politics", "congress", "white house", "election", "united nations"
         ],
         companies: [
           "companies", "corporate announcements", "mergers & acquisitions", "leadership changes"
@@ -854,6 +862,7 @@ export default function AdminDashboard() {
                 <option value="Home - More Top Headlines">Home - More Top Headlines</option>
                 <option value="Home - Spotlight">Home - Spotlight</option>
                 <option value="Home - Most Read">Home - Most Read</option>
+                <option value="Home - Editors Picks">Home - Editors Picks</option>
               </select>
             </div>
             <div className="flex flex-col gap-1.5 flex-[2] min-w-[200px]">

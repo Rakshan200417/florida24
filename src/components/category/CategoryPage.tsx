@@ -55,7 +55,7 @@ function StoryRow({ story }: { story: CategoryStory }) {
         </a>
         <div className="min-w-0 overflow-hidden">
           <a href={`/news/${storySlug}`} className="block">
-            <h3 className="text-[18px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111] hover:text-[#d71920] sm:text-[21px] line-clamp-2 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
+            <h3 className="font-din text-[18px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111] hover:text-[#d71920] sm:text-[21px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
               {story.title}
             </h3>
             {story.deck && (
@@ -91,7 +91,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
 
       {/* Header */}
       <header className="border-b border-[#e3e3e3] py-7 text-center sm:py-8">
-        <h1 className="text-[42px] font-normal tracking-[-0.04em] text-[#111] sm:text-[52px]">{category.name}</h1>
+        <h1 className="font-din text-[42px] font-bold tracking-[-0.03em] text-[#111] sm:text-[52px]">{category.name}</h1>
         {category.description && (
           <p className="mx-auto mt-3 max-w-[760px] text-[14px] leading-[1.35] text-[#111] sm:text-[16px]">{category.description}</p>
         )}
@@ -102,7 +102,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
         {category.lead && (
           <article className="min-w-0 overflow-hidden">
             <a href={`/news/${leadSlug}`} className="block group">
-              <h2 className="max-w-[700px] text-[31px] font-bold leading-[1.08] tracking-[-0.03em] text-[#111] group-hover:text-[#d71920] sm:text-[40px] line-clamp-2 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
+              <h2 className="font-din max-w-[700px] text-[31px] font-bold leading-[1.08] tracking-[-0.03em] text-[#111] group-hover:text-[#d71920] sm:text-[40px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
                 {category.lead.title}
               </h2>
               {category.lead.deck && (
@@ -142,7 +142,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
                     <img src={story.image} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                   </div>
                   <div className="min-w-0 overflow-hidden">
-                    <h3 className="mt-0 text-[15px] sm:text-[17px] font-bold leading-[1.18] tracking-[-0.02em] text-[#111] group-hover:text-[#d71920] sm:mt-1.5 line-clamp-2 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
+                    <h3 className="font-din mt-0 text-[15px] sm:text-[17px] font-bold leading-[1.18] tracking-[-0.02em] text-[#111] group-hover:text-[#d71920] sm:mt-1.5 line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
                       {story.title}
                     </h3>
                     <StoryMeta
@@ -169,7 +169,6 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
       {/* More News Section */}
       <section className="mt-8 border-t border-[#e1e1e1] pt-8">
         <div className="mb-4 flex items-center gap-2 border-b border-[#d9d9d9] pb-2">
-          <span className="h-2 w-2 rounded-full border border-[#d71920]" />
           <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222]">More {category.name} news</h2>
         </div>
         <div className="max-w-[760px]">
