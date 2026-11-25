@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { Search, Menu, X, User, BookOpen, LogOut, PenTool, Shield, ChevronDown } from "lucide-react";
 import ProfileModal from "@/components/profile/ProfileModal";
 
-export default function Header() {
+export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
   const pathname = usePathname();
+  const isRegistrationPage = pathname === "/registration" || hideNav;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openMobileCategories, setOpenMobileCategories] = useState<string[]>([]);
   const [isCompact, setIsCompact] = useState(false);
@@ -455,27 +456,30 @@ export default function Header() {
       </div>
 
       {/* Mobile/Tablet Responsive Category Nav */}
-      <nav className="lg:hidden bg-white border-b border-gray-200">
-        <div className="px-3 py-2 overflow-x-auto whitespace-nowrap scrollbar-hide overscroll-x-contain touch-pan-x">
-          <div className="inline-flex items-center gap-5 text-[13px] font-bold text-gray-800 pr-6">
-            {activeCategories.map((cat) => (
-              <a
-                key={cat.name}
-                href={cat.href}
-                className={`transition-colors shrink-0 whitespace-nowrap inline-block hover:text-[#ce1126] py-0.5 ${pathname === cat.href ? "text-[#ce1126] border-b-2 border-[#ce1126]" : ""}`}
-              >
-                {cat.name}
-              </a>
-            ))}
+      {!isRegistrationPage && (
+        <nav className="lg:hidden bg-white border-b border-gray-200">
+          <div className="px-3 py-2 overflow-x-auto whitespace-nowrap scrollbar-hide overscroll-x-contain touch-pan-x">
+            <div className="inline-flex items-center gap-5 text-[13px] font-bold text-gray-800 pr-6">
+              {activeCategories.map((cat) => (
+                <a
+                  key={cat.name}
+                  href={cat.href}
+                  className={`transition-colors shrink-0 whitespace-nowrap inline-block hover:text-[#ce1126] py-0.5 ${pathname === cat.href ? "text-[#ce1126] border-b-2 border-[#ce1126]" : ""}`}
+                >
+                  {cat.name}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      )}
 
       {/* Main Secondary Category Sub-Nav */}
-      <nav 
-        onMouseLeave={handleCategoryMouseLeave}
-        className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
-      >
+      {!isRegistrationPage && (
+        <nav 
+          onMouseLeave={handleCategoryMouseLeave}
+          className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
+        >
         {/* Desktop Mega Menu Background Panel (from Hamburger Toggle) */}
         {isMenuOpen && (
           <div className="absolute left-0 top-full w-full bg-white shadow-xl min-h-[390px] z-40">
@@ -493,13 +497,7 @@ export default function Header() {
                 {/* Right Bottom Corner: My Account and Login/Logout */}
                 <div className="flex items-center gap-3">
                   <a
-                    href={
-                      user?.role === "admin"
-                        ? "/admin"
-                        : user?.role === "writer"
-                        ? "/writer"
-                        : "/reader"
-                    }
+                    href="/registration"
                     className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
                   >
                     My Account
@@ -629,6 +627,7 @@ export default function Header() {
           </div>
         </div>
       </nav>
+      )}
 
       {/* Mobile/Tablet Mega Menu Overlay Dropdown */}
       {isMenuOpen && (
@@ -736,13 +735,7 @@ export default function Header() {
               {/* Mobile Right/Bottom Corner: My Account and Login/Logout */}
               <div className="flex items-center gap-3 pt-2">
                 <a
-                  href={
-                    user?.role === "admin"
-                      ? "/admin"
-                      : user?.role === "writer"
-                      ? "/writer"
-                      : "/reader"
-                  }
+                  href="/registration"
                   className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
                 >
                   My Account

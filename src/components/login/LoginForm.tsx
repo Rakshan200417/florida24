@@ -228,7 +228,7 @@ export default function LoginForm() {
             {/* Create Account Link under Google button */}
             <div className="text-center mt-3.5 text-xs text-gray-600">
               Don&apos;t have an account?{" "}
-              <a href="/registration" className="text-[#ce1126] font-bold hover:underline">
+              <a href="/signup" className="text-[#ce1126] font-bold hover:underline">
                 Create an account
               </a>
             </div>

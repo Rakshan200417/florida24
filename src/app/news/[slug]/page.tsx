@@ -8,6 +8,7 @@ import { getArticleBySlug, getLatestPublishedArticles, getAuthorProfile, getAuth
 import CommentsSection from "@/components/news/CommentsSection";
 import { slugify } from "@/data/newsArticles";
 import ArticleAudioPlayer from "@/components/article/ArticleAudioPlayer";
+import ArticleSaveButton from "@/components/article/ArticleSaveButton";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug, false);
@@ -216,11 +217,11 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
             </a>
           </div>
 
-          <h1 className="text-[36px] sm:text-[46px] lg:text-[54px] font-bold font-serif leading-[1.1] tracking-[-0.02em] text-[#111] break-words [overflow-wrap:anywhere] [word-break:break-word]">
+          <h1 className="text-[36px] sm:text-[46px] lg:text-[54px] font-bold font-din leading-[1.1] tracking-[-0.02em] text-[#111] break-words [overflow-wrap:anywhere] [word-break:break-word]">
             {articleData.title}
           </h1>
 
-          <p className="mt-4 mb-4 max-w-[840px] font-sans text-[18px] sm:text-[20px] leading-[1.5] text-[#4a5568] break-words [overflow-wrap:anywhere] [word-break:break-word]">
+          <p className="mt-4 mb-4 max-w-[840px] font-georgia-regular text-[18px] sm:text-[20px] leading-[1.5] text-[#2c2c2c] break-words [overflow-wrap:anywhere] [word-break:break-word]">
             {articleData.deck}
           </p>
 
@@ -253,8 +254,19 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
               </div>
             </div>
 
-            {/* Audio narration listen feature */}
-            <ArticleAudioPlayer title={articleData.title} deck={articleData.deck} content={articleData.content} />
+            {/* Voice reading tool & Reader Save Story button */}
+            <div className="flex items-center gap-2.5">
+              <ArticleAudioPlayer title={articleData.title} deck={articleData.deck} content={articleData.content} />
+              <ArticleSaveButton
+                title={articleData.title}
+                slug={articleData.slug}
+                deck={articleData.deck}
+                image={articleData.image}
+                category={articleData.category}
+                byline={articleData.writer_name}
+                readTime="4 min read"
+              />
+            </div>
           </div>
         </header>
 

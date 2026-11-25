@@ -22,16 +22,19 @@ const WORLD_REGIONS = [
   "Global",
 ];
 
+const WP_EXCLUSIONS = ["congress", "white house", "election", "united nations", "world politics"];
+
 export function extractWorldTag(article: any): string {
   // 1. If article category is a specific region
   if (
     article.category &&
-    WORLD_REGIONS.some((r) => r.toLowerCase() === article.category.toLowerCase())
+    WORLD_REGIONS.some((r) => r.toLowerCase() === article.category.toLowerCase()) &&
+    !WP_EXCLUSIONS.includes(article.category.toLowerCase())
   ) {
     const match = WORLD_REGIONS.find(
       (r) => r.toLowerCase() === article.category.toLowerCase()
     );
-    return match || article.category;
+    if (match) return match;
   }
 
   // 2. Parse subcategories if available
@@ -46,15 +49,13 @@ export function extractWorldTag(article: any): string {
     }
   } catch {}
 
+  subs = subs.filter((s) => !WP_EXCLUSIONS.includes(s.toLowerCase()));
+
   for (const sub of subs) {
     const match = WORLD_REGIONS.find(
       (r) => r.toLowerCase() === sub.toLowerCase()
     );
     if (match) return match;
-  }
-
-  if (subs.length > 0 && subs[0]) {
-    return subs[0];
   }
 
   // 3. Check tags
@@ -69,16 +70,13 @@ export function extractWorldTag(article: any): string {
     }
   } catch {}
 
+  tagList = tagList.filter((s) => !WP_EXCLUSIONS.includes(s.toLowerCase()));
+
   for (const tag of tagList) {
     const match = WORLD_REGIONS.find(
       (r) => r.toLowerCase() === tag.toLowerCase()
     );
     if (match) return match;
-  }
-
-  // 4. If category is non-empty and not 'World'
-  if (article.category && article.category.toLowerCase() !== "world") {
-    return article.category;
   }
 
   return "Asia";

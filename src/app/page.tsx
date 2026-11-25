@@ -108,11 +108,11 @@ export default async function Home() {
                   </div>
                 </div>
               </div>
-
-              {/* ── UNITED STATES SECTION (Category-based) ── */}
-              <UnitedStatesSection />
             </div>
           </div>
+
+          {/* ── UNITED STATES SECTION: Covers whole table left to right (same layout/size as Europe) ── */}
+          <UnitedStatesSection />
 
           {/* ── FLORIDA 24 MAGAZINE Carousel (No border line in gap - Image 5) ── */}
           <div className="w-full py-4">
@@ -186,7 +186,7 @@ export default async function Home() {
               {/* ECONOMY */}
               <RightListCategorySection category="Economy" />
               
-              <div className="px-3 lg:px-4 pt-4">
+              <div className="w-full">
                 <HomeVideoSection />
               </div>
 

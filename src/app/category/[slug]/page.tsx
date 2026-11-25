@@ -5,6 +5,7 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import CategoryPage from "@/components/category/CategoryPage";
 import WorldCategoryPage from "@/components/category/WorldCategoryPage";
+import WorldPoliticsCategoryPage from "@/components/category/WorldPoliticsCategoryPage";
 import { getPublishedArticlesByCategory } from "@/lib/articleService";
 import type { CategoryPageData, CategoryStory } from "@/components/category/categoryData";
 
@@ -116,6 +117,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function CategoryRoute({ params, searchParams }: { params: { slug: string }, searchParams: { page?: string } }) {
   if (params.slug.toLowerCase() === "world") {
     return <WorldCategoryPage searchParams={searchParams} />;
+  }
+
+  if (params.slug.toLowerCase() === "world-politics" || params.slug.toLowerCase() === "world_politics") {
+    return <WorldPoliticsCategoryPage searchParams={searchParams} />;
   }
 
   // Convert slug back to proper category string

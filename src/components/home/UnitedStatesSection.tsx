@@ -47,7 +47,7 @@ export default async function UnitedStatesSection() {
   const sideStories = articles.slice(1, 3);
 
   return (
-    <section className="w-full bg-white border-t border-gray-200 font-sans">
+    <section className="w-full bg-white border border-gray-200 mt-6 font-sans">
       {/* Header spanning full table width */}
       <div className="w-full flex items-center px-4 lg:px-5 py-2.5 border-b border-gray-200">
         <h2 className="text-[10px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">

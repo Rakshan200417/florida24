@@ -57,12 +57,15 @@ export async function getPublishedArticlesByCategory(
       ];
       const quotedCats = worldCategories.map(c => `'${c}'`).join(', ');
 
+      // Strictly exclude World Politics and its subcategories from World category
+      const worldPoliticsExclusion = ` AND category NOT IN ('World Politics', 'Congress', 'White House', 'Election', 'United Nations') AND (subcategories IS NULL OR (subcategories NOT LIKE '%Congress%' AND subcategories NOT LIKE '%White House%' AND subcategories NOT LIKE '%Election%' AND subcategories NOT LIKE '%United Nations%'))`;
+
       let condition = "";
       if (mainCategoryOnly) {
-        condition = `status = 'published' AND category IN (${quotedCats})${placementFilter}`;
+        condition = `status = 'published' AND category IN (${quotedCats})${placementFilter}${worldPoliticsExclusion}`;
       } else {
         const subcatLikes = worldCategories.map(c => `subcategories LIKE '%"${c}"%' OR subcategories LIKE '%${c}%'`).join(' OR ');
-        condition = `status = 'published' AND (category IN (${quotedCats}) OR ${subcatLikes})${placementFilter}`;
+        condition = `status = 'published' AND (category IN (${quotedCats}) OR ${subcatLikes})${placementFilter}${worldPoliticsExclusion}`;
       }
       
       const [countRows] = await pool.query(`SELECT COUNT(*) as total FROM articles WHERE ${condition}`);

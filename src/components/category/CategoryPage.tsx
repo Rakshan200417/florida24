@@ -20,10 +20,15 @@ function StoryMeta({
   category?: string;
   categoryTag?: string;
 }) {
+  const isWorldOrPolitics =
+    category?.toLowerCase() === "world" ||
+    category?.toLowerCase() === "world politics" ||
+    category?.toLowerCase() === "world-politics";
+
   return (
     <div className="mt-2 flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 truncate">
-        {categoryTag && (
+        {categoryTag && isWorldOrPolitics && (
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#d71920] shrink-0">
             # {categoryTag}
           </span>
@@ -59,7 +64,7 @@ function StoryRow({ story }: { story: CategoryStory }) {
               {story.title}
             </h3>
             {story.deck && (
-              <p className="mt-2 font-sans text-[15px] leading-[1.3] text-[#666] sm:text-[17px] break-words [overflow-wrap:anywhere]">
+              <p className="mt-2 font-georgia-regular text-[14px] sm:text-[15px] leading-[1.4] text-[#2c2c2c] break-words [overflow-wrap:anywhere]">
                 {story.deck}
               </p>
             )}
@@ -93,7 +98,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
       <header className="border-b border-[#e3e3e3] py-7 text-center sm:py-8">
         <h1 className="font-din text-[42px] font-bold tracking-[-0.03em] text-[#111] sm:text-[52px]">{category.name}</h1>
         {category.description && (
-          <p className="mx-auto mt-3 max-w-[760px] text-[14px] leading-[1.35] text-[#111] sm:text-[16px]">{category.description}</p>
+          <p className="mx-auto mt-3 max-w-[760px] text-[14px] leading-[1.4] text-[#2c2c2c] sm:text-[16px] font-georgia-regular">{category.description}</p>
         )}
       </header>
 
@@ -106,7 +111,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
                 {category.lead.title}
               </h2>
               {category.lead.deck && (
-                <p className="mt-3 max-w-[700px] font-sans text-[17px] leading-[1.3] text-[#666] sm:text-[19px] break-words [overflow-wrap:anywhere]">
+                <p className="mt-3 max-w-[700px] font-georgia-regular text-[15px] sm:text-[17px] leading-[1.4] text-[#2c2c2c] break-words [overflow-wrap:anywhere]">
                   {category.lead.deck}
                 </p>
               )}
@@ -169,7 +174,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
       {/* More News Section */}
       <section className="mt-8 border-t border-[#e1e1e1] pt-8">
         <div className="mb-4 flex items-center gap-2 border-b border-[#d9d9d9] pb-2">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222]">More {category.name} news</h2>
+          <h2 className="text-[10px] font-black uppercase tracking-[0.16em] text-[#222] font-din">More {category.name} news</h2>
         </div>
         <div className="max-w-[760px]">
           {category.moreStories && category.moreStories.length > 0 ? (

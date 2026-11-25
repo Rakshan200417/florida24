@@ -217,7 +217,7 @@ export default function MemberRegistrationForm() {
 
   return (
     <div className="min-h-screen bg-white text-[#111111] font-sans flex flex-col justify-between">
-      <Header />
+      <Header hideNav={true} />
 
       <main className="flex-1 w-full max-w-[1080px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Page Heading & Intro matching Politico Member Registration */}

@@ -7,7 +7,6 @@ export default function MoreTopSidebar() {
       <div className="space-y-5 border-l border-gray-200 pl-4">
         <div className="border-b border-gray-200 pb-4">
           <div className="flex items-center gap-2 pb-2 mb-4 border-b-2 border-black">
-            <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block" />
             <h2 className="text-xs font-black tracking-[0.16em] text-[#111111] uppercase font-sans">
               PODCASTS
             </h2>
@@ -58,7 +57,6 @@ export default function MoreTopSidebar() {
 
         <div className="pt-2">
           <div className="flex items-center gap-2 pb-2 mb-4 border-b-2 border-black">
-            <span className="w-2.5 h-2.5 rounded-full border-2 border-[#d32f2f] bg-transparent inline-block" />
             <h2 className="text-xs font-black tracking-[0.16em] text-[#111111] uppercase font-sans">
               NEWSLETTERS
             </h2>
