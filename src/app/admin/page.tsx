@@ -561,36 +561,36 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         {/* Active Reviews */}
         <div className="bg-white rounded-none shadow-sm border border-gray-100 p-6 relative overflow-hidden flex items-center justify-between group">
-          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#8b5cf6] transition-all group-hover:w-2"></div>
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#ce1126] transition-all group-hover:w-2"></div>
           <div>
             <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Active Reviews</div>
             <div className="text-3xl font-black text-gray-900">{pendingReviews.length}</div>
           </div>
-          <div className="w-12 h-12 rounded-full bg-[#f3e8ff] flex items-center justify-center text-[#8b5cf6]">
+          <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center text-[#ce1126]">
             <FileText size={22} />
           </div>
         </div>
 
         {/* Completed Releases */}
         <div className="bg-white rounded-none shadow-sm border border-gray-100 p-6 relative overflow-hidden flex items-center justify-between group">
-          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#10b981] transition-all group-hover:w-2"></div>
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#111111] transition-all group-hover:w-2"></div>
           <div>
             <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Completed Releases</div>
             <div className="text-3xl font-black text-gray-900">{publishedPosts.length > 0 ? publishedPosts.length : 0}</div>
           </div>
-          <div className="w-12 h-12 rounded-full bg-[#d1fae5] flex items-center justify-center text-[#10b981]">
+          <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-[#111111]">
             <CheckCircle2 size={22} />
           </div>
         </div>
 
         {/* Newsletter Subs */}
         <div className="bg-white rounded-none shadow-sm border border-gray-100 p-6 relative overflow-hidden flex items-center justify-between group cursor-pointer" onClick={() => setActiveTab("newsletter")}>
-          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#f97316] transition-all group-hover:w-2"></div>
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#c89126] transition-all group-hover:w-2"></div>
           <div>
             <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Newsletter Subs</div>
             <div className="text-3xl font-black text-gray-900">{newsletters.length > 0 ? newsletters.length : 13}</div>
           </div>
-          <div className="w-12 h-12 rounded-full bg-[#ffedd5] flex items-center justify-center text-[#f97316]">
+          <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center text-[#c89126]">
             <Mail size={22} />
           </div>
         </div>
@@ -821,9 +821,6 @@ export default function AdminDashboard() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <button className="text-[11px] font-bold text-[#ce1126] bg-white border border-gray-200 px-4 py-2 rounded flex items-center gap-2 hover:bg-red-50 transition shadow-sm uppercase tracking-wider whitespace-nowrap">
-                <Database size={14} /> BACKUP ARTICLES (ZIP)
-              </button>
               <div className="text-[10px] font-bold text-gray-500 bg-gray-50 px-3 py-2 rounded-full border border-gray-100 whitespace-nowrap">
                 Live items: {displayedPublishedPosts.length} / {publishedPosts.length}
               </div>
@@ -929,11 +926,11 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-4 px-3 w-32">
                         <div className="flex flex-col items-start gap-1">
-                          <span className="text-[9px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-sm uppercase tracking-widest truncate max-w-full">
+                          <span className="text-[9px] font-bold text-[#ce1126] bg-red-50 border border-red-100 px-2 py-0.5 rounded-sm uppercase tracking-widest truncate max-w-full">
                             {article.category || 'World'}
                           </span>
                           {article.homepage_placement && article.homepage_placement !== "None" && (
-                            <span className="text-[8px] font-bold text-purple-700 bg-purple-50 border border-purple-100 px-2 py-0.5 rounded-sm uppercase tracking-widest truncate max-w-full">
+                            <span className="text-[8px] font-bold text-[#c89126] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-sm uppercase tracking-widest truncate max-w-full">
                               {article.homepage_placement}
                             </span>
                           )}
@@ -943,7 +940,7 @@ export default function AdminDashboard() {
                         <span className="text-xs font-bold text-gray-800 truncate block">{article.writer_name || article.writer_email?.split('@')[0] || "Unknown"}</span>
                       </td>
                       <td className="py-4 px-3 w-36 whitespace-nowrap">
-                        <span className="text-[10px] font-bold text-[#2563eb]">{article.views || 0} Views</span>
+                        <span className="text-[10px] font-bold text-gray-900">{article.views || 0} Views</span>
                         <span className="text-[10px] text-gray-400 mx-1">•</span>
                         <span className="text-[10px] font-bold text-gray-500">{article.comments_count || 0} Comments</span>
                       </td>

@@ -367,7 +367,7 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
         <button
           onClick={() => setStartIndex(pageStarts[Math.max(currentPage - 1, 0)])}
           disabled={clampedStartIndex === 0}
-          className="flex h-14 w-14 flex-shrink-0 items-center justify-center border border-[#e2e2e2] bg-white text-[#315b8c] transition-colors duration-200 hover:border-[#315b8c] hover:bg-[#315b8c] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-14 w-14 flex-shrink-0 items-center justify-center border border-[#e2e2e2] bg-white text-[#111111] transition-colors duration-200 hover:border-[#ce1126] hover:bg-[#ce1126] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Previous slide"
         >
           <ChevronLeft size={22} strokeWidth={1.5} />
@@ -381,7 +381,7 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
           aria-label={`${totalPages} magazine pages`}
         >
           <div
-            className="absolute left-0 top-0 h-[3px] bg-[#171b2e] transition-all duration-300"
+            className="absolute left-0 top-0 h-[3px] bg-[#ce1126] transition-all duration-300"
             style={{ 
               width: progressWidth,
               transform: `translateX(${currentPage * 100}%)`,
@@ -392,7 +392,7 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
         <button
           onClick={() => setStartIndex(pageStarts[Math.min(currentPage + 1, pageStarts.length - 1)])}
           disabled={clampedStartIndex >= maxIndex}
-          className="flex h-14 w-14 flex-shrink-0 items-center justify-center border border-[#e2e2e2] bg-white text-[#315b8c] transition-colors duration-200 hover:border-[#315b8c] hover:bg-[#315b8c] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-14 w-14 flex-shrink-0 items-center justify-center border border-[#e2e2e2] bg-white text-[#111111] transition-colors duration-200 hover:border-[#ce1126] hover:bg-[#ce1126] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Next slide"
         >
           <ChevronRight size={22} strokeWidth={1.5} />

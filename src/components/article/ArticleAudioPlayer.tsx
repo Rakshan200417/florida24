@@ -160,7 +160,7 @@ export default function ArticleAudioPlayer({ title, deck, content }: ArticleAudi
         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50 text-[12px] font-bold text-gray-800 transition-all shadow-sm cursor-pointer ml-auto"
         title="Listen to this article with AI Journalist narration"
       >
-        <Headphones className={`w-3.5 h-3.5 ${isPlaying ? "text-[#2563eb] animate-pulse" : "text-gray-600"}`} />
+        <Headphones className={`w-3.5 h-3.5 ${isPlaying ? "text-[#ce1126] animate-pulse" : "text-gray-600"}`} />
         <span>{isPlaying ? `Pause (${estimatedMinutes} min)` : `Listen (${estimatedMinutes} min)`}</span>
       </button>
 
@@ -172,10 +172,10 @@ export default function ArticleAudioPlayer({ title, deck, content }: ArticleAudi
               <div className="flex items-center justify-between gap-3">
                 {/* Equalizer animation */}
                 <div className="flex items-center gap-1 h-6 pl-1 flex-shrink-0">
-                  <span className={`w-1 bg-[#2563eb] rounded-full transition-all duration-300 ${isPlaying ? "h-5 animate-bounce" : "h-2"}`}></span>
-                  <span className={`w-1 bg-[#2563eb] rounded-full transition-all duration-300 ${isPlaying ? "h-3 animate-bounce delay-100" : "h-3"}`}></span>
-                  <span className={`w-1 bg-[#2563eb] rounded-full transition-all duration-300 ${isPlaying ? "h-6 animate-bounce delay-200" : "h-4"}`}></span>
-                  <span className={`w-1 bg-[#2563eb] rounded-full transition-all duration-300 ${isPlaying ? "h-4 animate-bounce delay-75" : "h-2"}`}></span>
+                  <span className={`w-1 bg-[#ce1126] rounded-full transition-all duration-300 ${isPlaying ? "h-5 animate-bounce" : "h-2"}`}></span>
+                  <span className={`w-1 bg-[#ce1126] rounded-full transition-all duration-300 ${isPlaying ? "h-3 animate-bounce delay-100" : "h-3"}`}></span>
+                  <span className={`w-1 bg-[#ce1126] rounded-full transition-all duration-300 ${isPlaying ? "h-6 animate-bounce delay-200" : "h-4"}`}></span>
+                  <span className={`w-1 bg-[#ce1126] rounded-full transition-all duration-300 ${isPlaying ? "h-4 animate-bounce delay-75" : "h-2"}`}></span>
                 </div>
 
                 {/* Article Info */}
@@ -226,7 +226,7 @@ export default function ArticleAudioPlayer({ title, deck, content }: ArticleAudi
                 </span>
                 <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden relative">
                   <div
-                    className="h-full bg-[#2563eb] rounded-full transition-all duration-200"
+                    className="h-full bg-[#ce1126] rounded-full transition-all duration-200"
                     style={{ width: `${progressPercent}%` }}
                   ></div>
                 </div>

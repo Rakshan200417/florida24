@@ -319,132 +319,8 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
           </a>
         </div>
 
-        {/* Right Actions: NEWSLETTER SIGNUP | Login Icon | Search Icon */}
+        {/* Right Actions: Search Icon */}
         <div className="flex items-center justify-end gap-2 sm:gap-4 text-[10px] font-bold uppercase tracking-wide text-gray-800 flex-1 flex-shrink-0 min-w-max relative z-10">
-          <a
-            href="/newsletters"
-            className={`transition-all duration-300 ease-out bg-[#ce1126] text-white px-4 py-2 hover:bg-[#a00c1c] hidden sm:inline whitespace-nowrap ${isCompact ? "opacity-0 pointer-events-none" : "opacity-100"
-              }`}
-          >
-            NEWSLETTER SIGNUP
-          </a>
-          {user ? (
-            <div className="relative" ref={profileRef}>
-              <button
-                type="button"
-                onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                className="relative flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#b01753] hover:opacity-90 text-white font-bold text-xs md:text-sm shadow-sm transition-all focus:outline-none cursor-pointer select-none"
-                aria-label="User profile menu"
-              >
-                <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                  {user.avatar_url ? (
-                    <img
-                      src={user.avatar_url}
-                      alt={user.name || "Profile"}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    (user.name?.[0] || user.email[0] || "U").toUpperCase()
-                  )}
-                </div>
-                {/* Online status indicator green dot */}
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#10b981] rounded-full border-2 border-white ring-1 ring-white/50 z-10"></span>
-              </button>
-
-              {/* Profile Dropdown Popup (matching screenshot) */}
-              {profileMenuOpen && (
-                <div className="absolute right-0 top-full mt-2.5 w-64 bg-white rounded-lg shadow-[0_12px_32px_rgba(0,0,0,0.18)] border border-gray-100 z-50 py-2.5 normal-case">
-                  {/* User details header */}
-                  <div className="px-4 pb-2.5 border-b border-gray-100 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#b01753] text-white font-bold text-sm flex items-center justify-center overflow-hidden flex-shrink-0">
-                      {user.avatar_url ? (
-                        <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
-                      ) : (
-                        (user.name?.[0] || user.email[0] || "U").toUpperCase()
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-gray-900 text-sm leading-snug truncate">
-                        {user.name || user.email.split("@")[0]}
-                      </div>
-                      <div className="text-xs text-gray-500 font-mono mt-0.5 truncate lowercase">
-                        {user.email}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action items */}
-                  <div className="py-1">
-                    {user.role !== "admin" && (
-                      <a
-                        href={
-                          user.role === "writer"
-                            ? "/writer"
-                            : "/reader"
-                        }
-                        onClick={() => setProfileMenuOpen(false)}
-                        className={`flex items-center gap-3 px-4 py-2.5 text-xs md:text-sm font-semibold hover:bg-gray-50 transition-colors ${user.role === "writer" ? "text-blue-600 hover:text-blue-700" : "text-gray-800 hover:text-[#ce1126]"
-                          }`}
-                      >
-                        {user.role === "writer" ? (
-                          <PenTool className="w-4 h-4 flex-shrink-0" strokeWidth={2} />
-                        ) : (
-                          <BookOpen className="w-4 h-4 text-emerald-600 flex-shrink-0" strokeWidth={2} />
-                        )}
-                        <span>
-                          {user.role === "writer"
-                            ? "Author Workspace"
-                            : "Readers Dashboard"}
-                        </span>
-                      </a>
-                    )}
-
-                    {user.role === "admin" && (
-                      <a
-                        href="/admin"
-                        onClick={() => setProfileMenuOpen(false)}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-xs md:text-sm font-bold text-[#ce1126] hover:bg-gray-50 transition-colors text-left cursor-pointer"
-                      >
-                        <Shield className="w-4 h-4 text-[#ce1126] flex-shrink-0" strokeWidth={2.5} />
-                        <span>Editor Control Panel</span>
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        setProfileModalOpen(true);
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-xs md:text-sm font-semibold text-gray-800 hover:bg-gray-50 hover:text-[#ce1126] transition-colors text-left cursor-pointer"
-                    >
-                      <User className="w-4 h-4 text-slate-500 flex-shrink-0" strokeWidth={2} />
-                      <span>Profile Settings</span>
-                    </button>
-                  </div>
-
-                  {/* Divider */}
-                  <div className="border-t border-gray-100 my-1"></div>
-
-                  {/* Sign Out Terminal */}
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-xs md:text-sm font-semibold text-gray-800 hover:bg-red-50 hover:text-[#ce1126] transition-colors text-left cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4 text-slate-500 flex-shrink-0" strokeWidth={2} />
-                    <span>Sign Out Terminal</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <a
-              href="/login"
-              className="p-1 text-gray-800 hover:text-[#ce1126] transition-colors flex items-center justify-center"
-              aria-label="Sign in / Profile"
-            >
-              <User className="w-5 h-5 md:w-6 md:h-6 lg:w-7 lg:h-7" strokeWidth={2} />
-            </a>
-          )}
           <a
             href="/search"
             className="p-1 text-gray-800 hover:text-[#ce1126] transition-colors flex items-center justify-center"
@@ -475,7 +351,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
       )}
 
       {/* Main Secondary Category Sub-Nav */}
-      {!isRegistrationPage && (
+      {(!isRegistrationPage || isMenuOpen) && (
         <nav 
           onMouseLeave={handleCategoryMouseLeave}
           className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
@@ -494,28 +370,44 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                   <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">LINKEDIN</a>
                 </div>
 
-                {/* Right Bottom Corner: My Account and Login/Logout */}
+                {/* Right Bottom Corner: Login & Register for guests, My Account & Log Out for logged in users */}
                 <div className="flex items-center gap-3">
-                  <a
-                    href="/registration"
-                    className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                  >
-                    My Account
-                  </a>
                   {user ? (
-                    <button
-                      onClick={handleLogout}
-                      className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
-                    >
-                      Log Out
-                    </button>
+                    <>
+                      <a
+                        href={
+                          user.role === "admin"
+                            ? "/admin"
+                            : user.role === "writer"
+                            ? "/writer"
+                            : "/reader"
+                        }
+                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                      >
+                        My Account
+                      </a>
+                      <button
+                        onClick={handleLogout}
+                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
+                      >
+                        Log Out
+                      </button>
+                    </>
                   ) : (
-                    <a
-                      href="/login"
-                      className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-gray-900 hover:bg-black transition-colors"
-                    >
-                      Login
-                    </a>
+                    <>
+                      <a
+                        href="/login"
+                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                      >
+                        Login
+                      </a>
+                      <a
+                        href="/registration"
+                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
+                      >
+                        Register
+                      </a>
+                    </>
                   )}
                 </div>
               </div>
@@ -732,28 +624,44 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                 </div>
               </div>
 
-              {/* Mobile Right/Bottom Corner: My Account and Login/Logout */}
+              {/* Mobile Right/Bottom Corner: Login & Register for guests, My Account & Log Out for logged in users */}
               <div className="flex items-center gap-3 pt-2">
-                <a
-                  href="/registration"
-                  className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                >
-                  My Account
-                </a>
                 {user ? (
-                  <button
-                    onClick={handleLogout}
-                    className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
-                  >
-                    Log Out
-                  </button>
+                  <>
+                    <a
+                      href={
+                        user.role === "admin"
+                          ? "/admin"
+                          : user.role === "writer"
+                          ? "/writer"
+                          : "/reader"
+                      }
+                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                    >
+                      My Account
+                    </a>
+                    <button
+                      onClick={handleLogout}
+                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
+                    >
+                      Log Out
+                    </button>
+                  </>
                 ) : (
-                  <a
-                    href="/login"
-                    className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-white bg-gray-900 hover:bg-black transition-colors"
-                  >
-                    Login
-                  </a>
+                  <>
+                    <a
+                      href="/login"
+                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                    >
+                      Login
+                    </a>
+                    <a
+                      href="/registration"
+                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
+                    >
+                      Register
+                    </a>
+                  </>
                 )}
               </div>
             </div>

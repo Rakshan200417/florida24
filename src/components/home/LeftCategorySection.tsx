@@ -31,7 +31,7 @@ export default async function LeftCategorySection({ category, count = 3 }: { cat
                 <div className="w-full aspect-[4/3] bg-gray-200 mb-2 overflow-hidden">
                   <img src={article.image || `https://picsum.photos/seed/${article.id}/800/600`} alt="News" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
                 </div>
-                <h3 className="text-[14px] sm:text-[14.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="text-[14px] sm:text-[14.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {article.title}
                 </h3>
                 {index === 0 && desc && (

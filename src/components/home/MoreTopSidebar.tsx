@@ -27,7 +27,7 @@ export default function MoreTopSidebar() {
                   Aug. 31, 2026
                 </div>
 
-                <h3 className="text-[18px] font-black leading-[1.04] tracking-[-0.04em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans mt-1">
+                <h3 className="text-[18px] font-black leading-[1.04] tracking-[-0.04em] text-[#111111] group-hover:text-[#ce1126] transition-colors font-sans mt-1">
                   CAN AMERICA&apos;S OIL AND GAS INDUSTRY ACTUALLY POWER AI?
                 </h3>
               </a>

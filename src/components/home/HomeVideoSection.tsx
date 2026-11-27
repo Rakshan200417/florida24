@@ -103,7 +103,7 @@ export default async function HomeVideoSection() {
                     </div>
                   </div>
                 </div>
-                <h3 className="text-[13.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din mt-0.5 line-clamp-3 overflow-hidden text-ellipsis break-words">
+                <h3 className="text-[13.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mt-0.5 line-clamp-3 overflow-hidden text-ellipsis break-words">
                   {video.title}
                 </h3>
               </a>

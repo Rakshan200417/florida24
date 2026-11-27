@@ -235,7 +235,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
               </a>
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-center gap-2">
-                  <a href={`/author/${slugify(articleData.writer_name)}`} className="text-[13px] font-black uppercase text-[#111] hover:text-[#d71920] transition-colors leading-tight">
+                  <a href={`/author/${slugify(articleData.writer_name)}`} className="text-[13px] font-black uppercase text-[#111] hover:text-[#ce1126] transition-colors leading-tight">
                     BY {articleData.writer_name}
                   </a>
                   <a
@@ -330,7 +330,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                         />
                       </div>
                       <div>
-                        <h3 className="text-[18px] sm:text-[21px] font-bold leading-[1.1] tracking-[-0.02em] text-[#111] group-hover:text-[#d71920] transition-colors">
+                        <h3 className="text-[18px] sm:text-[21px] font-bold leading-[1.1] tracking-[-0.02em] text-[#111] group-hover:text-[#ce1126] transition-colors">
                           {story.title}
                         </h3>
                         <p className="mt-2 font-sans text-[14px] sm:text-[16px] leading-[1.25] text-[#666]">
@@ -375,7 +375,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                           className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300 rounded-none"
                         />
                       </div>
-                      <h4 className="text-[15px] font-bold leading-tight text-[#111] group-hover:text-[#d71920] transition-colors">
+                      <h4 className="text-[15px] font-bold leading-tight text-[#111] group-hover:text-[#ce1126] transition-colors">
                         {story.title}
                       </h4>
                       <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#666]">

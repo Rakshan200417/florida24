@@ -70,7 +70,7 @@ export default async function LatestNewsList() {
                     {getDisplayTime(index)}
                   </span>
                   <div>
-                    <h3 className="text-[13.5px] sm:text-[14px] font-bold leading-[1.22] text-[#222222] font-din group-hover:text-[#d32f2f] transition-colors line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                    <h3 className="text-[13.5px] sm:text-[14px] font-bold leading-[1.22] text-[#222222] font-din group-hover:text-[#ce1126] transition-colors line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                       {item.title}
                     </h3>
 

@@ -76,7 +76,7 @@ export default async function MoreTopHeadlines() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <h3 className="text-[15px] lg:text-[16.5px] font-bold leading-[1.15] text-[#222222] group-hover:text-[#d32f2f] transition-colors tracking-tight font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="text-[15px] lg:text-[16.5px] font-bold leading-[1.15] text-[#222222] group-hover:text-[#ce1126] transition-colors tracking-tight font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {top1.title}
                 </h3>
                 <div className="flex items-center justify-between">
@@ -107,7 +107,7 @@ export default async function MoreTopHeadlines() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <h3 className="text-[15px] lg:text-[16.5px] font-bold leading-[1.15] text-[#222222] group-hover:text-[#333333] transition-colors tracking-tight font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="text-[15px] lg:text-[16.5px] font-bold leading-[1.15] text-[#222222] group-hover:text-[#ce1126] transition-colors tracking-tight font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {top2.title}
                 </h3>
                 <div className="flex items-center justify-between">
@@ -143,7 +143,7 @@ export default async function MoreTopHeadlines() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <h3 className="text-[14px] lg:text-[15px] font-bold leading-snug text-gray-900 group-hover:text-[#d32f2f] transition-colors tracking-tight font-sans line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="text-[14px] lg:text-[15px] font-bold leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors tracking-tight font-sans line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {story.title}
                 </h3>
                 <p className="text-[9.5px] text-gray-500 uppercase tracking-[0.12em] font-author">

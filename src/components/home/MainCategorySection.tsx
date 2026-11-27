@@ -51,7 +51,7 @@ export default async function MainCategorySection({ category, count = 7 }: { cat
               <div className="w-full aspect-[16/9] bg-gray-200 mb-2.5 overflow-hidden">
                 <img src={mainArticle.image || `https://picsum.photos/seed/${mainArticle.id}/800/600`} alt={category} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
               </div>
-              <h3 className="text-[20px] sm:text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-[#111111] group-hover:text-[#d32f2f] transition-colors mb-1 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[20px] sm:text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-[#111111] group-hover:text-[#ce1126] transition-colors mb-1 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {mainArticle.title}
               </h3>
               {mainStoryDescription && (
@@ -77,7 +77,7 @@ export default async function MainCategorySection({ category, count = 7 }: { cat
                   <img src={article.image || `https://picsum.photos/seed/${article.id}/800/600`} alt="News" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  <h3 className="text-[13px] sm:text-[13.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                     {article.title}
                   </h3>
                   <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 mt-1 font-author">

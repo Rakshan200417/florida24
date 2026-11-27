@@ -1,10 +1,10 @@
-import SignupForm from "@/components/signup/SignupForm";
+import MemberRegistrationForm from "@/components/registration/MemberRegistrationForm";
 
 export const metadata = {
-  title: "Sign up | Florida 24",
-  description: "Create your Florida 24 account.",
+  title: "Member Registration | Florida 24",
+  description: "Create your Florida 24 account and newsletter subscriptions.",
 };
 
 export default function SignupPage() {
-  return <SignupForm />;
+  return <MemberRegistrationForm />;
 }

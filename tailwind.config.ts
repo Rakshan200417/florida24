@@ -9,6 +9,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        florida: {
+          red: "#ce1126",
+          darkRed: "#a00c1c",
+          crimson: "#b00f20",
+          gold: "#fccc0d",
+          amber: "#c89126",
+          bronze: "#ab712a",
+          carbon: "#231f20",
+          obsidian: "#111111",
+          navy: "#10141e",
+        },
         politico: {
           red: "#d32f2f",
           darkRed: "#b71c1c",

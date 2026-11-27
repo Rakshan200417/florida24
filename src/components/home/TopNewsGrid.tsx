@@ -52,7 +52,7 @@ export default async function TopNewsGrid() {
         {mainStory && (
           <article className="group cursor-pointer px-4 lg:px-5 pt-3 pb-2">
             <a href={`/news/${mainStory.slug || slugify(mainStory.title)}`} className="block">
-              <h1 className="text-[30px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.08] tracking-[-0.025em] text-[#111111] group-hover:text-[#333333] transition-colors duration-150 mb-2 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word] pb-1.5">
+              <h1 className="text-[30px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.08] tracking-[-0.025em] text-[#111111] group-hover:text-[#ce1126] transition-colors duration-150 mb-2 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word] pb-1.5">
                 {mainStory.title}
               </h1>
 
@@ -104,7 +104,7 @@ export default async function TopNewsGrid() {
                         className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </div>
-                    <h3 className="text-[13px] lg:text-[13.5px] font-bold leading-[1.18] tracking-[-0.01em] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                    <h3 className="text-[13px] lg:text-[13.5px] font-bold leading-[1.18] tracking-[-0.01em] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                       {story.title}
                     </h3>
                     {story.writer_name && (

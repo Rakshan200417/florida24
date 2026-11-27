@@ -31,6 +31,16 @@ export const CATEGORY_HIERARCHY: CategoryHierarchy[] = [
     ],
   },
   {
+    id: "world-politics",
+    name: "World Politics",
+    subcategories: [
+      "Congress",
+      "White House",
+      "Election",
+      "United Nations",
+    ],
+  },
+  {
     id: "companies",
     name: "Companies",
     subcategories: [

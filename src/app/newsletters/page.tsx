@@ -6,6 +6,7 @@ import Footer from "@/components/common/Footer";
 
 const mainCategories = [
   { id: "world", name: "World" },
+  { id: "world-politics", name: "World Politics" },
   { id: "companies", name: "Companies" },
   { id: "startups", name: "Startups" },
   { id: "markets", name: "Markets" },
@@ -26,6 +27,12 @@ const megaMenuData: Record<string, { name: string; id: string }[]> = {
     { name: "Africa", id: "africa" },
     { name: "Asia", id: "asia" },
     { name: "Interview", id: "interview" },
+  ],
+  "world-politics": [
+    { name: "Congress", id: "congress" },
+    { name: "White House", id: "white-house" },
+    { name: "Election", id: "election" },
+    { name: "United Nations", id: "united-nations" },
   ],
   companies: [
     { name: "Corporate Announcements", id: "corporate-announcements" },

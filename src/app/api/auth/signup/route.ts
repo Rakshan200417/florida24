@@ -32,8 +32,11 @@ export async function POST(request: Request) {
     }
 
     const calculatedName =
-      (firstName && lastName ? `${firstName} ${lastName}`.trim() : fullName) ||
-      email.split('@')[0];
+      (fullName && typeof fullName === 'string' && fullName.trim()
+        ? fullName.trim()
+        : firstName && lastName
+        ? `${firstName} ${lastName}`.trim()
+        : null) || email.split('@')[0];
 
     const newslettersJson = Array.isArray(newsletters)
       ? JSON.stringify(newsletters)
@@ -73,6 +76,23 @@ export async function POST(request: Request) {
           'reader',
         ]
       );
+
+      // Synchronize subscriber to newsletter_subscribers table for automated publication emails
+      try {
+        const newslettersCsv = Array.isArray(newsletters)
+          ? newsletters.join(', ')
+          : typeof newsletters === 'string'
+          ? newsletters
+          : '';
+        if (newslettersCsv) {
+          await pool.query(
+            'INSERT INTO newsletter_subscribers (email, newsletters) VALUES (?, ?) ON DUPLICATE KEY UPDATE newsletters = ?',
+            [email.toLowerCase().trim(), newslettersCsv, newslettersCsv]
+          );
+        }
+      } catch (newsletterErr) {
+        console.warn('Could not sync to newsletter_subscribers table:', newsletterErr);
+      }
 
       const safeUser: AuthUser = {
         id: result.insertId,

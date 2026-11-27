@@ -52,7 +52,7 @@ export default async function RightListCategorySection({ category, isMostRead = 
               <div className="w-full aspect-video bg-gray-200 mb-2 overflow-hidden">
                 <img src={articles[0].image || `https://picsum.photos/seed/${articles[0].id}/800/600`} alt={articles[0].title} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
               </div>
-              <h3 className="text-[14.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[14.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {articles[0].title}
               </h3>
               {(articles[0].deck || articles[0].excerpt || articles[0].description) && (
@@ -82,7 +82,7 @@ export default async function RightListCategorySection({ category, isMostRead = 
                   </div>
                 )}
                 <div>
-                  <h3 className="text-[14px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din mt-0.5 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  <h3 className="text-[14px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mt-0.5 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                     <a href={`/news/${article.slug || slugify(article.title)}`} className="block">
                       {article.title}
                     </a>

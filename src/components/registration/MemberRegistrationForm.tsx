@@ -17,97 +17,67 @@ interface NewsletterGroup {
 
 const NEWSLETTER_GROUPS: NewsletterGroup[] = [
   {
-    category: "International",
+    category: "Global & Policy Coverage",
     items: [
       {
-        id: "canada-playbook",
-        name: "Canada Playbook",
-        description: "A daily look inside Canadian politics and power.",
+        id: "world",
+        name: "World",
+        description: "Global diplomatic developments, international treaties, and foreign affairs.",
       },
       {
-        id: "canberra-playbook",
-        name: "Canberra Playbook",
-        description: "Your essential guide to what's driving the day in Canberra.",
+        id: "world-politics",
+        name: "World Politics",
+        description: "In-depth coverage of Congress, White House policies, elections, and diplomacy.",
       },
       {
-        id: "florida-24-forecast",
-        name: "FLORIDA 24 Forecast",
-        description: "Global power is in flux. Your daily guide to what comes next.",
-      },
-      {
-        id: "florida-24-magazine",
-        name: "FLORIDA 24 Magazine",
-        description: "Power. Politics. Policy. Every week, in depth.",
+        id: "economy",
+        name: "Economy",
+        description: "GDP growth metrics, interest rates, employment figures, and fiscal policies.",
       },
     ],
   },
   {
-    category: "Policy Newsletters",
+    category: "Business & Financial Markets",
     items: [
       {
-        id: "decoded-florida-24",
-        name: "Decoded by FLORIDA 24",
-        description:
-          "The must-read briefing on the people, power moves, policy battles and market shifts defining what's next in global technology.",
+        id: "companies",
+        name: "Companies",
+        description: "Corporate announcements, acquisitions, earnings, and board governance.",
       },
       {
-        id: "decoded-code-counsel",
-        name: "Decoded by FLORIDA 24: Code & Counsel",
-        description:
-          "The must-read briefing on the emerging legal and regulatory fights reshaping the technology industry and therefore the world.",
+        id: "startups",
+        name: "Startups",
+        description: "Venture capital deals, tech founders, disruptive innovations, and series funding.",
       },
       {
-        id: "global-security",
-        name: "Global Security",
-        description:
-          "This FLORIDA 24 Pro newsletter preview explores the people, policies and power shifts shaping today's international security landscape.",
+        id: "markets",
+        name: "Markets",
+        description: "Stock indices, bond yields, mutual fund movements, and market volatility.",
       },
       {
-        id: "morning-money",
-        name: "Morning Money",
-        description:
-          "Delivered daily by 8 a.m., Morning Money examines the latest news in finance, politics and policy — and on Fridays, Morning Money: Capital Risk highlights the downstream effects on markets.",
-      },
-      {
-        id: "national-security-daily",
-        name: "National Security Daily",
-        description:
-          "From the SitRoom to the E-Ring, the inside scoop on defense, national security and foreign policy.",
-      },
-      {
-        id: "pro-space-preview",
-        name: "FLORIDA 24 Pro Space Preview",
-        description:
-          "This weekly newsletter preview will explore the people, policy fights and political battles behind America's new space age.",
+        id: "finance",
+        name: "Finance",
+        description: "Fintech advancements, digital banking, monetary policy, and credit ecosystems.",
       },
     ],
   },
   {
-    category: "Politics",
+    category: "Technology & Industry Insights",
     items: [
       {
-        id: "florida-playbook",
-        name: "Florida Playbook",
-        description:
-          "Must-read briefing on what's shaping the political agenda across the Sunshine State.",
+        id: "technology",
+        name: "Technology",
+        description: "AI breakthroughs, cybersecurity intelligence, enterprise software, and gadgets.",
       },
       {
-        id: "huddle",
-        name: "Huddle",
-        description:
-          "A play-by-play preview of the day's congressional agenda and political buzz.",
+        id: "industries",
+        name: "Industries",
+        description: "Energy transitions, aerospace, manufacturing, automotive, and infrastructure.",
       },
       {
-        id: "inside-congress",
-        name: "Inside Congress",
-        description:
-          "Deep-dive intelligence on committee hearings, floor votes, and behind-the-scenes negotiations.",
-      },
-      {
-        id: "playbook",
-        name: "Playbook",
-        description:
-          "The unofficial guide to official Washington and the political world.",
+        id: "leaders",
+        name: "Leaders",
+        description: "Executive interviews, CEO strategies, appointments, and visionary profiles.",
       },
     ],
   },
@@ -115,8 +85,7 @@ const NEWSLETTER_GROUPS: NewsletterGroup[] = [
 
 export default function MemberRegistrationForm() {
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    fullName: "",
     zipCode: "",
     ageVerified: false,
     email: "",
@@ -125,8 +94,8 @@ export default function MemberRegistrationForm() {
   });
 
   const [selectedNewsletters, setSelectedNewsletters] = useState<string[]>([
-    "florida-24-forecast",
-    "florida-playbook",
+    "world",
+    "world-politics",
   ]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -150,8 +119,8 @@ export default function MemberRegistrationForm() {
     e.preventDefault();
     setError("");
 
-    if (!formData.firstName.trim() || !formData.lastName.trim()) {
-      setError("Please enter your first and last name.");
+    if (!formData.fullName.trim()) {
+      setError("Please enter your full name.");
       return;
     }
 
@@ -187,8 +156,7 @@ export default function MemberRegistrationForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          firstName: formData.firstName.trim(),
-          lastName: formData.lastName.trim(),
+          fullName: formData.fullName.trim(),
           zipCode: formData.zipCode.trim(),
           ageVerified: formData.ageVerified,
           email: formData.email.trim(),
@@ -230,7 +198,7 @@ export default function MemberRegistrationForm() {
           </p>
           <p className="text-[14px] text-gray-700 mt-1 font-sans">
             Click here to{" "}
-            <a href="/login" className="text-[#005580] hover:underline font-semibold">
+            <a href="/login" className="text-[#ce1126] hover:underline font-semibold">
               sign in
             </a>
           </p>
@@ -258,31 +226,16 @@ export default function MemberRegistrationForm() {
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label className="block text-xs font-bold text-gray-800 mb-1.5 font-sans">
-                  First Name <span className="text-[#ce1126] font-semibold text-[10px]">(REQUIRED)</span>
+                  Full Name <span className="text-[#ce1126] font-semibold text-[10px]">(REQUIRED)</span>
                 </label>
                 <input
                   type="text"
-                  name="firstName"
-                  value={formData.firstName}
+                  name="fullName"
+                  value={formData.fullName}
                   onChange={handleInputChange}
-                  placeholder="Enter First Name"
+                  placeholder="Enter Full Name"
                   required
-                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#005580] transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-800 mb-1.5 font-sans">
-                  Last Name <span className="text-[#ce1126] font-semibold text-[10px]">(REQUIRED)</span>
-                </label>
-                <input
-                  type="text"
-                  name="lastName"
-                  value={formData.lastName}
-                  onChange={handleInputChange}
-                  placeholder="Enter Last Name"
-                  required
-                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#005580] transition-colors"
+                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#ce1126] transition-colors"
                 />
               </div>
             </div>
@@ -299,7 +252,7 @@ export default function MemberRegistrationForm() {
                   onChange={handleInputChange}
                   placeholder="Enter Zip Code"
                   required
-                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#005580] transition-colors"
+                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#ce1126] transition-colors"
                 />
               </div>
             </div>
@@ -315,7 +268,7 @@ export default function MemberRegistrationForm() {
                   checked={formData.ageVerified}
                   onChange={handleInputChange}
                   required
-                  className="w-4 h-4 border-gray-300 rounded-none text-[#005580] focus:ring-0 cursor-pointer"
+                  className="w-4 h-4 border-gray-300 rounded-none text-[#ce1126] focus:ring-0 cursor-pointer"
                 />
                 <span className="text-xs text-gray-700 font-sans">
                   I certify that I am 18 or over
@@ -342,7 +295,7 @@ export default function MemberRegistrationForm() {
                   onChange={handleInputChange}
                   placeholder="Enter Email Address"
                   required
-                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#005580] transition-colors"
+                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#ce1126] transition-colors"
                 />
               </div>
 
@@ -357,7 +310,7 @@ export default function MemberRegistrationForm() {
                   onChange={handleInputChange}
                   placeholder="Enter Password"
                   required
-                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#005580] transition-colors"
+                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#ce1126] transition-colors"
                 />
               </div>
 
@@ -372,7 +325,7 @@ export default function MemberRegistrationForm() {
                   onChange={handleInputChange}
                   placeholder="Verify Password"
                   required
-                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#005580] transition-colors"
+                  className="w-full border border-gray-300 rounded-none px-3.5 py-2 text-sm text-[#111111] focus:outline-none focus:border-[#ce1126] transition-colors"
                 />
               </div>
             </div>
@@ -408,10 +361,10 @@ export default function MemberRegistrationForm() {
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => toggleNewsletter(item.id)}
-                            className="mt-1 w-4 h-4 border-gray-300 rounded-none text-[#005580] focus:ring-0 cursor-pointer"
+                            className="mt-1 w-4 h-4 border-gray-300 rounded-none text-[#ce1126] focus:ring-0 cursor-pointer"
                           />
                           <div className="flex-1 select-none">
-                            <span className="block text-xs font-bold text-gray-900 group-hover:text-[#005580] transition-colors">
+                            <span className="block text-xs font-bold text-gray-900 group-hover:text-[#ce1126] transition-colors">
                               {item.name}
                             </span>
                             <span className="block text-[11.5px] leading-[1.35] text-gray-600 mt-0.5 font-sans">
@@ -432,13 +385,13 @@ export default function MemberRegistrationForm() {
             <button
               type="submit"
               disabled={loading}
-              className="bg-[#005580] hover:bg-[#004060] text-white font-bold text-xs uppercase tracking-widest px-8 py-3 rounded-none transition-colors disabled:opacity-50"
+              className="bg-[#ce1126] hover:bg-[#a00c1c] text-white font-bold text-xs uppercase tracking-widest px-8 py-3 rounded-none transition-colors disabled:opacity-50"
             >
               {loading ? "REGISTERING..." : "REGISTER"}
             </button>
             <span className="text-xs text-gray-500 font-sans">
               or{" "}
-              <a href="/" className="text-[#005580] hover:underline font-semibold">
+              <a href="/" className="text-[#ce1126] hover:underline font-semibold">
                 Cancel
               </a>
             </span>

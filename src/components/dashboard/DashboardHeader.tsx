@@ -96,7 +96,7 @@ export default function DashboardHeader({ title, backHref = "/" }: DashboardHead
             className="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-gray-200 hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer select-none"
             aria-label="User profile menu"
           >
-            <span className="w-7 h-7 rounded-full bg-[#b01753] text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <span className="w-7 h-7 rounded-full bg-[#ce1126] text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
               {user?.avatar_url ? (
                 <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
               ) : (
@@ -113,7 +113,7 @@ export default function DashboardHeader({ title, backHref = "/" }: DashboardHead
           {dropdownOpen && (
             <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-lg shadow-[0_12px_32px_rgba(0,0,0,0.18)] border border-gray-100 z-50 py-2.5">
               <div className="px-4 pb-2.5 border-b border-gray-100 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#b01753] text-white font-bold text-sm flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#ce1126] text-white font-bold text-sm flex items-center justify-center overflow-hidden flex-shrink-0">
                   {user?.avatar_url ? (
                     <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
                   ) : (

@@ -36,7 +36,7 @@ export default async function HomeRightPanel() {
               <div className="w-full aspect-video bg-gray-200 mb-2.5 overflow-hidden">
                 <img src={mainStory.image || `https://picsum.photos/seed/${mainStory.id}/800/600`} alt={mainStory.title} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
               </div>
-              <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.18] tracking-[-0.015em] text-[#111111] group-hover:text-[#d32f2f] transition-colors mb-1.5 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.18] tracking-[-0.015em] text-[#111111] group-hover:text-[#ce1126] transition-colors mb-1.5 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {mainStory.title}
               </h3>
               <div className="text-[10px] text-gray-500 uppercase tracking-[0.12em] font-author">
@@ -51,7 +51,7 @@ export default async function HomeRightPanel() {
         {story2 && (
           <div className="w-full px-4 lg:px-5 py-3.5">
             <a href={`/news/${story2.slug || slugify(story2.title)}`} className="group cursor-pointer block">
-              <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {story2.title}
               </h3>
               {story2.writer_name && (
@@ -69,7 +69,7 @@ export default async function HomeRightPanel() {
           {story3 && (
             <div className="w-full px-4 lg:px-5 py-3.5">
               <a href={`/news/${story3.slug || slugify(story3.title)}`} className="group cursor-pointer block">
-                <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors mb-1.5 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors mb-1.5 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {story3.title}
                 </h3>
                 <div className="text-[10px] text-gray-500 uppercase tracking-[0.12em] font-author">
@@ -83,7 +83,7 @@ export default async function HomeRightPanel() {
           {story4 && (
             <div className="w-full px-4 lg:px-5 py-3.5">
               <a href={`/news/${story4.slug || slugify(story4.title)}`} className="group cursor-pointer block">
-                <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors mb-1.5 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors mb-1.5 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {story4.title}
                 </h3>
                 <div className="text-[10px] text-gray-500 uppercase tracking-[0.12em] font-author">

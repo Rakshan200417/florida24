@@ -60,7 +60,7 @@ function StoryRow({ story }: { story: CategoryStory }) {
         </a>
         <div className="min-w-0 overflow-hidden">
           <a href={`/news/${storySlug}`} className="block">
-            <h3 className="font-din text-[18px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111] hover:text-[#d71920] sm:text-[21px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
+            <h3 className="font-din text-[18px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111] hover:text-[#ce1126] sm:text-[21px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
               {story.title}
             </h3>
             {story.deck && (
@@ -107,7 +107,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
         {category.lead && (
           <article className="min-w-0 overflow-hidden">
             <a href={`/news/${leadSlug}`} className="block group">
-              <h2 className="font-din max-w-[700px] text-[31px] font-bold leading-[1.08] tracking-[-0.03em] text-[#111] group-hover:text-[#d71920] sm:text-[40px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
+              <h2 className="font-din max-w-[700px] text-[31px] font-bold leading-[1.08] tracking-[-0.03em] text-[#111] group-hover:text-[#ce1126] sm:text-[40px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
                 {category.lead.title}
               </h2>
               {category.lead.deck && (
@@ -147,7 +147,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
                     <img src={story.image} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                   </div>
                   <div className="min-w-0 overflow-hidden">
-                    <h3 className="font-din mt-0 text-[15px] sm:text-[17px] font-bold leading-[1.18] tracking-[-0.02em] text-[#111] group-hover:text-[#d71920] sm:mt-1.5 line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
+                    <h3 className="font-din mt-0 text-[15px] sm:text-[17px] font-bold leading-[1.18] tracking-[-0.02em] text-[#111] group-hover:text-[#ce1126] sm:mt-1.5 line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
                       {story.title}
                     </h3>
                     <StoryMeta

@@ -122,13 +122,13 @@ export default function DashboardShell({
 
       {/* Sidebar (Slightly increased size for desktop mode) */}
       <aside
-        className={`fixed lg:sticky lg:top-0 lg:self-start lg:h-screen lg:overflow-y-auto left-0 w-72 xl:w-80 bg-[#10141e] border-r border-gray-800 z-50 flex flex-col transition-transform duration-300 ease-in-out flex-shrink-0 scrollbar-none ${
+        className={`fixed lg:sticky lg:top-0 lg:self-start lg:h-screen lg:overflow-y-auto left-0 w-72 xl:w-80 bg-[#111111] border-r border-[#262626] z-50 flex flex-col transition-transform duration-300 ease-in-out flex-shrink-0 scrollbar-none ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div>
           {/* Sidebar Brand Header */}
-          <div className="h-16 lg:h-20 px-6 lg:px-7 border-b border-gray-800 flex items-center justify-between">
+          <div className="h-16 lg:h-20 px-6 lg:px-7 border-b border-[#262626] flex items-center justify-between">
             <a href="/" className="flex items-center gap-2.5" aria-label="Florida 24 Home">
               <img
                 src="/images/footer-logo.svg"
@@ -169,20 +169,20 @@ export default function DashboardShell({
                   }}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
                     isActive
-                      ? "bg-[#ce1126]/20 text-[#ce1126]"
-                      : "text-gray-400 hover:bg-[#1e2532] hover:text-white"
+                      ? "bg-[#ce1126] text-white shadow-md"
+                      : "text-gray-300 hover:bg-[#222222] hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
-                    <Icon size={19} className={isActive ? "text-[#ce1126]" : "text-gray-400"} />
+                    <Icon size={19} className={isActive ? "text-white" : "text-gray-400"} />
                     <span>{item.label}</span>
                   </div>
                   {item.badge !== undefined && (
                     <span
                       className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
                         isActive
-                          ? "bg-[#ce1126] text-white"
-                          : "bg-[#1e2532] text-gray-400"
+                          ? "bg-white text-[#ce1126]"
+                          : "bg-[#222222] text-gray-400"
                       }`}
                     >
                       {item.badge}
@@ -229,7 +229,7 @@ export default function DashboardShell({
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 className="flex items-center gap-2 px-2.5 py-1.5 rounded-full border border-gray-200 hover:bg-gray-50 transition-colors cursor-pointer select-none"
               >
-                <span className="w-6 h-6 rounded-full bg-[#b01753] text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <span className="w-6 h-6 rounded-full bg-[#ce1126] text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
                   {user?.avatar_url ? (
                     <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
                   ) : (
@@ -245,7 +245,7 @@ export default function DashboardShell({
               {dropdownOpen && (
                 <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-100 z-50 py-2.5">
                   <div className="px-4 pb-2.5 border-b border-gray-100 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#b01753] text-white font-bold text-sm flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-[#ce1126] text-white font-bold text-sm flex items-center justify-center overflow-hidden flex-shrink-0">
                       {user?.avatar_url ? (
                         <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
                       ) : (

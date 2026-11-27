@@ -182,7 +182,7 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
                         <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#2c5282] mb-2 block">
                           {article.category}
                         </span>
-                        <h3 className="text-[22px] sm:text-[24px] font-serif font-bold leading-[1.2] text-[#1a202c] group-hover:text-[#d71920] transition-colors mb-3">
+                        <h3 className="text-[22px] sm:text-[24px] font-serif font-bold leading-[1.2] text-[#1a202c] group-hover:text-[#ce1126] transition-colors mb-3">
                           {article.title}
                         </h3>
                         <p className="text-[15px] leading-[1.4] text-[#4a5568] font-sans mb-3 line-clamp-3">
@@ -256,7 +256,7 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
                         {index + 1}
                       </span>
                       <div>
-                        <h4 className="text-[13px] sm:text-[14px] font-bold text-[#1a202c] leading-snug group-hover:text-[#d71920] transition-colors">
+                        <h4 className="text-[13px] sm:text-[14px] font-bold text-[#1a202c] leading-snug group-hover:text-[#ce1126] transition-colors">
                           <Link href={`/news/${item.slug || slugify(item.title)}`}>
                             {item.title}
                           </Link>

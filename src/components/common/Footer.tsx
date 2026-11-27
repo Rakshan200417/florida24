@@ -77,15 +77,10 @@ export default function Footer({ className = "" }: { className?: string }) {
         </span>
       ),
     },
-    {
-      name: "Newsletter",
-      href: "/newsletters",
-      icon: <Mail size={16} className="text-gray-400 group-hover:text-[#ce1126] transition-colors" />,
-    },
   ];
 
   return (
-    <footer className={`w-full bg-[#10141e] text-white py-12 font-sans border-t-2 border-[#d32f2f] ${className}`}>
+    <footer className={`w-full bg-[#111111] text-white py-12 font-sans border-t-2 border-[#ce1126] ${className}`}>
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Column 1: Company Info & Editorial Links */}
@@ -167,7 +162,7 @@ export default function Footer({ className = "" }: { className?: string }) {
                 href="/newsletters"
                 className="inline-block bg-[#ce1126] hover:bg-[#a00c1c] text-white text-[10px] font-bold uppercase tracking-wider py-2.5 px-4 rounded transition-colors"
               >
-                SUBSCRIBE TO NEWSLETTER
+                NEWSLETTER SIGNUP
               </a>
             </div>
           </div>

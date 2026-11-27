@@ -168,7 +168,7 @@ export default function ProfileModal({ isOpen, onClose, onProfileUpdated }: Prof
           email: user.email,
           fullName,
           bio,
-          linkedinProfile,
+          linkedinProfile: user?.role?.toLowerCase() === "reader" ? "" : linkedinProfile,
           avatarUrl,
         }),
       });
@@ -246,7 +246,7 @@ export default function ProfileModal({ isOpen, onClose, onProfileUpdated }: Prof
           {/* Avatar box: Shows uploaded image or initial letter */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="w-14 h-14 rounded-xl bg-[#b01753] text-white font-black text-2xl flex items-center justify-center select-none shadow-sm flex-shrink-0 relative overflow-hidden cursor-pointer group border border-gray-200/60"
+            className="w-14 h-14 rounded-xl bg-[#ce1126] text-white font-black text-2xl flex items-center justify-center select-none shadow-sm flex-shrink-0 relative overflow-hidden cursor-pointer group border border-gray-200/60"
             title="Click to browse photo on PC"
           >
             {avatarUrl ? (
@@ -337,7 +337,7 @@ export default function ProfileModal({ isOpen, onClose, onProfileUpdated }: Prof
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Rakshan 2004"
-              className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+              className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#ce1126] focus:ring-1 focus:ring-[#ce1126] transition-colors"
               required
             />
           </div>
@@ -352,31 +352,33 @@ export default function ProfileModal({ isOpen, onClose, onProfileUpdated }: Prof
               onChange={(e) => setBio(e.target.value)}
               placeholder="Tell readers about yourself"
               rows={3}
-              className="w-full border border-gray-200 rounded-xl p-3.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors resize-none leading-relaxed"
+              className="w-full border border-gray-200 rounded-xl p-3.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#ce1126] focus:ring-1 focus:ring-[#ce1126] transition-colors resize-none leading-relaxed"
             />
           </div>
 
-          {/* LinkedIn Profile */}
-          <div>
-            <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-              LINKEDIN PROFILE
-            </label>
-            <div className="relative flex items-center">
-              <span className="absolute left-3 w-4 h-4 bg-[#0077b5] text-white rounded flex items-center justify-center text-[10px] font-black select-none pointer-events-none">
-                in
-              </span>
-              <input
-                type="text"
-                value={linkedinProfile}
-                onChange={(e) => setLinkedinProfile(e.target.value)}
-                placeholder="https://www.linkedin.com/in/your-profile"
-                className="w-full border border-gray-200 rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-300 placeholder:font-normal focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-              />
+          {/* LinkedIn Profile - only shown for non-reader roles (writers, authors, editors) */}
+          {user?.role?.toLowerCase() !== "reader" && (
+            <div>
+              <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                LINKEDIN PROFILE
+              </label>
+              <div className="relative flex items-center">
+                <span className="absolute left-3 w-4 h-4 bg-[#0077b5] text-white rounded flex items-center justify-center text-[10px] font-black select-none pointer-events-none">
+                  in
+                </span>
+                <input
+                  type="text"
+                  value={linkedinProfile}
+                  onChange={(e) => setLinkedinProfile(e.target.value)}
+                  placeholder="https://www.linkedin.com/in/your-profile"
+                  className="w-full border border-gray-200 rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-300 placeholder:font-normal focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                />
+              </div>
+              <p className="text-[11px] text-gray-400 mt-1">
+                Shown on your article bylines so readers can connect with you.
+              </p>
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">
-              Shown on your article bylines so readers can connect with you.
-            </p>
-          </div>
+          )}
 
           {/* Actions */}
           <div className="flex items-center justify-end gap-3 pt-3">
@@ -390,7 +392,7 @@ export default function ProfileModal({ isOpen, onClose, onProfileUpdated }: Prof
             <button
               type="submit"
               disabled={loading || uploadingPhoto}
-              className="bg-[#0a4778] hover:bg-[#08385e] disabled:opacity-50 text-white px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider shadow transition-colors cursor-pointer"
+              className="bg-[#ce1126] hover:bg-[#a00c1c] disabled:opacity-50 text-white px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider shadow transition-colors cursor-pointer"
             >
               {loading ? "SAVING..." : "SAVE CHANGES"}
             </button>

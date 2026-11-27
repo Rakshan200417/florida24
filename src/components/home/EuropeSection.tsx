@@ -68,7 +68,7 @@ export default async function EuropeSection() {
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-[20px] sm:text-[23px] font-bold leading-[1.14] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[20px] sm:text-[23px] font-bold leading-[1.14] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {mainStory.title}
               </h3>
               {mainStory.deck && (
@@ -103,7 +103,7 @@ export default async function EuropeSection() {
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-[14.5px] sm:text-[15.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  <h4 className="text-[14.5px] sm:text-[15.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                     {story.title}
                   </h4>
                   {story.deck && (

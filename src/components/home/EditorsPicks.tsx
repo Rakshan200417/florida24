@@ -88,7 +88,7 @@ export default async function EditorsPicks() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-[15.5px] lg:text-[17px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[15.5px] lg:text-[17px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {article.title}
               </h3>
             </a>
@@ -118,7 +118,7 @@ export default async function EditorsPicks() {
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-[13.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  <h4 className="text-[13.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                     {article.title}
                   </h4>
                   <div className="mt-1 text-[9px] text-gray-500 font-bold uppercase tracking-wider font-author">
