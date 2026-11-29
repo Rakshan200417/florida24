@@ -2,7 +2,7 @@ import React from "react";
 import { slugify } from "@/data/newsArticles";
 import { getPublishedArticlesByCategory } from "@/lib/articleService";
 
-export default async function AsiaSection() {
+export default async function AsiaSection({ title = "ASIA" }: { title?: string }) {
   let dbResult = await getPublishedArticlesByCategory("Asia", 4, false, 1, false);
   let dbArticles = dbResult?.articles || [];
 
@@ -53,18 +53,18 @@ export default async function AsiaSection() {
   }
 
   return (
-    <section className="w-full bg-white border border-gray-200 mt-6 font-sans">
-      {/* Header spanning full table width */}
-      <div className="w-full flex items-center px-4 lg:px-5 py-2.5 border-b border-gray-200">
-        <h2 className="text-[10px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
-          ASIA
+    <section className="w-full bg-white mt-6 mb-6 font-sans">
+      {/* Section Header */}
+      <div className="w-full flex items-center mb-4">
+        <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
+          {title}
         </h2>
       </div>
 
-      {/* 4-Column Layout matching Image 3 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+      {/* 4-Column Layout (No outer borders, no column divide lines) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {articles.map((article, idx) => (
-          <article key={article.id || idx} className="p-4 lg:p-5 group cursor-pointer flex flex-col justify-between">
+          <article key={article.id || idx} className="group cursor-pointer flex flex-col justify-between">
             <a href={`/news/${article.slug || slugify(article.title)}`} className="block">
               <div className="aspect-[16/10] bg-gray-100 overflow-hidden mb-3">
                 <img
@@ -73,24 +73,12 @@ export default async function AsiaSection() {
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-[15px] sm:text-[16.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[16px] sm:text-[17px] font-bold leading-[1.25] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {article.title}
               </h3>
-              {article.deck && (
-                <p className="text-[12.5px] leading-[1.38] text-[#444444] font-georgia-regular font-normal mb-2 line-clamp-2">
-                  {article.deck}
-                </p>
-              )}
             </a>
-            <div className="mt-2 text-[10px] text-gray-500 font-bold uppercase tracking-wider font-author">
+            <div className="mt-auto pt-1 text-[10px] sm:text-[11px] text-gray-500 font-bold uppercase tracking-wider font-author">
               <span>{article.read_time || "5 MINS READ"}</span>
-              {article.writer_name && (
-                <>
-                  <span className="mx-1.5">•</span>
-                  <span className="font-normal">By </span>
-                  <span className="font-bold">{article.writer_name}</span>
-                </>
-              )}
             </div>
           </article>
         ))}

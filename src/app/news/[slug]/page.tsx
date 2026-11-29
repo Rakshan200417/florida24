@@ -9,14 +9,20 @@ import CommentsSection from "@/components/news/CommentsSection";
 import { slugify } from "@/data/newsArticles";
 import ArticleAudioPlayer from "@/components/article/ArticleAudioPlayer";
 import ArticleSaveButton from "@/components/article/ArticleSaveButton";
+import { findMockArticle } from "@/data/mockArticlesCatalog";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug, false);
   if (!article) {
-    const mockTitle = params.slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    const mock = findMockArticle(params.slug);
     return {
-      title: `${mockTitle} - Florida 24`,
-      description: "Mock article for demonstration"
+      title: `${mock.title} - Florida 24`,
+      description: mock.deck,
+      openGraph: {
+        title: `${mock.title} - Florida 24`,
+        description: mock.deck,
+        images: [mock.image],
+      },
     };
   }
   
@@ -37,55 +43,40 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
   
   let article = await getArticleBySlug(params.slug);
   if (!article) {
-    // Determine a fallback category from the slug if it starts with "mock-"
-    let mockCategory = "Leadership Strategies";
-    const normalizedSlug = params.slug.replace(/\s+/g, '-');
-    if (normalizedSlug.startsWith("mock-")) {
-      const parts = normalizedSlug.split('-');
-      if (parts.length >= 3) {
-        const categoryParts = parts.slice(1, parts.length - 1);
-        mockCategory = categoryParts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
-      }
-    }
-
-    // Temporarily use a mock article for demo links instead of a 404
+    const mock = findMockArticle(params.slug);
     article = {
-      id: 9999,
-      writer_email: "writer@example.com",
-      writer_name: "Writer",
-      title: params.slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-      deck: "This is a temporary mock article page. The real content will be fetched from the admin dashboard once connected.",
-      content: "<p>This is a temporary mock article page designed to showcase the layout, typography, and functionality of the news pages.</p><p>Once the admin control panel is fully integrated, the actual content written by writers and approved by editors will appear here dynamically.</p><p>For now, you can navigate around and experience the user interface seamlessly.</p>",
-      category: mockCategory,
-      image: "https://ui-avatars.com/api/?name=Writer&background=111111&color=fff&size=800",
-      image_caption: "Writer Avatar",
-      created_at: new Date().toISOString(),
-      tags: "Demo, Mock Article",
-      slug: params.slug
+      id: mock.id,
+      writer_email: mock.writer_email,
+      writer_name: mock.writer_name,
+      title: mock.title,
+      deck: mock.deck,
+      content: mock.content,
+      category: mock.category,
+      image: mock.image,
+      image_caption: mock.image_caption,
+      created_at: mock.created_at,
+      tags: mock.tags,
+      slug: mock.slug
     } as any;
+  } else if (!article.image) {
+    const mock = findMockArticle(params.slug);
+    article.image = mock.image;
+    if (!article.image_caption) {
+      article.image_caption = mock.image_caption;
+    }
   }
   
   // Cast to ensure TypeScript knows it's not null from here on
   const articleData = article!;
 
   let authorProfile = await getAuthorProfile(articleData.writer_email);
-  if (!authorProfile || (!authorProfile.avatar_url && !authorProfile.linkedin_profile)) {
+  if (!authorProfile || !authorProfile.avatar_url) {
     const profileByName = await getAuthorProfileByName(articleData.writer_name);
     if (profileByName) {
       authorProfile = { ...(authorProfile || {}), ...profileByName };
     }
   }
   const authorAvatarUrl = authorProfile?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(articleData.writer_name)}&background=111111&color=fff`;
-
-  // Format exact LinkedIn URL saved in DB (ensuring https:// prefix so it opens in new tab properly)
-  let authorLinkedInUrl = authorProfile?.linkedin_profile?.trim() || "";
-  if (authorLinkedInUrl) {
-    if (!authorLinkedInUrl.startsWith("http://") && !authorLinkedInUrl.startsWith("https://")) {
-      authorLinkedInUrl = "https://" + authorLinkedInUrl;
-    }
-  } else {
-    authorLinkedInUrl = `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(articleData.writer_name)}`;
-  }
 
   // Fetch dynamic latest stories for related/more news with guaranteed mock fallbacks
   const allLatest = await getLatestPublishedArticles(10);
@@ -238,15 +229,6 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                   <a href={`/author/${slugify(articleData.writer_name)}`} className="text-[13px] font-black uppercase text-[#111] hover:text-[#ce1126] transition-colors leading-tight">
                     BY {articleData.writer_name}
                   </a>
-                  <a
-                    href={authorLinkedInUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center w-[16px] h-[16px] rounded-[2px] bg-[#0077b5] hover:bg-[#005582] text-white font-bold text-[9px] leading-none transition-transform hover:scale-110 shadow-sm"
-                    title={`${articleData.writer_name}'s LinkedIn Profile`}
-                  >
-                    in
-                  </a>
                 </div>
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide font-sans">
                   Published {formattedDate.toUpperCase()}
@@ -274,7 +256,21 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
         <section className="grid gap-8 pt-2 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
           {/* Main Editorial Column */}
           <article className="min-w-0">
-            {/* Hero Image is rendered as part of articleData.content */}
+            {/* Hero Image */}
+            {articleData.image && !articleData.content?.includes("<img") && (
+              <figure className="mb-6 w-full overflow-hidden bg-gray-100">
+                <img
+                  src={articleData.image}
+                  alt={articleData.title}
+                  className="w-full aspect-[16/10] sm:aspect-[16/9] object-cover"
+                />
+                {articleData.image_caption && (
+                  <figcaption className="mt-2 text-[12.5px] text-gray-500 font-sans italic leading-relaxed">
+                    {articleData.image_caption}
+                  </figcaption>
+                )}
+              </figure>
+            )}
 
             {/* Article Body Paragraphs */}
             <div 
@@ -310,7 +306,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
             <section className="mt-8 border-t border-[#e1e1e1] pt-6">
               <div className="mb-6 flex items-center gap-2 border-b border-[#d9d9d9] pb-2">
                 <span className="h-2 w-2 rounded-full border border-[#d71920]" />
-                <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222]">
+                <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222] font-din">
                   MORE FLORIDA 24 STORIES
                 </h2>
               </div>
@@ -330,7 +326,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                         />
                       </div>
                       <div>
-                        <h3 className="text-[18px] sm:text-[21px] font-bold leading-[1.1] tracking-[-0.02em] text-[#111] group-hover:text-[#ce1126] transition-colors">
+                        <h3 className="text-[18px] sm:text-[21px] font-bold font-din leading-[1.1] tracking-[-0.02em] text-[#111] group-hover:text-[#ce1126] transition-colors">
                           {story.title}
                         </h3>
                         <p className="mt-2 font-sans text-[14px] sm:text-[16px] leading-[1.25] text-[#666]">
@@ -359,7 +355,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
               <div className="sticky top-[80px] self-start z-10 bg-white space-y-4 pt-1">
                 <div className="flex items-center gap-2 pb-2 mb-3 border-b border-[#d9d9d9]">
                   <span className="w-2 h-2 rounded-full bg-[#d71920]" />
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222]">
+                  <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222] font-din">
                     RELATED STORIES
                   </h3>
                 </div>
@@ -375,7 +371,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                           className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300 rounded-none"
                         />
                       </div>
-                      <h4 className="text-[15px] font-bold leading-tight text-[#111] group-hover:text-[#ce1126] transition-colors">
+                      <h4 className="text-[15px] font-bold font-din leading-tight text-[#111] group-hover:text-[#ce1126] transition-colors">
                         {story.title}
                       </h4>
                       <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#666]">

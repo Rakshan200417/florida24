@@ -133,7 +133,7 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
           </div>
           <div className="text-center sm:text-left flex-1">
             <div className="flex items-center gap-3 justify-center sm:justify-start mb-1">
-              <h1 className="text-[32px] sm:text-[38px] font-serif font-bold text-[#1a202c] leading-tight">
+              <h1 className="text-[32px] sm:text-[38px] font-din font-bold text-[#1a202c] leading-tight">
                 {authorName}
               </h1>
               <a
@@ -160,7 +160,7 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
           
           {/* Main Feed */}
           <div>
-            <h2 className="text-[15px] font-serif font-bold uppercase tracking-wider text-[#111] border-b-2 border-[#111] pb-2 mb-6">
+            <h2 className="text-[15px] font-din font-bold uppercase tracking-wider text-[#111] border-b-2 border-[#111] pb-2 mb-6">
               MORE FROM {authorName.toUpperCase()}
             </h2>
 
@@ -182,7 +182,7 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
                         <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#2c5282] mb-2 block">
                           {article.category}
                         </span>
-                        <h3 className="text-[22px] sm:text-[24px] font-serif font-bold leading-[1.2] text-[#1a202c] group-hover:text-[#ce1126] transition-colors mb-3">
+                        <h3 className="text-[22px] sm:text-[24px] font-din font-bold leading-[1.2] text-[#1a202c] group-hover:text-[#ce1126] transition-colors mb-3">
                           {article.title}
                         </h3>
                         <p className="text-[15px] leading-[1.4] text-[#4a5568] font-sans mb-3 line-clamp-3">
@@ -244,7 +244,7 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
               <div>
                 <div className="flex items-center gap-2 pb-2 mb-6 border-b border-[#e1e1e1]">
                   <svg className="w-4 h-4 text-[#2c5282]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg>
-                  <h3 className="text-[13px] font-serif font-bold uppercase tracking-widest text-[#111]">
+                  <h3 className="text-[13px] font-din font-bold uppercase tracking-widest text-[#111]">
                     MOST READ
                   </h3>
                 </div>
@@ -252,11 +252,11 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
                 <div className="space-y-6">
                   {mostReadArticles.map((item: any, index: number) => (
                     <article key={item.id || index} className="flex gap-4 group cursor-pointer border-b border-gray-100 pb-6 last:border-0 last:pb-0">
-                      <span className="text-[32px] font-serif font-black text-[#e2e8f0] leading-none shrink-0 group-hover:text-[#cbd5e0] transition-colors">
+                      <span className="text-[32px] font-din font-black text-[#e2e8f0] leading-none shrink-0 group-hover:text-[#cbd5e0] transition-colors">
                         {index + 1}
                       </span>
                       <div>
-                        <h4 className="text-[13px] sm:text-[14px] font-bold text-[#1a202c] leading-snug group-hover:text-[#ce1126] transition-colors">
+                        <h4 className="text-[13px] sm:text-[14px] font-bold font-din text-[#1a202c] leading-snug group-hover:text-[#ce1126] transition-colors">
                           <Link href={`/news/${item.slug || slugify(item.title)}`}>
                             {item.title}
                           </Link>

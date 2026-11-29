@@ -83,9 +83,9 @@ export default function PrivacyConsentModal() {
         <div className="text-[13px] sm:text-[13.5px] leading-[1.55] text-[#444444] space-y-3 mb-6">
           <p>
             We use cookies and other technologies to store and access personal data on your device (such as IP addresses and unique identifiers) to keep the site reliable and secure, tailor your experience, measure site performance and present relevant offers and advertisements, as described in our{" "}
-            <a href="/privacy-policy" className="underline text-blue-600 hover:text-blue-800">privacy policy</a>{" "}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-blue-600 hover:text-blue-800">privacy policy</a>{" "}
             and{" "}
-            <a href="/cookie-policy" className="underline text-blue-600 hover:text-blue-800">cookie policy</a>.
+            <a href="/cookies" target="_blank" rel="noopener noreferrer" className="underline text-blue-600 hover:text-blue-800">cookie policy</a>.
           </p>
           <p>
             Some of our partners process personal data on the basis of legitimate interest. You can object to such processing at any time. Please click &ldquo;Customize&rdquo; to view our list of 56 partners and the purposes for which consent is required.

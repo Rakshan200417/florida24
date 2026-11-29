@@ -347,7 +347,7 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
                 <span className="text-[11px] font-black uppercase text-[#ce1126] tracking-wider block mb-2">
                   {article.category || article.tag || "MAGAZINE"}
                 </span>
-                <h3 className="font-ecoleta text-[17px] sm:text-[18px] font-bold leading-[1.2] text-gray-900 group-hover:text-[#ce1126] transition-colors mb-2.5 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="font-din text-[17px] sm:text-[18px] font-bold leading-[1.2] text-gray-900 group-hover:text-[#ce1126] transition-colors mb-2.5 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {article.title}
                 </h3>
                 <p className="text-xs text-gray-600 font-sans leading-relaxed mb-4 line-clamp-2 overflow-hidden text-ellipsis break-words">

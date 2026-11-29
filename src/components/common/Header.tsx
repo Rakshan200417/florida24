@@ -335,7 +335,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
       {!isRegistrationPage && (
         <nav className="lg:hidden bg-white border-b border-gray-200">
           <div className="px-3 py-2 overflow-x-auto whitespace-nowrap scrollbar-hide overscroll-x-contain touch-pan-x">
-            <div className="inline-flex items-center gap-5 text-[13px] font-bold text-gray-800 pr-6">
+            <div className="inline-flex items-center gap-5 text-[13px] font-normal text-gray-800 pr-6">
               {activeCategories.map((cat) => (
                 <a
                   key={cat.name}
@@ -483,7 +483,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
         )}
 
         <div
-          className={`max-w-[1440px] mx-auto px-3 flex items-start justify-center transition-all duration-300 ease-out py-1 text-[12px] min-[1280px]:py-2 min-[1280px]:text-[16px] font-bold text-[#1e1e1e] tracking-normal`}
+          className={`max-w-[1440px] mx-auto px-3 flex items-start justify-center transition-all duration-300 ease-out py-1 text-[12px] min-[1280px]:py-2 min-[1280px]:text-[16px] font-normal text-[#1e1e1e] tracking-normal`}
         >
           <div className={`flex items-start relative z-50 transition-all duration-300 ease-out ${isMenuOpen ? "space-x-8 md:space-x-12 lg:space-x-16" : "space-x-4 md:space-x-6"}`}>
             {activeCategories.map((cat) => {

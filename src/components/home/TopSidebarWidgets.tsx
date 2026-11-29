@@ -33,7 +33,7 @@ export default function TopSidebarWidgets() {
               />
             </div>
 
-            <h3 className="mt-3 text-[16px] font-bold leading-[1.02] tracking-[-0.02em] text-[#111111] group-hover:text-[#ce1126] transition-colors">
+            <h3 className="mt-3 text-[16px] font-bold font-din leading-[1.02] tracking-[-0.02em] text-[#111111] group-hover:text-[#ce1126] transition-colors">
               Supreme Court allows Trump&apos;s ballroom construction, but Roberts says project is &lsquo;likely unlawful&rsquo;
             </h3>
 
@@ -53,7 +53,7 @@ export default function TopSidebarWidgets() {
                   </div>
                 )}
 
-                <h4 className="text-[14px] font-bold leading-[1.08] tracking-[-0.02em] text-[#111111] group-hover:text-[#ce1126] transition-colors line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h4 className="text-[14px] font-bold font-din leading-[1.08] tracking-[-0.02em] text-[#111111] group-hover:text-[#ce1126] transition-colors line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {story.title}
                 </h4>
 

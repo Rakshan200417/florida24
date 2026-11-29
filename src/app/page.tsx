@@ -103,7 +103,7 @@ export default async function Home() {
                       </button>
                     </form>
                     <p className="text-[11px] text-gray-600 mt-4 font-sans leading-relaxed">
-                      By signing up, you acknowledge and agree to our <a href="#" className="underline">Privacy Policy</a> and <a href="#" className="underline">Terms of Service</a>. You may unsubscribe at any time by following the directions at the bottom of the email or by contacting us here. This site is protected by reCAPTCHA and the Google <a href="#" className="underline">Privacy Policy</a> and <a href="#" className="underline">Terms of Service</a> apply.
+                      By signing up, you acknowledge and agree to our <a href="/privacy" className="underline hover:text-black">Privacy Policy</a> and <a href="/terms" className="underline hover:text-black">Terms of Service</a>. You may unsubscribe at any time by following the directions at the bottom of the email or by contacting us here. This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">Terms of Service</a> apply.
                     </p>
                   </div>
                 </div>
@@ -141,7 +141,7 @@ export default async function Home() {
                     <div className="w-full aspect-[4/3] bg-gray-200 mb-2 overflow-hidden">
                       <img src="https://picsum.photos/seed/53/800/600" alt="News" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
                     </div>
-                    <h3 className="text-[15px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#d32f2f] transition-colors font-sans mb-1 line-clamp-3">
+                    <h3 className="text-[15px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-1 line-clamp-3">
                       Poll: Trump&apos;s MAGA voters would stick by a candidate through the most serious of scandals
                     </h3>
                     <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 mt-1.5 font-author">

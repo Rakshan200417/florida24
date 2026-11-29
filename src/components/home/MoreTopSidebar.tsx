@@ -7,7 +7,7 @@ export default function MoreTopSidebar() {
       <div className="space-y-5 border-l border-gray-200 pl-4">
         <div className="border-b border-gray-200 pb-4">
           <div className="flex items-center gap-2 pb-2 mb-4 border-b-2 border-black">
-            <h2 className="text-xs font-black tracking-[0.16em] text-[#111111] uppercase font-sans">
+            <h2 className="text-xs font-black tracking-[0.16em] text-[#111111] uppercase font-din">
               PODCASTS
             </h2>
           </div>
@@ -27,7 +27,7 @@ export default function MoreTopSidebar() {
                   Aug. 31, 2026
                 </div>
 
-                <h3 className="text-[18px] font-black leading-[1.04] tracking-[-0.04em] text-[#111111] group-hover:text-[#ce1126] transition-colors font-sans mt-1">
+                <h3 className="text-[18px] font-black leading-[1.04] tracking-[-0.04em] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mt-1">
                   CAN AMERICA&apos;S OIL AND GAS INDUSTRY ACTUALLY POWER AI?
                 </h3>
               </a>
@@ -57,14 +57,14 @@ export default function MoreTopSidebar() {
 
         <div className="pt-2">
           <div className="flex items-center gap-2 pb-2 mb-4 border-b-2 border-black">
-            <h2 className="text-xs font-black tracking-[0.16em] text-[#111111] uppercase font-sans">
+            <h2 className="text-xs font-black tracking-[0.16em] text-[#111111] uppercase font-din">
               NEWSLETTERS
             </h2>
           </div>
 
           <div>
             <div className="flex items-start justify-between gap-3">
-              <h3 className="text-[30px] font-black leading-[0.95] tracking-[-0.06em] text-[#111111] font-sans">
+              <h3 className="text-[30px] font-black leading-[0.95] tracking-[-0.06em] text-[#111111] font-din">
                 Playbook
               </h3>
               <div className="mt-1 h-10 w-10 rounded-full border-[3px] border-[#d32f2f] bg-[#f6f6f6]" />
