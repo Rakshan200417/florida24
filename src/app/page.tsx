@@ -39,9 +39,9 @@ export default async function Home() {
 
         <main id="newsfeed" className="flex-1 max-w-[1300px] w-[94%] xl:w-[90%] 2xl:max-w-[1300px] mx-auto mt-6 lg:mt-8 mb-10 lg:mb-12 px-4 sm:px-6 lg:px-8 pt-5 lg:pt-7 pb-14 lg:pb-16 space-y-6 bg-white shadow-xl">
           {/* ── TOP FOLD (Spans all the way down until the Carousel) ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 border border-gray-200">
+          <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_285px] gap-0 lg:divide-x divide-gray-200 border border-gray-200">
             {/* Left Column: Latest News Sidebar (Sticky down across both rows until Carousel) */}
-            <div className="order-2 lg:order-1 pt-0 lg:sticky lg:top-[120px] lg:self-start lg:h-fit">
+            <div className="order-2 lg:order-1 pt-0 lg:sticky lg:top-[120px] lg:self-start lg:h-fit border-t border-gray-200 lg:border-t-0">
               <LatestNewsList />
             </div>
 

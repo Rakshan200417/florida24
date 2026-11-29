@@ -66,9 +66,9 @@ export default function PrivacyConsentModal() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
       <div 
-        className="w-full max-w-[660px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 sm:p-8 text-[#222222] font-sans my-auto"
+        className="w-full max-w-[660px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 sm:p-8 pb-7 text-[#222222] font-sans my-auto mb-12 sm:mb-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="privacy-consent-title"
@@ -102,10 +102,10 @@ export default function PrivacyConsentModal() {
             <button
               type="button"
               onClick={() => toggleSection("storage")}
-              className="w-full py-3 flex items-center justify-between text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
+              className="w-full py-3 flex items-center justify-between gap-3 text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
             >
-              <span>Store and/or access information on a device</span>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${expandedSection === "storage" ? "rotate-180" : ""}`} />
+              <span className="flex-1">Store and/or access information on a device</span>
+              <ChevronDown className={`w-4 h-4 shrink-0 min-w-[16px] min-h-[16px] text-gray-500 transition-transform ${expandedSection === "storage" ? "rotate-180" : ""}`} />
             </button>
             {expandedSection === "storage" && (
               <div className="pb-3 text-xs text-gray-600 leading-relaxed pl-1">
@@ -131,10 +131,10 @@ export default function PrivacyConsentModal() {
             <button
               type="button"
               onClick={() => toggleSection("ads")}
-              className="w-full py-3 flex items-center justify-between text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
+              className="w-full py-3 flex items-center justify-between gap-3 text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
             >
-              <span>Personalised advertising and content, advertising and content measurement, audience research and services development</span>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${expandedSection === "ads" ? "rotate-180" : ""}`} />
+              <span className="flex-1">Personalised advertising and content, advertising and content measurement, audience research and services development</span>
+              <ChevronDown className={`w-4 h-4 shrink-0 min-w-[16px] min-h-[16px] text-gray-500 transition-transform ${expandedSection === "ads" ? "rotate-180" : ""}`} />
             </button>
             {expandedSection === "ads" && (
               <div className="pb-3 text-xs text-gray-600 leading-relaxed pl-1">
@@ -160,10 +160,10 @@ export default function PrivacyConsentModal() {
             <button
               type="button"
               onClick={() => toggleSection("geolocation")}
-              className="w-full py-3 flex items-center justify-between text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
+              className="w-full py-3 flex items-center justify-between gap-3 text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
             >
-              <span>Use precise geolocation data</span>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${expandedSection === "geolocation" ? "rotate-180" : ""}`} />
+              <span className="flex-1">Use precise geolocation data</span>
+              <ChevronDown className={`w-4 h-4 shrink-0 min-w-[16px] min-h-[16px] text-gray-500 transition-transform ${expandedSection === "geolocation" ? "rotate-180" : ""}`} />
             </button>
             {expandedSection === "geolocation" && (
               <div className="pb-3 text-xs text-gray-600 leading-relaxed pl-1">
@@ -189,10 +189,10 @@ export default function PrivacyConsentModal() {
             <button
               type="button"
               onClick={() => toggleSection("devices")}
-              className="w-full py-3 flex items-center justify-between text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
+              className="w-full py-3 flex items-center justify-between gap-3 text-left font-bold text-gray-900 hover:text-black group cursor-pointer"
             >
-              <span>Identify devices based on information actively requested</span>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${expandedSection === "devices" ? "rotate-180" : ""}`} />
+              <span className="flex-1">Identify devices based on information actively requested</span>
+              <ChevronDown className={`w-4 h-4 shrink-0 min-w-[16px] min-h-[16px] text-gray-500 transition-transform ${expandedSection === "devices" ? "rotate-180" : ""}`} />
             </button>
             {expandedSection === "devices" && (
               <div className="pb-3 text-xs text-gray-600 leading-relaxed pl-1">

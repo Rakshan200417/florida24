@@ -352,173 +352,173 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
 
       {/* Main Secondary Category Sub-Nav */}
       {(!isRegistrationPage || isMenuOpen) && (
-        <nav 
+        <nav
           onMouseLeave={handleCategoryMouseLeave}
           className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
         >
-        {/* Desktop Mega Menu Background Panel (from Hamburger Toggle) */}
-        {isMenuOpen && (
-          <div className="absolute left-0 top-full w-full bg-white shadow-xl min-h-[390px] z-40">
-            {/* Mega Menu Footer */}
-            <div className="max-w-[1440px] mx-auto px-8 absolute bottom-8 left-0 right-0">
-              <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-                <div className="flex items-center space-x-4">
-                  <span className="text-[#ce1126] font-black uppercase tracking-wider">FOLLOW US</span>
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">X</a>
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">INSTAGRAM</a>
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">FACEBOOK</a>
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">LINKEDIN</a>
-                </div>
+          {/* Desktop Mega Menu Background Panel (from Hamburger Toggle) */}
+          {isMenuOpen && (
+            <div className="absolute left-0 top-full w-full bg-white shadow-xl min-h-[390px] z-40">
+              {/* Mega Menu Footer */}
+              <div className="max-w-[1440px] mx-auto px-8 absolute bottom-8 left-0 right-0">
+                <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+                  <div className="flex items-center space-x-4">
+                    <span className="text-[#ce1126] font-black uppercase tracking-wider">FOLLOW US</span>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">X</a>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">INSTAGRAM</a>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">FACEBOOK</a>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">LINKEDIN</a>
+                  </div>
 
-                {/* Right Bottom Corner: Login & Register for guests, My Account & Log Out for logged in users */}
-                <div className="flex items-center gap-3">
-                  {user ? (
-                    <>
-                      <a
-                        href={
-                          user.role === "admin"
-                            ? "/admin"
-                            : user.role === "writer"
-                            ? "/writer"
-                            : "/reader"
-                        }
-                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                      >
-                        My Account
-                      </a>
-                      <button
-                        onClick={handleLogout}
-                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
-                      >
-                        Log Out
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <a
-                        href="/login"
-                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                      >
-                        Login
-                      </a>
-                      <a
-                        href="/registration"
-                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
-                      >
-                        Register
-                      </a>
-                    </>
-                  )}
+                  {/* Right Bottom Corner: Login & Register for guests, My Account & Log Out for logged in users */}
+                  <div className="flex items-center gap-3">
+                    {user ? (
+                      <>
+                        <a
+                          href={
+                            user.role === "admin"
+                              ? "/admin"
+                              : user.role === "writer"
+                                ? "/writer"
+                                : "/reader"
+                          }
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                        >
+                          My Account
+                        </a>
+                        <button
+                          onClick={handleLogout}
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
+                        >
+                          Log Out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <a
+                          href="/login"
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                        >
+                          Login
+                        </a>
+                        <a
+                          href="/registration"
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
+                        >
+                          Register
+                        </a>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Category Hover Mega Menu (4 Recent Articles + Subcategories) */}
-        {!isMenuOpen && hoveredCategory && (
-          <div
-            onMouseEnter={() => {
-              if (hoverTimeoutRef.current) {
-                clearTimeout(hoverTimeoutRef.current);
-                hoverTimeoutRef.current = null;
-              }
-            }}
-            onMouseLeave={handleCategoryMouseLeave}
-            className="absolute left-0 top-full w-full bg-white shadow-2xl border-b-2 border-[#ce1126] border-t border-gray-100 z-50 py-6 animate-in fade-in duration-150"
-          >
-            <div className="max-w-[1440px] mx-auto px-6 grid grid-cols-12 gap-6">
-              {/* Left Column: Subcategories (col-span-3) */}
-              <div className="col-span-3 border-r border-gray-200 pr-6">
-                <div className="text-[13px] font-black uppercase tracking-[0.14em] text-[#ce1126] mb-3">
-                  {navCategories.find((c) => c.id === hoveredCategory)?.name}
-                </div>
-                <ul className="space-y-2 text-[13px] font-semibold text-gray-800">
-                  {(megaMenuData[hoveredCategory] || []).map((sub) => (
-                    <li key={sub.name}>
-                      <a href={sub.href} className="hover:text-[#ce1126] transition-colors block py-0.5">
-                        {sub.name}
+          {/* Category Hover Mega Menu (4 Recent Articles + Subcategories) */}
+          {!isMenuOpen && hoveredCategory && (
+            <div
+              onMouseEnter={() => {
+                if (hoverTimeoutRef.current) {
+                  clearTimeout(hoverTimeoutRef.current);
+                  hoverTimeoutRef.current = null;
+                }
+              }}
+              onMouseLeave={handleCategoryMouseLeave}
+              className="absolute left-0 top-full w-full bg-white shadow-2xl border-b-2 border-[#ce1126] border-t border-gray-100 z-50 py-6 animate-in fade-in duration-150"
+            >
+              <div className="max-w-[1440px] mx-auto px-6 grid grid-cols-12 gap-6">
+                {/* Left Column: Subcategories (col-span-3) */}
+                <div className="col-span-3 border-r border-gray-200 pr-6">
+                  <div className="text-[13px] font-black uppercase tracking-[0.14em] text-[#ce1126] mb-3">
+                    {navCategories.find((c) => c.id === hoveredCategory)?.name}
+                  </div>
+                  <ul className="space-y-2 text-[13px] font-semibold text-gray-800">
+                    {(megaMenuData[hoveredCategory] || []).map((sub) => (
+                      <li key={sub.name}>
+                        <a href={sub.href} className="hover:text-[#ce1126] transition-colors block py-0.5">
+                          {sub.name}
+                        </a>
+                      </li>
+                    ))}
+                    <li className="pt-2">
+                      <a
+                        href={navCategories.find((c) => c.id === hoveredCategory)?.href || "#"}
+                        className="text-[#ce1126] hover:underline font-bold text-[12px] uppercase tracking-wider block"
+                      >
+                        View All Articles &rarr;
                       </a>
                     </li>
-                  ))}
-                  <li className="pt-2">
-                    <a
-                      href={navCategories.find((c) => c.id === hoveredCategory)?.href || "#"}
-                      className="text-[#ce1126] hover:underline font-bold text-[12px] uppercase tracking-wider block"
-                    >
-                      View All Articles &rarr;
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Right Column: 4 Recent Articles (col-span-9) */}
-              <div className="col-span-9">
-                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400 mb-3">
-                  LATEST IN {navCategories.find((c) => c.id === hoveredCategory)?.name?.toUpperCase()}
+                  </ul>
                 </div>
-                <div className="grid grid-cols-4 gap-4">
-                  {(categoryHoverArticlesFallback[hoveredCategory] || categoryHoverArticlesFallback["world"] || []).slice(0, 4).map((art, idx) => (
-                    <a key={idx} href={`/news/${art.slug}`} className="group block space-y-2">
-                      <div className="aspect-[16/10] bg-gray-100 overflow-hidden rounded-sm">
-                        <img
-                          src={art.image}
-                          alt={art.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <h4 className="text-[13px] font-bold leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors line-clamp-3">
-                        {art.title}
-                      </h4>
-                      <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 font-author">
-                        <span className="font-normal font-author">By </span>
-                        <span className="font-bold font-author">{art.writer_name}</span>
-                      </p>
-                    </a>
-                  ))}
+
+                {/* Right Column: 4 Recent Articles (col-span-9) */}
+                <div className="col-span-9">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400 mb-3">
+                    LATEST IN {navCategories.find((c) => c.id === hoveredCategory)?.name?.toUpperCase()}
+                  </div>
+                  <div className="grid grid-cols-4 gap-4">
+                    {(categoryHoverArticlesFallback[hoveredCategory] || categoryHoverArticlesFallback["world"] || []).slice(0, 4).map((art, idx) => (
+                      <a key={idx} href={`/news/${art.slug}`} className="group block space-y-2">
+                        <div className="aspect-[16/10] bg-gray-100 overflow-hidden rounded-sm">
+                          <img
+                            src={art.image}
+                            alt={art.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </div>
+                        <h4 className="text-[13px] font-bold leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors line-clamp-3">
+                          {art.title}
+                        </h4>
+                        <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 font-author">
+                          <span className="font-normal font-author">By </span>
+                          <span className="font-bold font-author">{art.writer_name}</span>
+                        </p>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        <div
-          className={`max-w-[1440px] mx-auto px-3 flex items-start justify-center transition-all duration-300 ease-out py-1 text-[12px] min-[1280px]:py-2 min-[1280px]:text-[16px] font-normal text-[#1e1e1e] tracking-normal`}
-        >
-          <div className={`flex items-start relative z-50 transition-all duration-300 ease-out ${isMenuOpen ? "space-x-8 md:space-x-12 lg:space-x-16" : "space-x-4 md:space-x-6"}`}>
-            {activeCategories.map((cat) => {
-              const subCategories = megaMenuData[cat.id] || [];
-              return (
-                <div 
-                  key={cat.name} 
-                  className="relative"
-                  onMouseEnter={() => handleCategoryMouseEnter(cat.id)}
-                >
-                  <a
-                    href={cat.href}
-                    className={`transition-colors py-1 block whitespace-nowrap ${pathname === cat.href ? "text-[#ce1126] border-b-2 border-[#ce1126]" : "hover:text-[#ce1126]"}`}
+          <div
+            className={`max-w-[1440px] mx-auto px-3 flex items-start justify-center transition-all duration-300 ease-out py-1 text-[12px] min-[1280px]:py-2 min-[1280px]:text-[16px] font-normal text-[#1e1e1e] tracking-normal`}
+          >
+            <div className={`flex items-start relative z-50 transition-all duration-300 ease-out ${isMenuOpen ? "space-x-8 md:space-x-12 lg:space-x-16" : "space-x-4 md:space-x-6"}`}>
+              {activeCategories.map((cat) => {
+                const subCategories = megaMenuData[cat.id] || [];
+                return (
+                  <div
+                    key={cat.name}
+                    className="relative"
+                    onMouseEnter={() => handleCategoryMouseEnter(cat.id)}
                   >
-                    {cat.name}
-                  </a>
-                  {isMenuOpen && subCategories.length > 0 && (
-                    <div className="absolute left-0 top-full mt-4 w-[130px] pr-2">
-                      <ul className="space-y-3 text-[13px] font-medium text-gray-800">
-                        {subCategories.map((sub) => (
-                          <li key={sub.name}>
-                            <a href={sub.href} className="hover:text-[#ce1126] transition-colors block leading-tight break-words">
-                              {sub.name}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    <a
+                      href={cat.href}
+                      className={`transition-colors py-1 block whitespace-nowrap ${pathname === cat.href ? "text-[#ce1126] border-b-2 border-[#ce1126]" : "hover:text-[#ce1126]"}`}
+                    >
+                      {cat.name}
+                    </a>
+                    {isMenuOpen && subCategories.length > 0 && (
+                      <div className="absolute left-0 top-full mt-4 w-[130px] pr-2">
+                        <ul className="space-y-3 text-[13px] font-medium text-gray-800">
+                          {subCategories.map((sub) => (
+                            <li key={sub.name}>
+                              <a href={sub.href} className="hover:text-[#ce1126] transition-colors block leading-tight break-words">
+                                {sub.name}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
       )}
 
       {/* Mobile/Tablet Mega Menu Overlay Dropdown */}
@@ -578,9 +578,8 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                     >
                       <span>{cat.name}</span>
                       <ChevronDown
-                        className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${
-                          isOpen ? "rotate-180 text-[#ce1126]" : ""
-                        }`}
+                        className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#ce1126]" : ""
+                          }`}
                       />
                     </button>
                   ) : (
@@ -633,8 +632,8 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                         user.role === "admin"
                           ? "/admin"
                           : user.role === "writer"
-                          ? "/writer"
-                          : "/reader"
+                            ? "/writer"
+                            : "/reader"
                       }
                       className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
                     >

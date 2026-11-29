@@ -208,7 +208,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
             </a>
           </div>
 
-          <h1 className="text-[36px] sm:text-[46px] lg:text-[54px] font-bold font-din leading-[1.1] tracking-[-0.02em] text-[#111] break-words [overflow-wrap:anywhere] [word-break:break-word]">
+          <h1 className="text-[28px] sm:text-[38px] lg:text-[46px] font-bold font-din leading-[1.12] tracking-[-0.02em] text-[#111] break-words [overflow-wrap:anywhere] [word-break:break-word]">
             {articleData.title}
           </h1>
 

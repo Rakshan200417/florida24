@@ -52,7 +52,7 @@ export default async function TopNewsGrid() {
         {mainStory && (
           <article className="group cursor-pointer px-4 lg:px-5 pt-3 pb-2">
             <a href={`/news/${mainStory.slug || slugify(mainStory.title)}`} className="block">
-              <h1 className="text-[30px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.08] tracking-[-0.025em] text-[#111111] group-hover:text-[#ce1126] transition-colors duration-150 mb-2 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word] pb-1.5">
+              <h1 className="text-[24px] sm:text-[30px] lg:text-[36px] font-bold leading-[1.1] tracking-[-0.025em] text-[#111111] group-hover:text-[#ce1126] transition-colors duration-150 mb-2 font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word] pb-1.5">
                 {mainStory.title}
               </h1>
 

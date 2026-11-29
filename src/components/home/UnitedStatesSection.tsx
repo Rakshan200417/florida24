@@ -55,7 +55,7 @@ export default async function UnitedStatesSection({ title = "UNITED STATES" }: {
         </h2>
       </div>
 
-      {/* 2-Column Split: Left Featured Card (approx 58%) + Right 2 Equal Half-Length Cards (approx 42%) */}
+      {/* 2-Column Split: Left Featured Card (approx 56%) + Right 2 Prominent Cards (approx 44%) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
         {/* Left Featured Card */}
         {mainStory && (
@@ -68,19 +68,19 @@ export default async function UnitedStatesSection({ title = "UNITED STATES" }: {
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-[22px] sm:text-[25px] font-bold leading-[1.15] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[19px] sm:text-[22px] font-bold leading-[1.18] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {mainStory.title}
               </h3>
             </a>
           </article>
         )}
 
-        {/* Right Stacked Horizontal Cards - Each equally takes half length of the left article */}
-        <div className="lg:col-span-5 grid grid-rows-2 gap-4 lg:gap-6 h-full">
+        {/* Right Stacked Horizontal Cards - Expanded length & prominent layout */}
+        <div className="lg:col-span-5 grid grid-rows-2 gap-6 h-full">
           {sideStories.map((story, idx) => (
             <article key={story.id || idx} className="group cursor-pointer flex flex-col justify-center h-full">
-              <a href={`/news/${story.slug || slugify(story.title)}`} className="flex gap-4 sm:gap-5 items-center">
-                <div className="w-[160px] sm:w-[190px] lg:w-[215px] aspect-[16/10] bg-gray-100 flex-shrink-0 overflow-hidden">
+              <a href={`/news/${story.slug || slugify(story.title)}`} className="flex gap-4 sm:gap-5 items-start w-full">
+                <div className="w-[190px] sm:w-[220px] lg:w-[245px] aspect-[16/10] bg-gray-100 flex-shrink-0 overflow-hidden">
                   <img
                     src={story.image || `https://picsum.photos/seed/${story.id}/600/450`}
                     alt={story.title}
@@ -88,11 +88,23 @@ export default async function UnitedStatesSection({ title = "UNITED STATES" }: {
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-[16px] sm:text-[17.5px] lg:text-[18.5px] font-bold leading-[1.22] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  <h4 className="text-[15.5px] sm:text-[17px] lg:text-[18px] font-bold leading-[1.22] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                     {story.title}
                   </h4>
-                  <div className="mt-2 text-[10px] text-gray-500 font-bold uppercase tracking-wider font-author">
+                  {story.deck && (
+                    <p className="mt-2 text-[12.5px] sm:text-[13px] leading-[1.4] text-gray-600 font-georgia-regular font-normal line-clamp-2 overflow-hidden text-ellipsis break-words">
+                      {story.deck}
+                    </p>
+                  )}
+                  <div className="mt-2.5 text-[10px] text-gray-500 font-bold uppercase tracking-wider font-author flex items-center gap-1.5">
                     <span>{story.read_time || "10 MINS READ"}</span>
+                    {story.writer_name && (
+                      <>
+                        <span className="text-gray-300">•</span>
+                        <span className="font-normal">By </span>
+                        <span className="font-bold">{story.writer_name.replace(/^BY\s+/i, "")}</span>
+                      </>
+                    )}
                   </div>
                 </div>
               </a>

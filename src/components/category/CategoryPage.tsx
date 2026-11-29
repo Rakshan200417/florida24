@@ -107,7 +107,7 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
         {category.lead && (
           <article className="min-w-0 overflow-hidden">
             <a href={`/news/${leadSlug}`} className="block group">
-              <h2 className="font-din max-w-[700px] text-[31px] font-bold leading-[1.08] tracking-[-0.03em] text-[#111] group-hover:text-[#ce1126] sm:text-[40px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
+              <h2 className="font-din max-w-[700px] text-[25px] font-bold leading-[1.1] tracking-[-0.03em] text-[#111] group-hover:text-[#ce1126] sm:text-[33px] line-clamp-3 overflow-hidden text-ellipsis break-words [overflow-wrap:anywhere] [word-break:break-word]">
                 {category.lead.title}
               </h2>
               {category.lead.deck && (
