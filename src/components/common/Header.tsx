@@ -15,6 +15,10 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+  const [liveMegaMenuArticles, setLiveMegaMenuArticles] = useState<
+    Record<string, { title: string; slug: string; writer_name: string; image: string }[]>
+  >({});
+  const fetchedMegaCategoriesRef = useRef<Set<string>>(new Set());
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -270,6 +274,24 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
       hoverTimeoutRef.current = null;
     }
     setHoveredCategory(categoryId);
+
+    // Fetch live approved/published articles for this main category from DB
+    if (!fetchedMegaCategoriesRef.current.has(categoryId)) {
+      fetchedMegaCategoriesRef.current.add(categoryId);
+      fetch(`/api/articles/by-category?category=${encodeURIComponent(categoryId)}&limit=4&_t=${Date.now()}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.articles)) {
+            setLiveMegaMenuArticles((prev) => ({
+              ...prev,
+              [categoryId]: data.articles,
+            }));
+          }
+        })
+        .catch(() => {
+          fetchedMegaCategoriesRef.current.delete(categoryId);
+        });
+    }
   };
 
   const handleCategoryMouseLeave = () => {
@@ -458,8 +480,19 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                     LATEST IN {navCategories.find((c) => c.id === hoveredCategory)?.name?.toUpperCase()}
                   </div>
                   <div className="grid grid-cols-4 gap-4">
-                    {(categoryHoverArticlesFallback[hoveredCategory] || categoryHoverArticlesFallback["world"] || []).slice(0, 4).map((art, idx) => (
-                      <a key={idx} href={`/news/${art.slug}`} className="group block space-y-2">
+                    {(() => {
+                      const live = liveMegaMenuArticles[hoveredCategory] || [];
+                      const fallback = categoryHoverArticlesFallback[hoveredCategory] || categoryHoverArticlesFallback["world"] || [];
+                      const combined = [...live];
+                      for (const fb of fallback) {
+                        if (combined.length >= 4) break;
+                        if (!combined.some((item) => item.slug === fb.slug)) {
+                          combined.push(fb);
+                        }
+                      }
+                      return combined.slice(0, 4);
+                    })().map((art, idx) => (
+                      <a key={art.slug || idx} href={`/news/${art.slug}`} className="group block space-y-2">
                         <div className="aspect-[16/10] bg-gray-100 overflow-hidden rounded-sm">
                           <img
                             src={art.image}
@@ -467,7 +500,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
-                        <h4 className="text-[13px] font-bold leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors line-clamp-3">
+                        <h4 className="text-[13px] font-bold font-din leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors line-clamp-3">
                           {art.title}
                         </h4>
                         <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 font-author">

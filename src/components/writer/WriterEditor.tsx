@@ -1451,18 +1451,6 @@ setUploadSuccessMessage(null);
 
                       {activeHoverCategory === "World Politics" && (
                         <div className="bg-gray-50 py-1 border-y border-gray-100">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCategory("World Politics");
-                              setIsCategoryDropdownOpen(false);
-                              setSelectedSubcategories([]);
-                              setActiveHoverCategory(null);
-                            }}
-                            className={`w-full text-left px-6 py-2 text-xs transition-colors ${category === "World Politics" ? "bg-red-100 text-[#ce1126] font-bold" : "text-gray-600 hover:bg-gray-200 font-medium"}`}
-                          >
-                            All World Politics
-                          </button>
                           {worldPoliticsSubcategories.map((sub) => (
                             <button
                               key={sub}
