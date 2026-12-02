@@ -5,7 +5,7 @@ export interface AuthUser {
   id: number | string;
   name: string;
   email: string;
-  role: 'admin' | 'writer' | 'reader' | string;
+  role: 'admin' | 'writer' | 'staff_writer' | 'contributor' | 'reader' | string;
   avatar_url?: string;
 }
 

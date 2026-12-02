@@ -378,7 +378,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                           href={
                             user.role === "admin"
                               ? "/admin"
-                              : user.role === "writer"
+                              : ["writer", "staff_writer", "contributor"].includes(user.role)
                                 ? "/writer"
                                 : "/reader"
                           }
@@ -631,7 +631,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                       href={
                         user.role === "admin"
                           ? "/admin"
-                          : user.role === "writer"
+                          : ["writer", "staff_writer", "contributor"].includes(user.role)
                             ? "/writer"
                             : "/reader"
                       }

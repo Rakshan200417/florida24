@@ -436,6 +436,164 @@ export async function prepareNewsletterEmailContent(
 }
 
 /**
+ * Sends a branded Florida 24 account suspension/hold notification email to a contributor
+ * using the exact same email layout, logo, header, and footer format as newsletter emails.
+ */
+export async function sendContributorSuspensionEmail(
+  recipientEmail: string,
+  contributorName?: string,
+  submittedCount: number = 5
+): Promise<{ success: boolean; simulated?: boolean; error?: string }> {
+  if (!recipientEmail || !recipientEmail.includes("@")) {
+    return { success: false, error: "Invalid contributor email" };
+  }
+
+  const baseUrl = getSiteBaseUrl();
+  let domainLabel = "florida-24.com";
+  try {
+    domainLabel = new URL(baseUrl).hostname;
+  } catch {}
+
+  const contactUrl = `${baseUrl}/contact-us`;
+  const currentDate = formatEmailDate(new Date());
+  const currentYear = new Date().getFullYear();
+  const displayName = contributorName?.trim() || recipientEmail.split("@")[0];
+
+  const attachments: Array<{
+    filename: string;
+    path?: string;
+    content?: Buffer;
+    cid: string;
+    contentType?: string;
+  }> = [];
+
+  let logoCid = "";
+  const logoDiskPath = path.join(process.cwd(), "public", "images", "florida24-email-logo.png");
+  if (fs.existsSync(logoDiskPath)) {
+    logoCid = "florida24-logo";
+    attachments.push({
+      filename: "florida24-logo.png",
+      path: logoDiskPath,
+      cid: logoCid,
+      contentType: "image/png",
+    });
+  }
+
+  const finalLogoHtml = logoCid
+    ? `<img src="cid:${logoCid}" alt="Florida 24" width="220" style="width: 220px; max-width: 240px; height: auto; margin: 0 auto; display: block;" />`
+    : `<div style="font-family: 'Times New Roman', Times, Georgia, serif; font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #111827; text-transform: uppercase;">FLORIDA <span style="color: #ce1126;">24</span></div>`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contributor Account Suspended - Florida 24</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; display: block; }
+    body { margin: 0; padding: 0; width: 100% !important; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .header-title { font-size: 24px !important; }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f3f4f6;">
+  <center style="width: 100%; background-color: #f3f4f6; padding: 24px 10px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);" class="email-container">
+      
+      <!-- Top Website Link -->
+      <tr>
+        <td align="center" style="padding: 16px 20px 4px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; letter-spacing: 1px; color: #6b7280;">
+          <a href="${baseUrl}" target="_blank" style="color: #6b7280; text-decoration: none; font-weight: 500;">${domainLabel}</a>
+        </td>
+      </tr>
+
+      <!-- Florida 24 Brand Header Logo -->
+      <tr>
+        <td align="center" style="padding: 10px 20px 14px 20px; border-bottom: 1px solid #f3f4f6;">
+          <a href="${baseUrl}" target="_blank" style="text-decoration: none;">
+            ${finalLogoHtml}
+          </a>
+        </td>
+      </tr>
+
+      <!-- Section Heading & Date -->
+      <tr>
+        <td align="center" style="padding: 24px 20px 18px 20px;">
+          <div style="font-family: 'Times New Roman', Times, Georgia, serif; font-size: 24px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #ce1126; margin: 0; line-height: 1.2;" class="header-title">
+            ACCOUNT SUSPENDED
+          </div>
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #9ca3af; margin-top: 8px;">
+            ${currentDate}
+          </div>
+        </td>
+      </tr>
+
+      <!-- Suspension Body -->
+      <tr>
+        <td style="padding: 10px 34px 32px 34px;">
+          <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.6; color: #111827; font-weight: 700;">
+            Dear ${displayName},
+          </p>
+          <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #374151;">
+            Your contributor account has been temporarily suspended because you have already submitted <strong>${submittedCount} articles</strong> this week, reaching the weekly submission limit of 5 articles.
+          </p>
+          <p style="margin: 0 0 20px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #374151;">
+            Your account will automatically resume after Sunday. If you need to reconnect earlier or submit an urgent article, please contact the administrator directly.
+          </p>
+          <div>
+            <a href="${contactUrl}" target="_blank" style="color: #ce1126; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-decoration: underline; text-transform: uppercase;">
+              CONTACT ADMIN &raquo;
+            </a>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Footer Section -->
+      <tr>
+        <td style="padding: 24px 30px; border-top: 1px solid #f3f4f6; background-color: #fafafa; border-radius: 0 0 4px 4px; text-align: center;">
+          <p style="margin: 0 0 6px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
+            &copy; ${currentYear} Florida 24. All Rights Reserved.
+          </p>
+          <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
+            You received this email regarding your Florida 24 Contributor account status.
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </center>
+</body>
+</html>`;
+
+  const subject = "Account Suspended: Weekly 5-Article Limit Reached - Florida 24";
+  const transporter = getSmtpTransporter();
+
+  if (!transporter) {
+    console.warn(`[ContributorEmail] SMTP not configured. Simulated suspension email to ${recipientEmail}`);
+    return { success: true, simulated: true };
+  }
+
+  try {
+    const fromEmail = process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@florida24.com";
+    await transporter.sendMail({
+      from: `"Florida 24 News" <${fromEmail}>`,
+      to: recipientEmail,
+      subject,
+      html,
+      attachments,
+    });
+    return { success: true };
+  } catch (err: any) {
+    console.error(`[ContributorEmail] Failed to send suspension email to ${recipientEmail}:`, err);
+    return { success: false, error: err?.message || "Email send failed" };
+  }
+}
+
+/**
  * Main trigger function:
  * Resolves subscribers matching the article's category hierarchy + targeted emails,
  * deduplicates recipients, sends the notification email with CID inline images,

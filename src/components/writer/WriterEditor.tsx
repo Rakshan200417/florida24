@@ -1330,9 +1330,16 @@ setUploadSuccessMessage(null);
           setContent(returnedContent);
         }
       } else {
+        const errData = await res.json().catch(() => ({}));
+        if (res.status === 403 && errData?.isHeld) {
+          setIsSavingDraft(false);
+          setIsSubmitting(false);
+          alert(errData.error || "Your contributor account is currently on hold. You cannot submit articles until an admin releases the hold.");
+          return;
+        }
         console.warn(
           "DB save response not OK, relying on client sync:",
-          await res.text(),
+          errData?.error || res.statusText,
         );
       }
 

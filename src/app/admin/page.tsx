@@ -23,6 +23,9 @@ import {
   X,
   Send,
   RefreshCw,
+  PauseCircle,
+  PlayCircle,
+  Lock,
 } from "lucide-react";
 import WriterEditor, { ArticleData } from "@/components/writer/WriterEditor";
 import ManageAds from "@/components/admin/ManageAds";
@@ -289,10 +292,39 @@ export default function AdminDashboard() {
 
       setUserModalState("closed");
       setSelectedSystemUser(null);
-      setUserForm({ name: "", email: "", password: "", role: "writer" });
+      setUserForm({ name: "", email: "", password: "", role: "staff_writer" });
       loadSystemUsers();
     } catch (err) {
       console.error("Failed to save user:", err);
+    }
+  };
+
+  const handleToggleContributorHold = async (sysUser: any) => {
+    const currentlyHeld = Boolean(sysUser.is_held);
+    const actionLabel = currentlyHeld
+      ? `Release hold for contributor ${sysUser.name || sysUser.email}? They will be able to submit articles again.`
+      : `Place contributor ${sysUser.name || sysUser.email} on HOLD? They will not be able to submit articles until released.`;
+    if (!window.confirm(actionLabel)) return;
+
+    try {
+      const res = await fetch("/api/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: sysUser.id,
+          is_held: !currentlyHeld,
+          hold_reason: !currentlyHeld ? "Manually placed on hold by Admin." : "",
+          loggedInEmail: user?.email,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Failed to update hold status");
+        return;
+      }
+      loadSystemUsers();
+    } catch (err) {
+      console.error("Failed to toggle contributor hold:", err);
     }
   };
 
@@ -990,7 +1022,7 @@ export default function AdminDashboard() {
             <div className="flex items-center gap-3">
               <button 
                 onClick={() => {
-                  setUserForm({ name: "", email: "", password: "", role: "writer" });
+                  setUserForm({ name: "", email: "", password: "", role: "staff_writer" });
                   setUserModalState("add");
                 }}
                 className="text-[11px] font-bold text-white bg-[#ce1126] hover:bg-[#b00d1f] px-4 py-2 rounded flex items-center gap-2 transition shadow-sm uppercase tracking-wider"
@@ -1003,11 +1035,12 @@ export default function AdminDashboard() {
             </div>
           </div>
           
-          <div className="flex gap-6 border-b border-gray-100 mb-6 px-2">
+          <div className="flex flex-wrap gap-6 border-b border-gray-100 mb-6 px-2">
             {[
               { id: "all", label: `ALL USERS (${systemUsers.length})` },
               { id: "admins", label: `ADMINS (${systemUsers.filter(u => u.role === 'admin').length})` },
-              { id: "writers", label: `WRITERS (${systemUsers.filter(u => u.role === 'writer').length})` },
+              { id: "staff_writers", label: `STAFF WRITERS (${systemUsers.filter(u => u.role === 'staff_writer' || u.role === 'writer').length})` },
+              { id: "contributors", label: `CONTRIBUTORS (${systemUsers.filter(u => u.role === 'contributor').length})` },
               { id: "readers", label: `READERS (${systemUsers.filter(u => u.role === 'reader').length})` }
             ].map(t => (
               <button
@@ -1046,23 +1079,33 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {systemUsers
-                    .filter(u => userActiveTab === 'all' || u.role === userActiveTab.replace('s', ''))
+                    .filter(u => {
+                      if (userActiveTab === 'all') return true;
+                      if (userActiveTab === 'admins') return u.role === 'admin';
+                      if (userActiveTab === 'staff_writers') return u.role === 'staff_writer' || u.role === 'writer';
+                      if (userActiveTab === 'contributors') return u.role === 'contributor';
+                      if (userActiveTab === 'readers') return u.role === 'reader';
+                      return true;
+                    })
                     .map((sysUser, idx) => {
                       const DEFAULT_ADMIN_EMAILS = ['akramyoonos006@gmail.com', 'geethliyanage979@gmail.com'];
                       const isDefaultAdmin = DEFAULT_ADMIN_EMAILS.includes(sysUser.email?.toLowerCase());
                       const isCurrentUser = sysUser.email?.toLowerCase() === user?.email?.toLowerCase();
                       const isDefaultAdminLoggedIn = DEFAULT_ADMIN_EMAILS.includes(user?.email?.toLowerCase() || '');
+                      const isStaffWriter = sysUser.role === 'staff_writer' || sysUser.role === 'writer';
+                      const isContributor = sysUser.role === 'contributor';
+                      const isHeld = isContributor && Boolean(sysUser.is_held);
 
                       // Permission logic:
                       // Default admin data cannot be edited by anyone except default admin themselves
                       const canEdit = isCurrentUser || (!isDefaultAdmin && (isDefaultAdminLoggedIn || sysUser.role !== 'admin'));
-                      // Default admin cannot be deleted by anyone. Normal admin can ONLY delete reader and writer.
+                      // Default admin cannot be deleted by anyone. Normal admin can ONLY delete reader and writer/contributor.
                       const canDelete = !isDefaultAdmin && !isCurrentUser && (isDefaultAdminLoggedIn || sysUser.role !== 'admin');
 
                       return (
                         <tr key={sysUser.id || idx} className="hover:bg-gray-50/50 transition-colors">
                           <td className="py-4 px-4">
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2.5 flex-wrap">
                               <span className="text-sm font-semibold text-gray-900">{sysUser.name}</span>
                               {isCurrentUser ? (
                                 <span className="text-[9px] font-black text-indigo-700 border border-indigo-200 bg-indigo-50 px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap">
@@ -1073,21 +1116,41 @@ export default function AdminDashboard() {
                                   Default Admin
                                 </span>
                               ) : null}
+                              {isHeld && (
+                                <span
+                                  title={sysUser.hold_reason || "Account On Hold"}
+                                  className="inline-flex items-center gap-1 text-[9px] font-black text-[#ce1126] border border-red-200 bg-red-50 px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap"
+                                >
+                                  <Lock size={10} /> ON HOLD
+                                </span>
+                              )}
                             </div>
                           </td>
                           <td className="py-4 px-4 text-xs font-medium text-gray-600">{sysUser.email}</td>
                           <td className="py-4 px-4">
-                            <span className={`text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
-                              isDefaultAdmin ? 'text-amber-700 bg-amber-50 border border-amber-200' :
-                              sysUser.role === 'admin' ? 'text-[#ce1126] bg-red-50 border border-red-100' :
-                              sysUser.role === 'writer' ? 'text-blue-600 bg-blue-50 border border-blue-100' :
-                              'text-emerald-600 bg-emerald-50 border border-emerald-100'
-                            }`}>
-                              {isDefaultAdmin ? 'Default Admin' : sysUser.role}
-                            </span>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${
+                                isDefaultAdmin ? 'text-amber-700 bg-amber-50 border border-amber-200' :
+                                sysUser.role === 'admin' ? 'text-[#ce1126] bg-red-50 border border-red-100' :
+                                isStaffWriter ? 'text-slate-700 bg-slate-100 border border-slate-200' :
+                                isContributor ? 'text-amber-800 bg-amber-50 border border-amber-300' :
+                                'text-emerald-600 bg-emerald-50 border border-emerald-100'
+                              }`}>
+                                {isDefaultAdmin ? 'Default Admin' : isStaffWriter ? 'Staff Writer' : isContributor ? 'Contributor' : sysUser.role}
+                              </span>
+                              {isContributor && typeof sysUser.submitted_this_week === 'number' && (
+                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap ${
+                                  sysUser.submitted_this_week >= (sysUser.weekly_quota || 5)
+                                    ? 'text-emerald-700 bg-emerald-50 border border-emerald-200'
+                                    : 'text-gray-600 bg-gray-100 border border-gray-200'
+                                }`}>
+                                  {sysUser.submitted_this_week}/{sysUser.weekly_quota || 5} wk
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="py-4 px-4 text-right">
-                            <div className="flex items-center justify-end gap-3">
+                            <div className="flex items-center justify-end gap-2.5 flex-wrap">
                               <button 
                                 onClick={async () => {
                                   setSelectedSystemUser(sysUser);
@@ -1113,12 +1176,32 @@ export default function AdminDashboard() {
                               >
                                 <Eye size={16} />
                               </button>
+
+                              {isContributor && (
+                                <button
+                                  onClick={() => handleToggleContributorHold(sysUser)}
+                                  title={isHeld ? "Release Hold (Allow article submission)" : "Put Contributor On Hold"}
+                                  className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded flex items-center gap-1.5 transition-colors border ${
+                                    isHeld
+                                      ? "text-emerald-700 border-emerald-300 bg-emerald-50 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
+                                      : "text-amber-700 border-amber-300 bg-amber-50 hover:bg-amber-600 hover:text-white hover:border-amber-600"
+                                  }`}
+                                >
+                                  {isHeld ? <PlayCircle size={13} /> : <PauseCircle size={13} />}
+                                  {isHeld ? "RELEASE" : "HOLD"}
+                                </button>
+                              )}
                               
                               {canEdit && (
                                 <button 
                                   onClick={() => {
                                     setSelectedSystemUser(sysUser);
-                                    setUserForm({ name: sysUser.name, email: sysUser.email, password: "", role: sysUser.role });
+                                    setUserForm({
+                                      name: sysUser.name,
+                                      email: sysUser.email,
+                                      password: "",
+                                      role: sysUser.role === "writer" ? "staff_writer" : sysUser.role,
+                                    });
                                     setUserModalState("edit");
                                   }}
                                   className="text-[10px] font-bold uppercase tracking-wider text-gray-600 hover:text-gray-900 flex items-center gap-1.5 transition-colors" title="Edit"
@@ -1230,7 +1313,8 @@ export default function AdminDashboard() {
                   className="w-full border border-gray-200 rounded-none px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ce1126] focus:border-transparent transition-all bg-white"
                 >
                   <option value="reader">Reader</option>
-                  <option value="writer">Writer</option>
+                  <option value="staff_writer">Staff Writer (Unlimited Submissions)</option>
+                  <option value="contributor">Contributor (Max 5 Articles / Week)</option>
                   {(user?.email === 'akramyoonos006@gmail.com' || user?.email === 'geethliyanage979@gmail.com' || user?.email === 'admin@example.com') && <option value="admin">Admin</option>}
                 </select>
               </div>

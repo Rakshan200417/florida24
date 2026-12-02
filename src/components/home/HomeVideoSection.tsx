@@ -73,7 +73,7 @@ export default async function HomeVideoSection() {
     <div className="w-full">
       {/* Header spanning 100% of column width from vertical border to vertical border */}
       <div className="w-full flex items-center px-3 lg:px-4 py-2.5 border-b border-gray-200">
-        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
+        <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
           SEGMENTS
         </h2>
       </div>

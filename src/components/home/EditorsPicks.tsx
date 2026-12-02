@@ -70,7 +70,7 @@ export default async function EditorsPicks() {
     <section className="w-full bg-white border border-gray-200 mt-6 font-sans">
       {/* Section Header with DIN 2014 font (No red circle) */}
       <div className="w-full flex items-center justify-between px-4 lg:px-5 py-3 border-b border-gray-200">
-        <h2 className="text-[11px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
+        <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
           EDITORS&apos; PICKS
         </h2>
       </div>
@@ -79,7 +79,7 @@ export default async function EditorsPicks() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-gray-200">
         {/* Featured Card 1, 2, 3 */}
         {primaryArticles.map((article, idx) => (
-          <article key={article.id || idx} className="group cursor-pointer p-4 lg:p-5 flex flex-col justify-between">
+          <article key={article.id || idx} className="group cursor-pointer p-4 lg:p-5 flex flex-col">
             <a href={`/news/${article.slug || slugify(article.title)}`} className="block">
               <div className="aspect-[16/10] bg-gray-100 overflow-hidden mb-3">
                 <img
@@ -88,11 +88,11 @@ export default async function EditorsPicks() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-[15.5px] lg:text-[17px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[15.5px] lg:text-[17px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {article.title}
               </h3>
             </a>
-            <div className="mt-2 text-[10px] text-gray-500 font-bold uppercase tracking-wider font-author">
+            <div className="mt-1 text-[10px] text-gray-500 font-bold uppercase tracking-wider font-author">
               <span>{article.read_time || "4 MINS READ"}</span>
               {article.writer_name && (
                 <>

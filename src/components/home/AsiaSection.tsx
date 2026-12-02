@@ -3,7 +3,7 @@ import { slugify } from "@/data/newsArticles";
 import { getPublishedArticlesByCategory } from "@/lib/articleService";
 
 export default async function AsiaSection({ title = "ASIA" }: { title?: string }) {
-  let dbResult = await getPublishedArticlesByCategory("Asia", 4, false, 1, false);
+  let dbResult = await getPublishedArticlesByCategory("Asia", 4, true, 1, false);
   let dbArticles = dbResult?.articles || [];
 
   const fallbackArticles = [
@@ -53,7 +53,7 @@ export default async function AsiaSection({ title = "ASIA" }: { title?: string }
   }
 
   return (
-    <section className="w-full bg-white mt-6 mb-6 font-sans">
+    <section className="w-full bg-white border-t border-gray-200 pt-6 mt-6 mb-6 font-sans">
       {/* Section Header */}
       <div className="w-full flex items-center mb-4">
         <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
@@ -64,7 +64,7 @@ export default async function AsiaSection({ title = "ASIA" }: { title?: string }
       {/* 4-Column Layout (No outer borders, no column divide lines) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {articles.map((article, idx) => (
-          <article key={article.id || idx} className="group cursor-pointer flex flex-col justify-between">
+          <article key={article.id || idx} className="group cursor-pointer flex flex-col">
             <a href={`/news/${article.slug || slugify(article.title)}`} className="block">
               <div className="aspect-[16/10] bg-gray-100 overflow-hidden mb-3">
                 <img
@@ -73,11 +73,11 @@ export default async function AsiaSection({ title = "ASIA" }: { title?: string }
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.25] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-2 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+              <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.25] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-1 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {article.title}
               </h3>
             </a>
-            <div className="mt-auto pt-1 text-[10px] sm:text-[11px] text-gray-500 font-bold uppercase tracking-wider font-author">
+            <div className="mt-0.5 text-[10px] sm:text-[11px] text-gray-500 font-bold uppercase tracking-wider font-author">
               <span>{article.read_time || "5 MINS READ"}</span>
             </div>
           </article>

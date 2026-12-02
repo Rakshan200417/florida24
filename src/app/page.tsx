@@ -72,7 +72,7 @@ export default async function Home() {
                 <div className="pt-0 flex flex-col h-full">
                   {/* Header spanning 100% of column width */}
                   <div className="w-full flex items-center gap-2 px-4 lg:px-5 py-2.5 border-b border-gray-200">
-                    <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
+                    <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
                       NEWSLETTERS
                     </h2>
                   </div>

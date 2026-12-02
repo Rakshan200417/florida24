@@ -3,7 +3,7 @@ import { slugify } from "@/data/newsArticles";
 import { getPublishedArticlesByCategory } from "@/lib/articleService";
 
 export default async function EuropeSection({ title = "EUROPE" }: { title?: string }) {
-  let dbResult = await getPublishedArticlesByCategory("Europe", 3, false, 1, false);
+  let dbResult = await getPublishedArticlesByCategory("Europe", 4, true, 1, false);
   let dbArticles = dbResult?.articles || [];
 
   const fallbackArticles = [
@@ -33,18 +33,27 @@ export default async function EuropeSection({ title = "EUROPE" }: { title?: stri
       read_time: "6 MINS READ",
       image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
       category: "Europe"
+    },
+    {
+      id: 784,
+      title: "Brussels outlines unified AI compliance blueprint for European banking institutions",
+      deck: "Financial regulators introduce phased transparency benchmarks for automated credit risk models.",
+      writer_name: "David Chen",
+      read_time: "5 MINS READ",
+      image: "https://images.unsplash.com/photo-1521790797524-b2497295b8a0?auto=format&fit=crop&w=800&q=80",
+      category: "Europe"
     }
   ] as any[];
 
   let articles = [...(dbArticles || [])];
   let fallbackIndex = 0;
-  while (articles.length < 3 && fallbackIndex < fallbackArticles.length) {
+  while (articles.length < 4 && fallbackIndex < fallbackArticles.length) {
     articles.push(fallbackArticles[fallbackIndex]);
     fallbackIndex++;
   }
 
   const mainStory = articles[0];
-  const sideStories = articles.slice(1, 3);
+  const sideStories = articles.slice(1, 4);
 
   return (
     <section className="w-full bg-white mt-6 mb-6 font-sans">
@@ -55,7 +64,7 @@ export default async function EuropeSection({ title = "EUROPE" }: { title?: stri
         </h2>
       </div>
 
-      {/* 2-Column Split: Left Featured Card (approx 56%) + Right 2 Prominent Cards (approx 44%) */}
+      {/* 2-Column Split: Left Featured Card (approx 58%) + Right 3 Perfectly Aligned Stacked Cards (approx 42%) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
         {/* Left Featured Card */}
         {mainStory && (
@@ -71,16 +80,21 @@ export default async function EuropeSection({ title = "EUROPE" }: { title?: stri
               <h3 className="text-[19px] sm:text-[22px] font-bold leading-[1.18] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                 {mainStory.title}
               </h3>
+              {mainStory.deck && (
+                <p className="mt-2 text-[13px] sm:text-[14px] leading-[1.45] text-gray-600 font-georgia-regular font-normal line-clamp-2 overflow-hidden text-ellipsis break-words">
+                  {mainStory.deck}
+                </p>
+              )}
             </a>
           </article>
         )}
 
-        {/* Right Stacked Horizontal Cards - Expanded length & prominent layout */}
-        <div className="lg:col-span-5 grid grid-rows-2 gap-6 h-full">
+        {/* Right 3 Stacked Horizontal Cards - Evenly distributed across full height of left article */}
+        <div className="lg:col-span-5 grid grid-rows-3 gap-4 lg:gap-5 h-full">
           {sideStories.map((story, idx) => (
             <article key={story.id || idx} className="group cursor-pointer flex flex-col justify-center h-full">
-              <a href={`/news/${story.slug || slugify(story.title)}`} className="flex gap-4 sm:gap-5 items-start w-full">
-                <div className="w-[190px] sm:w-[220px] lg:w-[245px] aspect-[16/10] bg-gray-100 flex-shrink-0 overflow-hidden">
+              <a href={`/news/${story.slug || slugify(story.title)}`} className="flex gap-3 sm:gap-4 items-center w-full h-full">
+                <div className="w-[130px] sm:w-[165px] lg:w-[175px] aspect-[16/10] bg-gray-100 flex-shrink-0 overflow-hidden">
                   <img
                     src={story.image || `https://picsum.photos/seed/${story.id}/600/450`}
                     alt={story.title}
@@ -88,21 +102,23 @@ export default async function EuropeSection({ title = "EUROPE" }: { title?: stri
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-[15.5px] sm:text-[17px] lg:text-[18px] font-bold leading-[1.22] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                  <h4 className="text-[14px] sm:text-[15px] lg:text-[15.5px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din line-clamp-2 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                     {story.title}
                   </h4>
                   {story.deck && (
-                    <p className="mt-2 text-[12.5px] sm:text-[13px] leading-[1.4] text-gray-600 font-georgia-regular font-normal line-clamp-2 overflow-hidden text-ellipsis break-words">
+                    <p className="mt-1 text-[11.5px] sm:text-[12px] leading-[1.35] text-gray-600 font-georgia-regular font-normal line-clamp-2 overflow-hidden text-ellipsis break-words">
                       {story.deck}
                     </p>
                   )}
-                  <div className="mt-2.5 text-[10px] text-gray-500 font-bold uppercase tracking-wider font-author flex items-center gap-1.5">
-                    <span>{story.read_time || "6 MINS READ"}</span>
+                  <div className="mt-1.5 text-[9px] sm:text-[9.5px] text-gray-500 font-bold uppercase tracking-wide sm:tracking-wider font-author flex items-center gap-1 whitespace-nowrap overflow-hidden">
+                    <span className="shrink-0">{story.read_time || "6 MINS READ"}</span>
                     {story.writer_name && (
                       <>
-                        <span className="text-gray-300">•</span>
-                        <span className="font-normal">By </span>
-                        <span className="font-bold">{story.writer_name.replace(/^BY\s+/i, "")}</span>
+                        <span className="text-gray-300 shrink-0">•</span>
+                        <span className="truncate">
+                          <span className="font-normal">By </span>
+                          <span className="font-bold">{story.writer_name.replace(/^BY\s+/i, "")}</span>
+                        </span>
                       </>
                     )}
                   </div>

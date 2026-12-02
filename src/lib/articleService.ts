@@ -107,28 +107,39 @@ export async function getPublishedArticlesByCategory(
     } else {
       let condition = "";
       let params: any[] = [];
-      if (mainCategoryOnly) {
-        if (category.toLowerCase() === "startups" || category.toLowerCase() === "startup") {
-          condition = `status = 'published' AND (category = 'Startups' OR category = 'Startup' OR LOWER(category) = 'startups' OR LOWER(category) = 'startup')${placementFilter}`;
-          params = [];
-        } else if (category.toLowerCase() === "interview" || category.toLowerCase() === "interviews") {
-          condition = `status = 'published' AND (category = 'Interview' OR category = 'Interviews' OR LOWER(category) = 'interview' OR LOWER(category) = 'interviews' OR category = 'CEO Interviews')${placementFilter}`;
-          params = [];
+      const parentSubcategoriesMap: Record<string, string[]> = {
+        companies: ["Companies", "Corporate Announcements", "Mergers & Acquisitions", "Leadership Changes"],
+        startups: ["Startups", "Startup", "Funding & Investment", "Founder Stories", "Venture Capital", "Startup Failures"],
+        startup: ["Startups", "Startup", "Funding & Investment", "Founder Stories", "Venture Capital", "Startup Failures"],
+        markets: ["Markets", "Stock Market", "Bonds", "Mutual Funds"],
+        economy: ["Economy", "GDP & Economic Growth", "Employment", "Government Economic Policies"],
+        finance: ["Finance", "Digital Banking", "FinTech", "Banking Industry", "Loans & Lending"],
+        technology: ["Technology", "Artificial Intelligence", "Cybersecurity", "Gadgets & Devices", "Software"],
+        industries: ["Industries", "Manufacturing", "Energy", "Pharmaceuticals", "Automobile", "Agriculture Business", "Construction", "Design", "Textiles", "Entertainment"],
+        leaders: ["Leaders", "Business Leaders", "CEO Interviews", "Executive Appointments", "Leadership Strategies"],
+        interview: ["Interview", "Interviews", "CEO Interviews"],
+        interviews: ["Interview", "Interviews", "CEO Interviews"],
+      };
+
+      const catLower = category.toLowerCase().trim();
+      const mappedFamily = parentSubcategoriesMap[catLower];
+
+      if (mappedFamily) {
+        const catPlaceholders = mappedFamily.map(() => "LOWER(category) = LOWER(?)").join(" OR ");
+        if (mainCategoryOnly) {
+          condition = `status = 'published' AND (${catPlaceholders})${placementFilter}`;
+          params = [...mappedFamily];
         } else {
-          condition = `status = 'published' AND (category = ? OR LOWER(category) = LOWER(?))${placementFilter}`;
-          params = [category, category];
+          const subPlaceholders = mappedFamily.map(() => `LOWER(subcategories) LIKE ?`).join(" OR ");
+          condition = `status = 'published' AND (${catPlaceholders} OR ${subPlaceholders})${placementFilter}`;
+          params = [...mappedFamily, ...mappedFamily.map((c) => `%${c.toLowerCase()}%`)];
         }
+      } else if (mainCategoryOnly) {
+        condition = `status = 'published' AND (category = ? OR LOWER(category) = LOWER(?))${placementFilter}`;
+        params = [category, category];
       } else {
-        if (category.toLowerCase() === "startups" || category.toLowerCase() === "startup") {
-          condition = `status = 'published' AND (category = 'Startups' OR category = 'Startup' OR LOWER(category) = 'startups' OR LOWER(category) = 'startup' OR subcategories LIKE '%"Startups"%' OR subcategories LIKE '%"Startup"%' OR LOWER(subcategories) LIKE '%startup%')${placementFilter}`;
-          params = [];
-        } else if (category.toLowerCase() === "interview" || category.toLowerCase() === "interviews") {
-          condition = `status = 'published' AND (category = 'Interview' OR category = 'Interviews' OR LOWER(category) = 'interview' OR LOWER(category) = 'interviews' OR category = 'CEO Interviews' OR subcategories LIKE '%"Interview"%' OR subcategories LIKE '%"CEO Interviews"%' OR LOWER(subcategories) LIKE '%interview%')${placementFilter}`;
-          params = [];
-        } else {
-          condition = `status = 'published' AND (category = ? OR LOWER(category) = LOWER(?) OR subcategories LIKE ? OR LOWER(subcategories) LIKE ?)${placementFilter}`;
-          params = [category, category, `%"${category}"%`, `%${category.toLowerCase()}%`];
-        }
+        condition = `status = 'published' AND (category = ? OR LOWER(category) = LOWER(?) OR subcategories LIKE ? OR LOWER(subcategories) LIKE ?)${placementFilter}`;
+        params = [category, category, `%"${category}"%`, `%${category.toLowerCase()}%`];
       }
       
       const [countRows] = await pool.query(`SELECT COUNT(*) as total FROM articles WHERE ${condition}`, params);

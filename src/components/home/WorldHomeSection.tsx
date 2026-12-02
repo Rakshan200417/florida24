@@ -1,7 +1,7 @@
 import { getPublishedArticlesByCategory } from "@/lib/articleService";
 
 export default async function WorldHomeSection() {
-  let { articles } = await getPublishedArticlesByCategory("World", 12, false, 1, true);
+  let { articles } = await getPublishedArticlesByCategory("World", 12, true, 1, true);
 
   if (!articles || articles.length === 0) {
     const regions = ["Asia", "Middle East", "Europe", "Britain", "Africa", "China", "United States"];
@@ -22,7 +22,7 @@ export default async function WorldHomeSection() {
   return (
     <div className="w-full mb-10 border-t border-gray-200 pt-8 first:border-t-0 first:pt-0">
       <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#d9d9d9]">
-        <h2 className="text-[10px] font-extrabold tracking-[0.12em] text-[#222222] uppercase font-din">
+        <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
           WORLD
         </h2>
       </div>

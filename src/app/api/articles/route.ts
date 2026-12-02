@@ -5,6 +5,8 @@ import pool from '@/lib/db';
 import { processArticleImagesForPublish, convertToWebP } from '@/lib/imageConverter';
 import { sendArticleNewsletterNotification } from '@/lib/newsletterEmailService';
 import { checkAndRunAutomated24hBackup } from '@/lib/backupService';
+import { getAuthUser } from '@/lib/auth';
+import { evaluateContributorStatus } from '@/lib/contributorService';
 
 let isArticlesTableEnsured = false;
 
@@ -59,6 +61,7 @@ async function ensureArticlesTable() {
       { name: 'is_sponsored', definition: 'BOOLEAN DEFAULT FALSE' },
       { name: 'homepage_placement', definition: 'VARCHAR(255) DEFAULT ""' },
       { name: 'targeted_email_distribution', definition: 'TEXT' },
+      { name: 'submitted_at', definition: 'DATETIME NULL' },
     ];
 
     for (const col of optionalColumns) {
@@ -196,6 +199,23 @@ export async function POST(request: Request) {
       );
     }
 
+    // Enforce contributor hold: held contributors cannot submit articles
+    const sessionUser = getAuthUser(request);
+    const isAdminRequest = sessionUser?.role === 'admin';
+    if (!isAdminRequest && status === 'pending') {
+      const contributorStatus = await evaluateContributorStatus(writer_email);
+      if (contributorStatus.isContributor && contributorStatus.isHeld) {
+        return NextResponse.json(
+          {
+            error:
+              'Your weekly limit is over. If you want to submit an article, please contact the admin.',
+            isHeld: true,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     let finalImage = image;
     let finalContent = content;
 
@@ -217,13 +237,14 @@ export async function POST(request: Request) {
     const subcategoriesJson = JSON.stringify(subcategories || []);
     const tagsJson = JSON.stringify(tags || []);
 
+    const isContributorSubmit = !isAdminRequest && status === 'pending';
     const [result]: any = await pool.execute(
       `INSERT INTO articles (
         writer_email, writer_name, title, slug, deck, content,
         category, subcategories, tags, read_time, status,
         card_summary, focus_keyword, meta_description,
-        image, image_caption, image_credit, homepage_placement, targeted_email_distribution, is_sponsored
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        image, image_caption, image_credit, homepage_placement, targeted_email_distribution, is_sponsored, submitted_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${isContributorSubmit ? 'NOW()' : 'NULL'})`,
       [
         writer_email,
         writer_name,
@@ -249,6 +270,11 @@ export async function POST(request: Request) {
     );
 
     const insertedId = result.insertId;
+
+    // Immediately re-evaluate contributor quota so reaching 5 triggers auto-hold right away
+    if (isContributorSubmit) {
+      await evaluateContributorStatus(writer_email).catch(() => {});
+    }
 
     // Trigger newsletter notification when article is published immediately on create
     if (status === 'published' && insertedId) {
@@ -353,6 +379,32 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Article ID is required for update' }, { status: 400 });
     }
 
+    // Enforce contributor hold when submitting an article for review
+    const sessionUserPut = getAuthUser(request);
+    const isAdminPut = sessionUserPut?.role === 'admin';
+    let contributorSubmitEmail = '';
+    if (status === 'pending' && !isAdminPut) {
+      let checkEmail = writer_email || sessionUserPut?.email || '';
+      if (!checkEmail) {
+        const [artRows]: any = await pool.execute('SELECT writer_email FROM articles WHERE id = ?', [id]);
+        checkEmail = artRows?.[0]?.writer_email || '';
+      }
+      contributorSubmitEmail = checkEmail;
+      if (checkEmail) {
+        const contributorStatus = await evaluateContributorStatus(checkEmail);
+        if (contributorStatus.isContributor && contributorStatus.isHeld) {
+          return NextResponse.json(
+            {
+              error:
+                'Your weekly limit is over. If you want to submit an article, please contact the admin.',
+              isHeld: true,
+            },
+            { status: 403 }
+          );
+        }
+      }
+    }
+
     let finalImage = image;
     let finalContent = content;
 
@@ -424,6 +476,9 @@ export async function PUT(request: Request) {
     if (homepage_placement !== undefined) { updates.push('homepage_placement = ?'); values.push(homepage_placement); }
     if (resolvedTargetedEmails !== undefined) { updates.push('targeted_email_distribution = ?'); values.push(resolvedTargetedEmails); }
     if (is_sponsored !== undefined) { updates.push('is_sponsored = ?'); values.push(is_sponsored); }
+    if (status === 'pending' && !isAdminPut) {
+      updates.push('submitted_at = NOW()');
+    }
     updates.push('updated_at = NOW()');
 
     if (updates.length === 0) {
@@ -441,6 +496,11 @@ export async function PUT(request: Request) {
         { error: 'Article not found or unauthorized' },
         { status: 404 }
       );
+    }
+
+    // Re-evaluate contributor quota immediately after a contributor submits an article
+    if (status === 'pending' && !isAdminPut && contributorSubmitEmail) {
+      await evaluateContributorStatus(contributorSubmitEmail).catch(() => {});
     }
 
     if (pending_images && pending_images.length > 0) {

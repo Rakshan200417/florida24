@@ -18,7 +18,7 @@ export default async function LeftCategorySection({ category, count = 3 }: { cat
     <div className="w-full">
       {/* Header spanning 100% of column width from vertical border to vertical border */}
       <div className="w-full flex items-center gap-2 px-3 lg:px-4 py-2.5 border-b border-gray-200">
-        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
+        <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
           {category}
         </h2>
       </div>

@@ -42,7 +42,7 @@ export default async function TopNewsGrid() {
     <div className="w-full font-sans">
       {/* Header spanning 100% of column width from vertical border to vertical border */}
       <div className="w-full flex items-center gap-2 px-4 lg:px-5 py-2.5 border-b border-gray-200">
-        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
+        <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
           TOP NEWS
         </h2>
       </div>
@@ -58,7 +58,7 @@ export default async function TopNewsGrid() {
 
               {/* Description comes under the Title in Georgia Regular */}
               {mainStoryDescription && (
-                <p className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.4] text-[#2c2c2c] font-georgia-regular font-normal mb-2.5 line-clamp-3">
+                <p className="text-[14px] sm:text-[15px] lg:text-[15.5px] leading-[1.4] text-[#2c2c2c] font-georgia-regular font-normal mb-1 line-clamp-3">
                   {mainStoryDescription}
                 </p>
               )}

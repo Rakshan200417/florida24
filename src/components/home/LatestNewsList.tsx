@@ -11,12 +11,41 @@ export default async function LatestNewsList() {
     articles = await getLatestPublishedArticles(10, true);
   }
 
-  // Generate some times for display purposes
-  const getDisplayTime = (index: number) => {
-    if (index === 0) return "15m";
-    if (index === 1) return "1h";
-    if (index === 2) return "2h";
-    return "";
+  // Compute real relative time elapsed since article was published/updated: "Just now", "1 min", "10 mins", "1 hour", "1 day", "1 month", "1 year"
+  const fallbackTimes = [
+    "10 mins",
+    "1 hour",
+    "2 hours",
+    "3 hours",
+    "4 hours",
+    "5 hours",
+    "6 hours",
+    "8 hours",
+    "1 day",
+    "2 days",
+  ];
+
+  const getDisplayTime = (item: any, index: number) => {
+    const rawDate = item.updated_at || item.created_at;
+    if (!rawDate) {
+      return fallbackTimes[index] || `${index + 1} hours`;
+    }
+    const publishedMs = new Date(rawDate).getTime();
+    if (isNaN(publishedMs)) {
+      return fallbackTimes[index] || `${index + 1} hours`;
+    }
+    const diffMs = Math.max(0, Date.now() - publishedMs);
+    const diffMins = Math.floor(diffMs / 60000);
+    if (diffMins < 1) return "Just now";
+    if (diffMins < 60) return diffMins === 1 ? "1 min" : `${diffMins} mins`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return diffHours === 1 ? "1 hour" : `${diffHours} hours`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays < 30) return diffDays === 1 ? "1 day" : `${diffDays} days`;
+    const diffMonths = Math.floor(diffDays / 30);
+    if (diffMonths < 12) return diffMonths === 1 ? "1 month" : `${diffMonths} months`;
+    const diffYears = Math.floor(diffMonths / 12);
+    return diffYears === 1 ? "1 year" : `${diffYears} years`;
   };
 
   // Pad to 10 articles if needed
@@ -51,7 +80,7 @@ export default async function LatestNewsList() {
     <aside className="w-full font-sans">
       {/* Section Header spanning 100% of column width */}
       <div className="w-full flex items-center gap-2 px-3 lg:px-4 py-2.5 border-b border-gray-200">
-        <h2 className="text-[9.5px] font-black tracking-[0.14em] text-[#222222] uppercase font-din">
+        <h2 className="text-[12px] sm:text-[13px] font-black tracking-[0.14em] text-[#111111] uppercase font-din">
           LATEST NEWS
         </h2>
       </div>
@@ -63,11 +92,11 @@ export default async function LatestNewsList() {
           return (
             <article key={item.id} className="group cursor-pointer w-full px-3 lg:px-4 py-2.5">
               <div className="block relative">
-                <a href={`/news/${item.slug || slugify(item.title)}`} className="flex items-start gap-3">
+                <a href={`/news/${item.slug || slugify(item.title)}`} className="flex items-start gap-2.5">
                   <span
-                    className={`text-[10.5px] font-extrabold shrink-0 min-w-[22px] pt-0.5 ${index === 0 ? "text-[#d32f2f]" : "text-gray-500"}`}
+                    className={`text-[10px] font-extrabold shrink-0 whitespace-nowrap min-w-[52px] pt-0.5 ${index === 0 ? "text-[#ce1126]" : "text-gray-500"}`}
                   >
-                    {getDisplayTime(index)}
+                    {getDisplayTime(item, index)}
                   </span>
                   <div>
                     <h3 className="text-[13.5px] sm:text-[14px] font-bold leading-[1.22] text-[#222222] font-din group-hover:text-[#ce1126] transition-colors line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">

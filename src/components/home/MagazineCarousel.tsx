@@ -333,28 +333,28 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
             <a
               key={article.id}
               href={`/news/${slugify(article.title)}`}
-              className="flex-shrink-0 bg-[#f7f7f7] p-4 flex flex-col justify-between group cursor-pointer hover:shadow-md transition-shadow border border-transparent block text-left"
+              className="flex-shrink-0 bg-[#f7f7f7] p-4 flex flex-col group cursor-pointer hover:shadow-md transition-shadow border border-transparent block text-left"
               style={{ width: `${cardWidth}px` }}
             >
               <div>
-                <div className="aspect-[16/10] bg-gray-200 overflow-hidden mb-4">
+                <div className="aspect-[16/10] bg-gray-200 overflow-hidden mb-3">
                   <img
                     src={article.image}
                     alt={article.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <span className="text-[11px] font-black uppercase text-[#ce1126] tracking-wider block mb-2">
+                <span className="text-[11px] font-black uppercase text-[#ce1126] tracking-wider block mb-1.5">
                   {article.category || article.tag || "MAGAZINE"}
                 </span>
-                <h3 className="font-din text-[17px] sm:text-[18px] font-bold leading-[1.2] text-gray-900 group-hover:text-[#ce1126] transition-colors mb-2.5 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
+                <h3 className="font-din text-[17px] sm:text-[18px] font-bold leading-[1.2] text-gray-900 group-hover:text-[#ce1126] transition-colors mb-1.5 line-clamp-3 overflow-hidden text-ellipsis break-words [word-break:break-word]">
                   {article.title}
                 </h3>
-                <p className="text-xs text-gray-600 font-sans leading-relaxed mb-4 line-clamp-2 overflow-hidden text-ellipsis break-words">
+                <p className="text-xs text-gray-600 font-georgia-regular leading-relaxed mb-1.5 line-clamp-2 overflow-hidden text-ellipsis break-words">
                   {article.deck}
                 </p>
               </div>
-              <p className="text-[9.5px] uppercase tracking-[0.12em] text-gray-500 font-author">
+              <p className="text-[9.5px] uppercase tracking-[0.12em] text-gray-500 font-author mt-0.5">
                 <span className="font-normal font-author">By </span>
                 <span className="font-bold font-author">{(article.writer_name || article.author || "Florida 24").replace(/^BY\s+/i, "")}</span>
               </p>

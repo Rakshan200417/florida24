@@ -12,6 +12,9 @@ import {
   Search,
   Plus,
   Loader2,
+  Lock,
+  AlertTriangle,
+  Timer,
 } from "lucide-react";
 import WriterEditor, { ArticleData } from "@/components/writer/WriterEditor";
 import WriterPostCard from "@/components/writer/WriterPostCard";
@@ -64,6 +67,57 @@ export default function WriterDashboard() {
   // Articles state
   const [articles, setArticles] = useState<ArticleData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Contributor quota & hold state
+  const [contributorStatus, setContributorStatus] = useState<{
+    isContributor: boolean;
+    role: string;
+    isHeld: boolean;
+    holdReason: string;
+    weeklyQuota: number;
+    submittedThisWeek: number;
+    remainingThisWeek: number;
+    weekEnd: string;
+  } | null>(null);
+
+  const [countdown, setCountdown] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+
+  const loadContributorStatus = async (email: string) => {
+    if (!email) return;
+    try {
+      const res = await fetch(`/api/contributor-status?email=${encodeURIComponent(email)}&_t=${Date.now()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setContributorStatus(data);
+      }
+    } catch (e) {
+      console.warn("Could not fetch contributor status:", e);
+    }
+  };
+
+  // Live 1-second countdown ticker for Contributors
+  useEffect(() => {
+    if (!contributorStatus?.isContributor || !contributorStatus.weekEnd) return;
+
+    const updateTimer = () => {
+      const target = new Date(contributorStatus.weekEnd).getTime();
+      const diff = Math.max(0, target - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+      setCountdown({ days, hours, minutes, seconds });
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [contributorStatus?.isContributor, contributorStatus?.weekEnd]);
 
   // Load User Data
   useEffect(() => {
@@ -133,11 +187,13 @@ export default function WriterDashboard() {
   useEffect(() => {
     if (user) {
       loadArticles();
+      loadContributorStatus(user.email);
     }
 
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "article_updated") {
         loadArticles();
+        if (user?.email) loadContributorStatus(user.email);
       }
     };
     window.addEventListener("storage", handleStorageChange);
@@ -229,8 +285,16 @@ export default function WriterDashboard() {
     },
   ];
 
+  const isAccountHeld = Boolean(contributorStatus?.isContributor && contributorStatus?.isHeld);
+
   // Handler: Start creating new post
   const handleCreateNewPost = () => {
+    if (isAccountHeld) {
+      alert(
+        "Your weekly limit is over. If you want to submit an article, please contact the admin."
+      );
+      return;
+    }
     setEditingArticle(null);
     setIsEditing(true);
   };
@@ -367,6 +431,9 @@ export default function WriterDashboard() {
 
     setIsEditing(false);
     setEditingArticle(null);
+    if (user?.email) {
+      loadContributorStatus(user.email);
+    }
     if (action === "pending") {
       setActiveTab("pending");
     } else if (action === "rejected") {
@@ -417,25 +484,49 @@ export default function WriterDashboard() {
     }
   };
 
+  const isContributorUser =
+    contributorStatus?.isContributor || user?.role?.toLowerCase() === "contributor";
+
   return (
     <DashboardShell
-      portalTitle="My Writer Workspace"
-      portalBadge="Writer"
+      portalTitle={isContributorUser ? "Contributor Workspace" : "Staff Writer Workspace"}
+      portalBadge={isContributorUser ? "Contributor" : "Staff Writer"}
       role="writer"
       navItems={writerNavItems}
       activeTab={activeTab}
       onTabChange={(tab) => setActiveTab(tab as TabType)}
     >
-      {/* Section Header with Single "+ Create New Post" button (No duplicate button) */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
-        <div className="flex-1 w-full">
-          <h2 className="text-2xl sm:text-3xl font-black text-gray-950 tracking-tight">
-            {getSectionTitle()}
-          </h2>
-          <p className="text-xs text-gray-500 mt-1 mb-4">
-            Manage and track your articles in this section.
-          </p>
-          <div className="relative w-full sm:max-w-md">
+      {/* Section Header: Row 1 (Title + Create New Post), Row 2 (Search Bar + Compact Contributor Bar aligned straight across) */}
+      <div className="mb-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-950 tracking-tight">
+              {getSectionTitle()}
+            </h2>
+            <p className="text-xs text-gray-500 mt-1">
+              Manage and track your articles in this section.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              onClick={handleCreateNewPost}
+              title={isAccountHeld ? "Your weekly limit is over. Contact admin to submit." : "Create New Post"}
+              className={`px-5 py-2.5 rounded-none text-xs font-black uppercase tracking-wider shadow-md transition-all flex items-center gap-2 ${
+                isAccountHeld
+                  ? "bg-gray-400 hover:bg-gray-500 text-white cursor-pointer"
+                  : "bg-[#ce1126] hover:bg-[#b00d1f] text-white hover:shadow-lg"
+              }`}
+            >
+              {isAccountHeld ? <Lock size={15} /> : <PlusCircle size={16} />}
+              {isAccountHeld ? "Account On Hold" : "+ Create New Post"}
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: Search Bar on Left + Compact Contributor Quota/Countdown Bar straight across under Create New Post */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="relative w-full lg:max-w-sm shrink-0">
             <Search
               size={14}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
@@ -448,15 +539,57 @@ export default function WriterDashboard() {
               className="w-full bg-white border border-gray-200 rounded-none pl-9 pr-4 py-2 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-gray-400 shadow-2xs transition"
             />
           </div>
-        </div>
 
-        <div className="flex items-center gap-3 mt-1 sm:mt-0">
-          <button
-            onClick={handleCreateNewPost}
-            className="bg-[#ce1126] hover:bg-[#b00d1f] text-white px-5 py-2.5 rounded-none text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2"
-          >
-            <PlusCircle size={16} /> + Create New Post
-          </button>
+          {contributorStatus?.isContributor && (
+            contributorStatus.isHeld ? (
+              <div className="flex-1 lg:max-w-2xl bg-red-50 border border-red-200 border-l-4 border-l-[#ce1126] px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-2xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-[#ce1126] text-white px-2 py-0.5 shrink-0">
+                    <Lock size={10} /> On Hold ({contributorStatus.submittedThisWeek}/{contributorStatus.weeklyQuota})
+                  </span>
+                  <span className="text-[11px] font-semibold text-gray-800 truncate">
+                    Weekly limit over — contact admin for urgent submission
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0 text-[10px] font-bold tabular-nums">
+                  <span className="text-[9px] uppercase tracking-wider text-gray-500">Auto-release:</span>
+                  <span className="bg-white border border-red-200 px-1.5 py-0.5 text-[#ce1126] font-din">
+                    {String(countdown.days).padStart(2, "0")}d : {String(countdown.hours).padStart(2, "0")}h : {String(countdown.minutes).padStart(2, "0")}m : {String(countdown.seconds).padStart(2, "0")}s
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 lg:max-w-2xl bg-[#111111] text-white border-l-4 border-l-[#c89126] px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-[#c89126]/20 text-[#fccc0d] border border-[#c89126]/40 px-2 py-0.5 shrink-0">
+                    <Timer size={10} /> Quota
+                  </span>
+                  <span className="text-[11px] font-bold font-din whitespace-nowrap">
+                    {contributorStatus.submittedThisWeek}/{contributorStatus.weeklyQuota} submitted
+                  </span>
+                  <div className="w-16 h-1.5 bg-white/15 overflow-hidden hidden sm:block shrink-0">
+                    <div
+                      className={`h-full transition-all duration-500 ${
+                        contributorStatus.submittedThisWeek >= contributorStatus.weeklyQuota
+                          ? "bg-[#ce1126]"
+                          : "bg-[#fccc0d]"
+                      }`}
+                      style={{
+                        width: `${Math.min(100, Math.round((contributorStatus.submittedThisWeek / contributorStatus.weeklyQuota) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0 text-[10px] font-bold tabular-nums">
+                  <span className="text-[9px] uppercase tracking-wider text-gray-400">Resets Sun:</span>
+                  <span className="bg-white/10 border border-white/15 px-1.5 py-0.5 text-[#fccc0d] font-din">
+                    {String(countdown.days).padStart(2, "0")}d : {String(countdown.hours).padStart(2, "0")}h : {String(countdown.minutes).padStart(2, "0")}m : {String(countdown.seconds).padStart(2, "0")}s
+                  </span>
+                </div>
+              </div>
+            )
+          )}
         </div>
       </div>
 
@@ -551,10 +684,14 @@ export default function WriterDashboard() {
           </p>
           <button
             onClick={handleCreateNewPost}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563eb] hover:text-[#1d4ed8] hover:underline"
+            className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+              isAccountHeld
+                ? "text-gray-500 hover:text-gray-700 cursor-pointer"
+                : "text-[#2563eb] hover:text-[#1d4ed8] hover:underline"
+            }`}
           >
-            <Plus size={14} strokeWidth={2.5} />
-            <span>+ Create Post</span>
+            {isAccountHeld ? <Lock size={14} /> : <Plus size={14} strokeWidth={2.5} />}
+            <span>{isAccountHeld ? "Account On Hold" : "+ Create Post"}</span>
           </button>
         </div>
       ) : (

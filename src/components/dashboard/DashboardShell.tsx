@@ -48,11 +48,16 @@ export default function DashboardShell({
     if (stored) {
       const parsed = JSON.parse(stored);
       
-      if (parsed.role !== role) {
+      const isMatchingRole =
+        role === "admin"
+          ? parsed.role === "admin"
+          : ["writer", "staff_writer", "contributor"].includes(parsed.role);
+
+      if (!isMatchingRole) {
         // Fallback to exactly match the dashboard owner if roles are crossed
         const fallback = role === "admin" 
           ? { name: "admin", email: "akramyoonos006@gmail.com", role: "admin", avatar_url: "" }
-          : { name: "writer", email: "writer@example.com", role: "writer", avatar_url: "" };
+          : { name: "Rakshan", email: "kukarakshan2004@gmail.com", role: "staff_writer", avatar_url: "" };
         setUser(fallback);
         return;
       }
@@ -77,7 +82,7 @@ export default function DashboardShell({
       // Fallback if no user is found
       const fallback = role === "admin" 
         ? { name: "admin", email: "akramyoonos006@gmail.com", role: "admin", avatar_url: "" }
-        : { name: "writer", email: "writer@example.com", role: "writer", avatar_url: "" };
+        : { name: "Rakshan", email: "kukarakshan2004@gmail.com", role: "staff_writer", avatar_url: "" };
       setUser(fallback);
     }
   };

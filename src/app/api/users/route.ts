@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { getAuthUser } from '@/lib/auth';
+import {
+  ensureUsersRoleAndHoldSchema,
+  evaluateContributorStatus,
+  setContributorHold,
+  isContributorRole,
+} from '@/lib/contributorService';
 
 const DEFAULT_ADMIN_EMAILS = [
   'akramyoonos006@gmail.com',
@@ -39,14 +45,17 @@ async function ensureDefaultAdmin() {
 // GET /api/users
 export async function GET() {
   try {
+    await ensureUsersRoleAndHoldSchema();
     await ensureDefaultAdmin();
 
-    const [rows] = await pool.query(`
+    const [rows]: any = await pool.query(`
       SELECT 
         u.id, 
         u.name, 
         u.email, 
-        u.role, 
+        u.role,
+        COALESCE(u.is_held, 0) AS is_held,
+        COALESCE(u.hold_reason, '') AS hold_reason,
         COALESCE(NULLIF(pd.avatar_url, ''), NULLIF(u.avatar_url, ''), '') AS avatar_url,
         COALESCE(pd.bio, '') AS bio,
         COALESCE(pd.linkedin_profile, '') AS linkedin_profile
@@ -54,7 +63,30 @@ export async function GET() {
       LEFT JOIN profile_details pd ON u.email = pd.email
       ORDER BY u.created_at DESC
     `);
-    return NextResponse.json({ users: rows });
+
+    const enrichedUsers = await Promise.all(
+      (rows || []).map(async (u: any) => {
+        if (isContributorRole(u.role)) {
+          const status = await evaluateContributorStatus(u.email);
+          return {
+            ...u,
+            is_held: status.isHeld ? 1 : 0,
+            hold_reason: status.holdReason,
+            submitted_this_week: status.submittedThisWeek,
+            weekly_quota: status.weeklyQuota,
+          };
+        }
+        return {
+          ...u,
+          is_held: 0,
+          hold_reason: '',
+          submitted_this_week: null,
+          weekly_quota: null,
+        };
+      })
+    );
+
+    return NextResponse.json({ users: enrichedUsers });
   } catch (error) {
     console.error('Error fetching users:', error);
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
@@ -64,6 +96,7 @@ export async function GET() {
 // POST /api/users
 export async function POST(request: Request) {
   try {
+    await ensureUsersRoleAndHoldSchema();
     await ensureDefaultAdmin();
 
     const { name, email, password, role, loggedInEmail } = await request.json();
@@ -203,15 +236,16 @@ export async function PUT(request: Request) {
     const newName = name !== undefined ? name : userToUpdate.name;
 
     // If password is provided and non-empty, hash and update password as well
+    const clearHoldClause = !isContributorRole(newRole) ? ', is_held = 0, hold_reason = ""' : '';
     if (password && password.trim() !== '') {
       const hashedPassword = await bcrypt.hash(password.trim(), 10);
       await pool.execute(
-        'UPDATE users SET name = ?, email = ?, password = ?, role = ? WHERE id = ?',
+        `UPDATE users SET name = ?, email = ?, password = ?, role = ?${clearHoldClause} WHERE id = ?`,
         [newName, targetEmail, hashedPassword, newRole, id]
       );
     } else {
       await pool.execute(
-        'UPDATE users SET name = ?, email = ?, role = ? WHERE id = ?',
+        `UPDATE users SET name = ?, email = ?, role = ?${clearHoldClause} WHERE id = ?`,
         [newName, targetEmail, newRole, id]
       );
     }
@@ -233,5 +267,40 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Email already exists' }, { status: 400 });
     }
     return NextResponse.json({ error: 'Failed to update user' }, { status: 500 });
+  }
+}
+
+// PATCH /api/users (Manual Hold / Release Hold for Contributors)
+export async function PATCH(request: Request) {
+  try {
+    await ensureUsersRoleAndHoldSchema();
+    const { id, is_held, hold_reason, loggedInEmail } = await request.json();
+
+    if (!id || typeof is_held !== 'boolean') {
+      return NextResponse.json({ error: 'User ID and boolean is_held are required' }, { status: 400 });
+    }
+
+    const sessionUser = getAuthUser(request);
+    if (sessionUser && sessionUser.role !== 'admin') {
+      return NextResponse.json({ error: 'Unauthorized: Admin role required' }, { status: 403 });
+    }
+    if (!sessionUser && !loggedInEmail) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const [userRows]: any = await pool.execute('SELECT id, role FROM users WHERE id = ?', [id]);
+    if (!userRows || userRows.length === 0) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    if (!isContributorRole(userRows[0].role)) {
+      return NextResponse.json({ error: 'Only contributor accounts can be placed on hold' }, { status: 400 });
+    }
+
+    await setContributorHold(id, is_held, hold_reason);
+    return NextResponse.json({ success: true, is_held });
+  } catch (error: any) {
+    console.error('Error toggling contributor hold:', error);
+    return NextResponse.json({ error: 'Failed to update hold status' }, { status: 500 });
   }
 }
