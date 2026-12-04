@@ -129,13 +129,13 @@ export default async function Home() {
           <AsiaSection />
 
           {/* ── MIDDLE FOLD: Below Carousel ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 mt-6 h-full border border-gray-200">
+          <div className="grid grid-cols-1 lg:grid-cols-[275px_minmax(0,1fr)_275px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 mt-6 h-full border border-gray-200">
             {/* Left Column: COMPANIES + Ads */}
             <div className="flex flex-col h-full divide-y divide-gray-200">
               <LeftCategorySection category="Companies" />
               
               {/* Sticky Block for Left Column */}
-              <div className="flex-1 w-full tall-sticky self-start divide-y divide-gray-200">
+              <div className="flex-1 w-full tall-sticky self-start divide-y divide-gray-200 flex flex-col">
                 <div className="group cursor-pointer px-3 lg:px-4 py-4">
                   <a href={`/news/${slugify("Poll: Trump's MAGA voters would stick by a candidate through the most serious of scandals")}`} className="block">
                     <div className="w-full aspect-[4/3] bg-gray-200 mb-2 overflow-hidden">
@@ -151,12 +151,14 @@ export default async function Home() {
                   </a>
                 </div>
               
-                <div className="space-y-6 lg:sticky lg:top-[calc(100vh-620px)] tall-static flex flex-col items-center px-3 lg:px-4 py-6 pb-8">
-                  {[2, 3].map((i) => (
-                    <div key={i} className="w-full flex justify-center">
-                      <AdvertisementSlot variant="square" dimensions="300 x 250" label={`Ad 0${i}`} className="!my-0" />
-                    </div>
-                  ))}
+                <div className="flex-1 w-full">
+                  <div className="space-y-6 lg:sticky lg:top-[calc(100vh-600px)] tall-static flex flex-col items-center px-3 lg:px-4 py-6 pb-8">
+                    {[2, 3].map((i) => (
+                      <div key={i} className="w-full flex justify-center">
+                        <AdvertisementSlot variant="square" dimensions="300 x 250" label={`Ad 0${i}`} className="!my-0" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -186,18 +188,20 @@ export default async function Home() {
               {/* ECONOMY */}
               <RightListCategorySection category="Economy" />
               
-              <div className="w-full">
-                <HomeVideoSection />
-              </div>
+              {/* Sticky Block Right: On tall desktop (1080p+), SEGMENTS + 2 Ads stick together aligned with left ads; on laptop, only the 2 Ads stick */}
+              <div className="flex-1 w-full tall-sticky-right self-start divide-y divide-gray-200 flex flex-col">
+                <div className="w-full">
+                  <HomeVideoSection />
+                </div>
 
-              {/* Sticky Block Right */}
-              <div className="flex-1 w-full space-y-6 tall-sticky self-start px-3 lg:px-4 mt-4 lg:mt-6 pb-10">
-                <div className="space-y-6 lg:sticky lg:top-[calc(100vh-620px)] tall-static flex flex-col items-center pb-8">
-                  {[4, 5].map((i) => (
-                    <div key={i} className="w-full flex justify-center">
-                      <AdvertisementSlot variant="square" dimensions="300 x 250" label={`Ad 0${i}`} className="!my-0" />
-                    </div>
-                  ))}
+                <div className="flex-1 w-full">
+                  <div className="space-y-6 lg:sticky lg:top-[calc(100vh-600px)] tall-static flex flex-col items-center px-3 lg:px-4 py-6 pb-8">
+                    {[4, 5].map((i) => (
+                      <div key={i} className="w-full flex justify-center">
+                        <AdvertisementSlot variant="square" dimensions="300 x 250" label={`Ad 0${i}`} className="!my-0" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

@@ -34,7 +34,7 @@ import {
   Mail,
   Scissors,
   Clipboard,
-  } from "lucide-react";
+} from "lucide-react";
 
 export interface ArticleData {
   id?: number;
@@ -254,7 +254,7 @@ export default function WriterEditor({
 
   useEffect(() => {
     const rawContent = editorRef.current?.innerText || content.replace(/<[^>]+>/g, " ") || "";
-    
+
     // Card summary contains the description's first 2 lines and ...
     if (isCardSummaryAuto) {
       const source = deck.trim() || rawContent.replace(/\s+/g, " ").trim();
@@ -378,7 +378,7 @@ export default function WriterEditor({
 
         // Also update navigator.clipboard if available to ensure system clipboard sync
         if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(plainText).catch(() => {});
+          navigator.clipboard.writeText(plainText).catch(() => { });
         }
       }
     };
@@ -484,7 +484,7 @@ export default function WriterEditor({
     if (editorRef.current) {
       let initialHtml = initialArticle?.content || "";
       const initialImg = initialArticle?.image || (initialArticle?.pending_images && initialArticle.pending_images[0]?.url);
-      
+
       // If there is an image but not yet inserted as an img tag in the canvas, embed it as interactive figure
       if (initialImg && !initialHtml.includes("<img")) {
         const hasCaption = Boolean(initialArticle?.image_caption || initialArticle?.image_credit);
@@ -601,7 +601,7 @@ export default function WriterEditor({
       // Revert to normal paragraph
       try {
         (document as any).execCommand("formatBlock", false, "<p>");
-      } catch {}
+      } catch { }
 
       // Robust DOM fallback: if execCommand didn't replace the blockquote, replace it directly
       if (existingBlockquote.parentElement && editorRef.current?.contains(existingBlockquote)) {
@@ -622,7 +622,7 @@ export default function WriterEditor({
       } catch {
         try {
           (document as any).execCommand("formatBlock", false, "blockquote");
-        } catch {}
+        } catch { }
       }
 
       // Check if it successfully became a blockquote
@@ -804,7 +804,7 @@ export default function WriterEditor({
     setImageCredit("");
     setImageKeywords([]);
     setImageKeywordInput("");
-setUploadSuccessMessage(null);
+    setUploadSuccessMessage(null);
     setImageModalOpen(true);
   };
 
@@ -812,7 +812,7 @@ setUploadSuccessMessage(null);
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-setIsUploadingImage(true);
+    setIsUploadingImage(true);
     setUploadSuccessMessage(null);
 
     try {
@@ -938,12 +938,12 @@ setIsUploadingImage(true);
           figure.appendChild(figcaption);
         }
       }
-      
+
       const firstImg = editorRef.current?.querySelector("img");
       if (firstImg === selectedImageNode || !leadImage || leadImage === oldSrc || oldSrc.includes(leadImage) || leadImage.includes(oldSrc)) {
         setLeadImage(imageUrl);
       }
-      
+
       setSelectedImageNode(null);
       showToast("✔ IMAGE REPLACED SUCCESSFULLY!");
     } else {
@@ -993,7 +993,7 @@ setIsUploadingImage(true);
     setImageCredit("");
     setImageKeywords([]);
     setImageKeywordInput("");
-setUploadSuccessMessage(null);
+    setUploadSuccessMessage(null);
   };
 
   const handleEditSelectedImage = () => {
@@ -1024,7 +1024,7 @@ setUploadSuccessMessage(null);
       setImageCaption("");
       setImageCredit("");
     }
-setUploadSuccessMessage(null);
+    setUploadSuccessMessage(null);
     setImageModalOpen(true);
   };
 
@@ -1032,36 +1032,36 @@ setUploadSuccessMessage(null);
     e.preventDefault();
     e.stopPropagation();
     if (!selectedImageNode) return;
-    
+
     const figure = selectedImageNode.closest("figure");
     const targetElement = figure || selectedImageNode;
-    
+
     const startX = e.clientX;
     const startWidth = targetElement.getBoundingClientRect().width;
-    
+
     // remove tailwind width classes if they exist so inline width takes over
     targetElement.classList.remove("w-1/3", "w-1/2", "w-full");
     selectedImageNode.classList.remove("max-h-[520px]");
-    
+
     const handleMouseMove = (moveEvent: MouseEvent) => {
-       const deltaX = moveEvent.clientX - startX;
-       const isLeftEdge = corner.includes('w');
-       const newWidth = isLeftEdge ? startWidth - deltaX : startWidth + deltaX;
-       
-       if (newWidth > 60) {
-          targetElement.style.width = `${newWidth}px`;
-          selectedImageNode.style.width = "100%";
-          selectedImageNode.style.height = "auto";
-          setImageRenderTick(t => t + 1);
-       }
+      const deltaX = moveEvent.clientX - startX;
+      const isLeftEdge = corner.includes('w');
+      const newWidth = isLeftEdge ? startWidth - deltaX : startWidth + deltaX;
+
+      if (newWidth > 60) {
+        targetElement.style.width = `${newWidth}px`;
+        selectedImageNode.style.width = "100%";
+        selectedImageNode.style.height = "auto";
+        setImageRenderTick(t => t + 1);
+      }
     };
-    
+
     const handleMouseUp = () => {
-       document.removeEventListener("mousemove", handleMouseMove);
-       document.removeEventListener("mouseup", handleMouseUp);
-       if (editorRef.current) setContent(editorRef.current.innerHTML);
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+      if (editorRef.current) setContent(editorRef.current.innerHTML);
     };
-    
+
     document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseup", handleMouseUp);
   };
@@ -1069,25 +1069,25 @@ setUploadSuccessMessage(null);
   const handleSetImageSize = (size: "w-1/3" | "w-1/2" | "w-full") => {
     if (!selectedImageNode) return;
     const figure = selectedImageNode.closest("figure");
-    
+
     if (figure) {
-        figure.style.width = ''; // clear any inline style width set by drag
-        figure.classList.remove("w-1/3", "w-1/2", "w-full");
-        figure.classList.add(size);
-        selectedImageNode.style.width = "100%";
-        const caption = figure.querySelector("figcaption");
-        if (caption) {
-            caption.classList.remove("text-xs", "text-sm", "text-base", "text-lg");
-            if (size === "w-1/3") caption.classList.add("text-xs");
-            else if (size === "w-1/2") caption.classList.add("text-sm");
-            else caption.classList.add("text-base");
-        }
+      figure.style.width = ''; // clear any inline style width set by drag
+      figure.classList.remove("w-1/3", "w-1/2", "w-full");
+      figure.classList.add(size);
+      selectedImageNode.style.width = "100%";
+      const caption = figure.querySelector("figcaption");
+      if (caption) {
+        caption.classList.remove("text-xs", "text-sm", "text-base", "text-lg");
+        if (size === "w-1/3") caption.classList.add("text-xs");
+        else if (size === "w-1/2") caption.classList.add("text-sm");
+        else caption.classList.add("text-base");
+      }
     } else {
-        selectedImageNode.style.width = '';
-        selectedImageNode.classList.remove("w-1/3", "w-1/2", "w-full");
-        selectedImageNode.classList.add(size);
+      selectedImageNode.style.width = '';
+      selectedImageNode.classList.remove("w-1/3", "w-1/2", "w-full");
+      selectedImageNode.classList.add(size);
     }
-    
+
     if (editorRef.current) setContent(editorRef.current.innerHTML);
     setImageRenderTick(t => t + 1);
   };
@@ -1259,7 +1259,7 @@ setUploadSuccessMessage(null);
     if (status === "pending") {
       const hasInlineImage = currentHtml.toLowerCase().includes("<img");
       const hasCoverImage = !!resolvedImage;
-      
+
       if (!hasInlineImage && !hasCoverImage) {
         alert("Every article must contain at least one image before it can be submitted for review.");
         return;
@@ -1346,7 +1346,7 @@ setUploadSuccessMessage(null);
       // Signal instant update across tabs
       try {
         localStorage.setItem("article_updated", Date.now().toString());
-      } catch {}
+      } catch { }
 
       // 3. Show loading animation feedback as requested
       setTimeout(() => {
@@ -1390,22 +1390,20 @@ setUploadSuccessMessage(null);
         <button
           type="button"
           onClick={() => setSidebarTab("details")}
-          className={`py-2 text-xs font-bold uppercase tracking-wider rounded-none transition ${
-            sidebarTab === "details"
+          className={`py-2 text-xs font-bold uppercase tracking-wider rounded-none transition ${sidebarTab === "details"
               ? "bg-white text-gray-900 shadow-xs"
               : "text-gray-500 hover:text-gray-900"
-          }`}
+            }`}
         >
           DETAILS
         </button>
         <button
           type="button"
           onClick={() => setSidebarTab("seo")}
-          className={`py-2 text-xs font-bold uppercase tracking-wider rounded-none transition ${
-            sidebarTab === "seo"
+          className={`py-2 text-xs font-bold uppercase tracking-wider rounded-none transition ${sidebarTab === "seo"
               ? "bg-white text-gray-900 shadow-xs"
               : "text-gray-500 hover:text-gray-900"
-          }`}
+            }`}
         >
           SEO
         </button>
@@ -1431,14 +1429,14 @@ setUploadSuccessMessage(null);
 
               {isCategoryDropdownOpen && (
                 <>
-                  <div 
-                    className="fixed inset-0 z-40" 
+                  <div
+                    className="fixed inset-0 z-40"
                     onClick={() => setIsCategoryDropdownOpen(false)}
                   ></div>
                   <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-none shadow-lg py-1 max-h-60 overflow-y-auto">
                     {/* 1. World Politics (Click to expand accordion showing subcategories) */}
                     <div>
-                      <div 
+                      <div
                         className={`w-full text-left px-4 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${category === "World Politics" || worldPoliticsSubcategories.includes(category) ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1472,7 +1470,7 @@ setUploadSuccessMessage(null);
 
                     {/* 2. World (Click to expand accordion showing regions) */}
                     <div>
-                      <div 
+                      <div
                         className={`w-full text-left px-4 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${category === "World" || worldRegions.includes(category) ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1568,13 +1566,12 @@ setUploadSuccessMessage(null);
                     return (
                       <label
                         key={sub}
-                        className={`flex items-center gap-2 p-1.5 rounded cursor-pointer transition ${
-                          checked
+                        className={`flex items-center gap-2 p-1.5 rounded cursor-pointer transition ${checked
                             ? "bg-red-50 text-red-700 font-bold"
                             : disabled
                               ? "opacity-40 cursor-not-allowed text-gray-400"
                               : "hover:bg-gray-100 text-gray-700"
-                        }`}
+                          }`}
                       >
                         <input
                           type="checkbox"
@@ -1604,13 +1601,12 @@ setUploadSuccessMessage(null);
                       return (
                         <label
                           key={sub}
-                          className={`flex items-center gap-2 p-1.5 rounded cursor-pointer transition ${
-                            checked
+                          className={`flex items-center gap-2 p-1.5 rounded cursor-pointer transition ${checked
                               ? "bg-red-50 text-red-700 font-bold"
                               : disabled
                                 ? "opacity-40 cursor-not-allowed text-gray-400"
                                 : "hover:bg-gray-100 text-gray-700"
-                          }`}
+                            }`}
                         >
                           <input
                             type="checkbox"
@@ -1706,12 +1702,12 @@ setUploadSuccessMessage(null);
                 </select>
                 <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" />
               </div>
-              
+
               {homepagePlacement.includes("Latest News") && (
                 <div className="mt-3 bg-gray-50 p-3 rounded-none border border-gray-200">
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input 
-                      type="checkbox" 
+                    <input
+                      type="checkbox"
                       checked={isSponsored}
                       onChange={(e) => setIsSponsored(e.target.checked)}
                       className="rounded border-gray-300 text-[#ce1126] focus:ring-0 w-4 h-4"
@@ -1720,7 +1716,7 @@ setUploadSuccessMessage(null);
                   </label>
                 </div>
               )}
-              
+
               <p className="text-[10px] text-gray-500 mt-2 font-mono leading-relaxed">
                 Select where this story will be curated on the homepage layout. Any list slots will automatically push the newest article to rank #1 and shift older items down.
               </p>
@@ -1805,11 +1801,10 @@ setUploadSuccessMessage(null);
             {focusKeyword.trim() && (
               <div className="mt-2 space-y-1.5 text-[10px] font-medium font-mono">
                 <div
-                  className={`flex items-start gap-1.5 ${
-                    title.toLowerCase().includes(focusKeyword.toLowerCase().trim())
+                  className={`flex items-start gap-1.5 ${title.toLowerCase().includes(focusKeyword.toLowerCase().trim())
                       ? "text-emerald-600 font-bold"
                       : "text-gray-400"
-                  }`}
+                    }`}
                 >
                   {title.toLowerCase().includes(focusKeyword.toLowerCase().trim()) ? (
                     <CheckCircle size={13} className="mt-[1px] flex-shrink-0" />
@@ -1823,11 +1818,10 @@ setUploadSuccessMessage(null);
                   </span>
                 </div>
                 <div
-                  className={`flex items-start gap-1.5 ${
-                    metaDescription.toLowerCase().includes(focusKeyword.toLowerCase().trim())
+                  className={`flex items-start gap-1.5 ${metaDescription.toLowerCase().includes(focusKeyword.toLowerCase().trim())
                       ? "text-emerald-600 font-bold"
                       : "text-gray-400"
-                  }`}
+                    }`}
                 >
                   {metaDescription.toLowerCase().includes(focusKeyword.toLowerCase().trim()) ? (
                     <CheckCircle size={13} className="mt-[1px] flex-shrink-0" />
@@ -1851,11 +1845,10 @@ setUploadSuccessMessage(null);
                 META DESCRIPTION
               </label>
               <span
-                className={`text-[10px] font-bold ${
-                  metaDescription.length > 160
+                className={`text-[10px] font-bold ${metaDescription.length > 160
                     ? "text-red-500"
                     : "text-gray-400"
-                }`}
+                  }`}
               >
                 {metaDescription.length}/160
               </span>
@@ -1928,7 +1921,7 @@ setUploadSuccessMessage(null);
 
           <div className="h-3.5 w-px bg-gray-700 flex-shrink-0" />
 
-          <span 
+          <span
             className="text-[11px] sm:text-xs font-mono font-bold tracking-wider text-gray-200 uppercase whitespace-normal break-words flex-1 min-w-0"
             title={headerTrackerTitle}
           >
@@ -2275,10 +2268,10 @@ setUploadSuccessMessage(null);
                 </button>
               </div>
             )}
-            
+
             {/* Image Resize Overlay */}
             {selectedImageNode && (
-              <div 
+              <div
                 className="image-resizer absolute border-2 border-blue-500 pointer-events-none z-40"
                 style={{
                   top: imageRect.top,
@@ -2289,22 +2282,22 @@ setUploadSuccessMessage(null);
               >
                 {/* 4 Corners */}
                 {['nw', 'ne', 'sw', 'se'].map((corner) => (
-                   <div 
-                     key={corner}
-                     className={`absolute w-3 h-3 bg-white border-2 border-blue-500 rounded-none pointer-events-auto`}
-                     style={{
-                       top: corner.includes('n') ? -6 : 'auto',
-                       bottom: corner.includes('s') ? -6 : 'auto',
-                       left: corner.includes('w') ? -6 : 'auto',
-                       right: corner.includes('e') ? -6 : 'auto',
-                       cursor: `${corner}-resize`,
-                     }}
-                     onMouseDown={(e) => handleResizeStart(e, corner)}
-                   />
+                  <div
+                    key={corner}
+                    className={`absolute w-3 h-3 bg-white border-2 border-blue-500 rounded-none pointer-events-auto`}
+                    style={{
+                      top: corner.includes('n') ? -6 : 'auto',
+                      bottom: corner.includes('s') ? -6 : 'auto',
+                      left: corner.includes('w') ? -6 : 'auto',
+                      right: corner.includes('e') ? -6 : 'auto',
+                      cursor: `${corner}-resize`,
+                    }}
+                    onMouseDown={(e) => handleResizeStart(e, corner)}
+                  />
                 ))}
               </div>
             )}
-            
+
             {/* Body Content Editor Canvas */}
             <div
               ref={editorRef}
@@ -2312,7 +2305,7 @@ setUploadSuccessMessage(null);
               onCopy={(e) => {
                 const selection = window.getSelection();
                 if (!selection || selection.rangeCount === 0) return;
-                
+
                 e.preventDefault();
                 e.stopPropagation();
 
@@ -2340,7 +2333,7 @@ setUploadSuccessMessage(null);
                 }
 
                 if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-                  navigator.clipboard.writeText(plainText).catch(() => {});
+                  navigator.clipboard.writeText(plainText).catch(() => { });
                 }
               }}
               onClick={(e) => {
@@ -2942,7 +2935,7 @@ setUploadSuccessMessage(null);
           {/* Scrollable Content */}
           <div className="flex-1 overflow-y-auto overflow-x-hidden w-full max-w-full">
             <div className="max-w-[1200px] mx-auto w-full p-6 sm:p-10 min-w-0">
-              
+
 
 
               <div className="w-full max-w-4xl mx-auto">
@@ -2955,7 +2948,7 @@ setUploadSuccessMessage(null);
                   <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-gray-950 tracking-tight leading-tight mb-4 break-words [overflow-wrap:anywhere] [word-break:break-word]">
                     {title || "Untitled Article"}
                   </h1>
-                  
+
                   {deck && (
                     <p className="text-lg text-gray-600 font-medium mb-3 leading-relaxed break-words [overflow-wrap:anywhere] [word-break:break-word]">
                       {deck}

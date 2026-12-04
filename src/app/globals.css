@@ -115,6 +115,11 @@ img.float-right {
     top: calc(100vh - 900px) !important;
     flex: none !important;
   }
+  .tall-sticky-right {
+    position: sticky !important;
+    top: calc(100vh - 975px) !important;
+    flex: none !important;
+  }
   .tall-static {
     position: static !important;
   }
