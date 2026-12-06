@@ -81,6 +81,61 @@ const NEWSLETTER_GROUPS: NewsletterGroup[] = [
       },
     ],
   },
+  {
+    category: "Legal, Investigations & Opinion",
+    items: [
+      {
+        id: "legal",
+        name: "Legal",
+        description: "Courts, laws & regulations, corporate law, and landmark legal affairs.",
+      },
+      {
+        id: "investigations",
+        name: "Investigations",
+        description: "Investigative reports, corruption probes, exposés, and public accountability.",
+      },
+      {
+        id: "opinion",
+        name: "Opinion",
+        description: "Editorials, commentary, and expert perspectives on major national issues.",
+      },
+    ],
+  },
+  {
+    category: "Sports, Space & Lifestyle",
+    items: [
+      {
+        id: "sports",
+        name: "Sports",
+        description: "Football, cricket, basketball, tennis, and championship analysis.",
+      },
+      {
+        id: "ufo-space",
+        name: "UFO & Space",
+        description: "UFO sightings, UAP investigations, astronomy, and space exploration.",
+      },
+      {
+        id: "health",
+        name: "Health",
+        description: "Medical research, healthcare innovation, wellness, and public health updates.",
+      },
+      {
+        id: "education",
+        name: "Education",
+        description: "Universities, K-12 policy, STEM initiatives, and academic breakthroughs.",
+      },
+      {
+        id: "entertainment",
+        name: "Entertainment",
+        description: "Film, television, arts, music, and cultural coverage.",
+      },
+      {
+        id: "science",
+        name: "Science",
+        description: "Scientific discoveries, climate innovation, physics, and frontier research.",
+      },
+    ],
+  },
 ];
 
 export default function MemberRegistrationForm() {

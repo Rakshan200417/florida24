@@ -435,30 +435,12 @@ export async function prepareNewsletterEmailContent(
   };
 }
 
-/**
- * Sends a branded Florida 24 account suspension/hold notification email to a contributor
- * using the exact same email layout, logo, header, and footer format as newsletter emails.
- */
-export async function sendContributorSuspensionEmail(
-  recipientEmail: string,
-  contributorName?: string,
-  submittedCount: number = 5
-): Promise<{ success: boolean; simulated?: boolean; error?: string }> {
-  if (!recipientEmail || !recipientEmail.includes("@")) {
-    return { success: false, error: "Invalid contributor email" };
-  }
+export const OFFICIAL_ADMIN_EMAIL =
+  process.env.OFFICIAL_ADMIN_EMAIL ||
+  process.env.SMTP_USER ||
+  "direct@florida24news.com";
 
-  const baseUrl = getSiteBaseUrl();
-  let domainLabel = "florida-24.com";
-  try {
-    domainLabel = new URL(baseUrl).hostname;
-  } catch {}
-
-  const contactUrl = `${baseUrl}/contact-us`;
-  const currentDate = formatEmailDate(new Date());
-  const currentYear = new Date().getFullYear();
-  const displayName = contributorName?.trim() || recipientEmail.split("@")[0];
-
+function buildBrandedLogoAttachment() {
   const attachments: Array<{
     filename: string;
     path?: string;
@@ -481,14 +463,196 @@ export async function sendContributorSuspensionEmail(
 
   const finalLogoHtml = logoCid
     ? `<img src="cid:${logoCid}" alt="Florida 24" width="220" style="width: 220px; max-width: 240px; height: auto; margin: 0 auto; display: block;" />`
-    : `<div style="font-family: 'Times New Roman', Times, Georgia, serif; font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #111827; text-transform: uppercase;">FLORIDA <span style="color: #ce1126;">24</span></div>`;
+    : `<div style="font-family: 'Times New Roman', Times, Georgia, serif; font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #ffffff; text-transform: uppercase;">FLORIDA <span style="color: #fccc0d;">24</span></div>`;
+
+  return { attachments, finalLogoHtml };
+}
+
+/**
+ * Sends a branded Sunday 00:00 AM reminder email to a contributor who has submitted fewer than 5 articles.
+ */
+export async function sendContributorReminderEmail(
+  recipientEmail: string,
+  contributorName?: string,
+  submittedCount: number = 0,
+  remainingCount: number = 5
+): Promise<{ success: boolean; simulated?: boolean; error?: string }> {
+  if (!recipientEmail || !recipientEmail.includes("@")) {
+    return { success: false, error: "Invalid contributor email" };
+  }
+
+  const baseUrl = getSiteBaseUrl();
+  let domainLabel = "florida-24.com";
+  try {
+    domainLabel = new URL(baseUrl).hostname;
+  } catch {}
+
+  const writerUrl = `${baseUrl}/writer`;
+  const currentDate = formatEmailDate(new Date());
+  const currentYear = new Date().getFullYear();
+  const displayName = contributorName?.trim() || recipientEmail.split("@")[0];
+  const { attachments, finalLogoHtml } = buildBrandedLogoAttachment();
+  const safeRemaining = Math.max(1, remainingCount);
+  const articleWord = safeRemaining === 1 ? "article" : "articles";
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contributor Account Suspended - Florida 24</title>
+  <title>Weekly Submission Reminder - Florida 24</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; display: block; }
+    body { margin: 0; padding: 0; width: 100% !important; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .header-title { font-size: 22px !important; }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f3f4f6;">
+  <center style="width: 100%; background-color: #f3f4f6; padding: 24px 10px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);" class="email-container">
+
+      <!-- Top Website Link & Florida 24 Brand Header Masthead -->
+      <tr>
+        <td align="center" style="background-color: #141414; padding: 14px 20px 4px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; letter-spacing: 1px; color: #9ca3af; border-radius: 4px 4px 0 0;">
+          <a href="${baseUrl}" target="_blank" style="color: #9ca3af; text-decoration: none; font-weight: 500;">${domainLabel}</a>
+        </td>
+      </tr>
+
+      <!-- Florida 24 Brand Header Logo -->
+      <tr>
+        <td align="center" style="background-color: #141414; padding: 8px 20px 18px 20px; border-bottom: 3px solid #ce1126;">
+          <a href="${baseUrl}" target="_blank" style="text-decoration: none;">
+            ${finalLogoHtml}
+          </a>
+        </td>
+      </tr>
+
+      <!-- Section Heading & Date -->
+      <tr>
+        <td align="center" style="padding: 24px 20px 18px 20px;">
+          <div style="font-family: 'Times New Roman', Times, Georgia, serif; font-size: 24px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #c89126; margin: 0; line-height: 1.2;" class="header-title">
+            WEEKLY SUBMISSION REMINDER
+          </div>
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #9ca3af; margin-top: 8px;">
+            ${currentDate}
+          </div>
+        </td>
+      </tr>
+
+      <!-- Reminder Body -->
+      <tr>
+        <td style="padding: 10px 34px 32px 34px;">
+          <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.6; color: #111827; font-weight: 700;">
+            Dear ${displayName},
+          </p>
+          <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #374151;">
+            This is a reminder email regarding your weekly contributor target. You have currently submitted <strong>${submittedCount}/5 articles</strong> this week.
+          </p>
+          <p style="margin: 0 0 16px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #111827; background-color: #fffbeb; border-left: 4px solid #c89126; padding: 12px 16px;">
+            You need to add <strong>${safeRemaining} more ${articleWord}</strong> within tomorrow (before Monday 00:00 AM) to complete your weekly 5/5 requirement.
+          </p>
+          <p style="margin: 0 0 20px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;">
+            Please note that contributor accounts that do not complete 5/5 articles before Monday 00:00 AM will be automatically suspended. If you have any questions, contact our admin team at <a href="mailto:${OFFICIAL_ADMIN_EMAIL}" style="color: #ce1126; font-weight: 700; text-decoration: underline;">${OFFICIAL_ADMIN_EMAIL}</a>.
+          </p>
+          <div>
+            <a href="${writerUrl}" target="_blank" style="color: #ce1126; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-decoration: underline; text-transform: uppercase;">
+              GO TO WRITER WORKSPACE &raquo;
+            </a>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Footer Section -->
+      <tr>
+        <td style="padding: 24px 30px; border-top: 1px solid #f3f4f6; background-color: #fafafa; border-radius: 0 0 4px 4px; text-align: center;">
+          <p style="margin: 0 0 6px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
+            &copy; ${currentYear} Florida 24 News Network LLC. All Rights Reserved.
+          </p>
+          <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
+            You received this reminder email regarding your Florida 24 News Network LLC Contributor weekly target.
+          </p>
+        </td>
+      </tr>
+
+    </table>
+  </center>
+</body>
+</html>`;
+
+  const subject = `Reminder: You need to add ${safeRemaining} more ${articleWord} within tomorrow - Florida 24`;
+  const transporter = getSmtpTransporter();
+
+  if (!transporter) {
+    console.warn(`[ContributorReminder] SMTP not configured. Simulated reminder email to ${recipientEmail}`);
+    return { success: true, simulated: true };
+  }
+
+  try {
+    const fromEmail = process.env.SMTP_FROM || process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
+    await transporter.sendMail({
+      from: `"Florida 24 News Network LLC" <${fromEmail}>`,
+      to: recipientEmail,
+      subject,
+      html,
+      attachments,
+      replyTo: OFFICIAL_ADMIN_EMAIL,
+    });
+    return { success: true };
+  } catch (err: any) {
+    console.error(`[ContributorReminder] Failed to send reminder email to ${recipientEmail}:`, err);
+    return { success: false, error: err?.message || "Email send failed" };
+  }
+}
+
+/**
+ * Sends a branded Florida 24 account suspension notification email to a Contributor OR Staff Writer
+ * using the exact same email layout, logo, header, and footer format as newsletter emails.
+ */
+export async function sendAccountSuspensionEmail(
+  recipientEmail: string,
+  userName?: string,
+  accountRole: "contributor" | "staff_writer" = "contributor",
+  reason?: string
+): Promise<{ success: boolean; simulated?: boolean; error?: string }> {
+  if (!recipientEmail || !recipientEmail.includes("@")) {
+    return { success: false, error: "Invalid recipient email" };
+  }
+
+  const baseUrl = getSiteBaseUrl();
+  let domainLabel = "florida-24.com";
+  try {
+    domainLabel = new URL(baseUrl).hostname;
+  } catch {}
+
+  const contactUrl = `${baseUrl}/contact-us`;
+  const currentDate = formatEmailDate(new Date());
+  const currentYear = new Date().getFullYear();
+  const displayName = userName?.trim() || recipientEmail.split("@")[0];
+  const { attachments, finalLogoHtml } = buildBrandedLogoAttachment();
+
+  const isWriter = accountRole === "staff_writer";
+  const roleTitle = isWriter ? "Staff Writer" : "Contributor";
+  const bodyPrimary = isWriter
+    ? reason?.trim() ||
+      `Your Florida 24 <strong>Staff Writer</strong> account has been suspended by the administrator.`
+    : reason?.trim() ||
+      `Your Florida 24 <strong>Contributor</strong> account has been suspended because the weekly requirement of 5 articles was not completed.`;
+
+  const bodyAction = isWriter
+    ? `If you want to be reassigned as a writer or restore access to your account, please contact the administrator at <a href="mailto:${OFFICIAL_ADMIN_EMAIL}" style="color: #ce1126; font-weight: 700; text-decoration: underline;">${OFFICIAL_ADMIN_EMAIL}</a>.`
+    : `If you want to submit or create articles, or be reassigned as a contributor, please contact the administrator at <a href="mailto:${OFFICIAL_ADMIN_EMAIL}" style="color: #ce1126; font-weight: 700; text-decoration: underline;">${OFFICIAL_ADMIN_EMAIL}</a>.`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${roleTitle} Account Suspended - Florida 24</title>
   <style>
     body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
     table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
@@ -539,10 +703,13 @@ export async function sendContributorSuspensionEmail(
             Dear ${displayName},
           </p>
           <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #374151;">
-            Your contributor account has been temporarily suspended because you have already submitted <strong>${submittedCount} articles</strong> this week, reaching the weekly submission limit of 5 articles.
+            ${bodyPrimary}
           </p>
           <p style="margin: 0 0 20px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #374151;">
-            Your account will automatically resume after Sunday. If you need to reconnect earlier or submit an urgent article, please contact the administrator directly.
+            ${bodyAction}
+          </p>
+          <p style="margin: 0 0 20px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; color: #111827; background-color: #fef2f2; border-left: 4px solid #ce1126; padding: 12px 16px;">
+            <strong>Official Admin Email:</strong> <a href="mailto:${OFFICIAL_ADMIN_EMAIL}" style="color: #ce1126; text-decoration: underline;">${OFFICIAL_ADMIN_EMAIL}</a>
           </p>
           <div>
             <a href="${contactUrl}" target="_blank" style="color: #ce1126; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-decoration: underline; text-transform: uppercase;">
@@ -559,7 +726,7 @@ export async function sendContributorSuspensionEmail(
             &copy; ${currentYear} Florida 24 News Network LLC. All Rights Reserved.
           </p>
           <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
-            You received this email regarding your Florida 24 Contributor account status.
+            You received this email regarding your Florida 24 News Network LLC ${roleTitle} account status.
           </p>
         </td>
       </tr>
@@ -569,28 +736,42 @@ export async function sendContributorSuspensionEmail(
 </body>
 </html>`;
 
-  const subject = "Account Suspended: Weekly 5-Article Limit Reached - Florida 24";
+  const subject = `Account Suspended - Florida 24 News Network LLC`;
   const transporter = getSmtpTransporter();
 
   if (!transporter) {
-    console.warn(`[ContributorEmail] SMTP not configured. Simulated suspension email to ${recipientEmail}`);
+    console.warn(`[AccountEmail] SMTP not configured. Simulated suspension email to ${recipientEmail}`);
     return { success: true, simulated: true };
   }
 
   try {
-    const fromEmail = process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@florida24.com";
+    const fromEmail = process.env.SMTP_FROM || process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
     await transporter.sendMail({
-      from: `"Florida 24 News" <${fromEmail}>`,
+      from: `"Florida 24 News Network LLC" <${fromEmail}>`,
       to: recipientEmail,
       subject,
       html,
       attachments,
+      replyTo: OFFICIAL_ADMIN_EMAIL,
     });
     return { success: true };
   } catch (err: any) {
-    console.error(`[ContributorEmail] Failed to send suspension email to ${recipientEmail}:`, err);
+    console.error(`[AccountEmail] Failed to send suspension email to ${recipientEmail}:`, err);
     return { success: false, error: err?.message || "Email send failed" };
   }
+}
+
+export async function sendContributorSuspensionEmail(
+  recipientEmail: string,
+  contributorName?: string,
+  submittedCount: number = 0
+): Promise<{ success: boolean; simulated?: boolean; error?: string }> {
+  return sendAccountSuspensionEmail(
+    recipientEmail,
+    contributorName,
+    "contributor",
+    `Your Florida 24 <strong>Contributor</strong> account has been suspended because you submitted <strong>${submittedCount}/5 articles</strong> and did not complete the required 5 articles for the week.`
+  );
 }
 
 /**

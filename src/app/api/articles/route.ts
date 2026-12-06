@@ -199,17 +199,27 @@ export async function POST(request: Request) {
       );
     }
 
-    // Enforce contributor hold: held contributors cannot submit articles
+    // Enforce blocked account & contributor 5/5 weekly cap on submissions
     const sessionUser = getAuthUser(request);
     const isAdminRequest = sessionUser?.role === 'admin';
-    if (!isAdminRequest && status === 'pending') {
-      const contributorStatus = await evaluateContributorStatus(writer_email);
-      if (contributorStatus.isContributor && contributorStatus.isHeld) {
+    if (!isAdminRequest) {
+      const accountStatus = await evaluateContributorStatus(writer_email);
+      if (accountStatus.isBlocked) {
+        return NextResponse.json(
+          {
+            error: `You are suspended. If you want to submit or create articles, please contact the admin at ${accountStatus.adminEmail}.`,
+            isHeld: true,
+            isBlocked: true,
+          },
+          { status: 403 }
+        );
+      }
+      if (status === 'pending' && accountStatus.isContributor && accountStatus.quotaCompleted) {
         return NextResponse.json(
           {
             error:
-              'Your weekly limit is over. If you want to submit an article, please contact the admin.',
-            isHeld: true,
+              'You have already submitted 5/5 articles this week. Your counter will automatically reset after Monday 00:00 AM.',
+            quotaCompleted: true,
           },
           { status: 403 }
         );
@@ -379,11 +389,11 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Article ID is required for update' }, { status: 400 });
     }
 
-    // Enforce contributor hold when submitting an article for review
+    // Enforce blocked account & contributor 5/5 weekly cap when submitting an article for review
     const sessionUserPut = getAuthUser(request);
     const isAdminPut = sessionUserPut?.role === 'admin';
     let contributorSubmitEmail = '';
-    if (status === 'pending' && !isAdminPut) {
+    if (!isAdminPut) {
       let checkEmail = writer_email || sessionUserPut?.email || '';
       if (!checkEmail) {
         const [artRows]: any = await pool.execute('SELECT writer_email FROM articles WHERE id = ?', [id]);
@@ -391,13 +401,23 @@ export async function PUT(request: Request) {
       }
       contributorSubmitEmail = checkEmail;
       if (checkEmail) {
-        const contributorStatus = await evaluateContributorStatus(checkEmail);
-        if (contributorStatus.isContributor && contributorStatus.isHeld) {
+        const accountStatus = await evaluateContributorStatus(checkEmail);
+        if (accountStatus.isBlocked) {
+          return NextResponse.json(
+            {
+              error: `You are suspended. If you want to submit or create articles, please contact the admin at ${accountStatus.adminEmail}.`,
+              isHeld: true,
+              isBlocked: true,
+            },
+            { status: 403 }
+          );
+        }
+        if (status === 'pending' && accountStatus.isContributor && accountStatus.quotaCompleted) {
           return NextResponse.json(
             {
               error:
-                'Your weekly limit is over. If you want to submit an article, please contact the admin.',
-              isHeld: true,
+                'You have already submitted 5/5 articles this week. Your counter will automatically reset after Monday 00:00 AM.',
+              quotaCompleted: true,
             },
             { status: 403 }
           );

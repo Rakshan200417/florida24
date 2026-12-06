@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { EyeOff, Eye, ArrowLeft } from "lucide-react";
+import { EyeOff, Eye, ArrowLeft, AlertTriangle, X } from "lucide-react";
 import SkeletonLoading from "@/components/common/SkeletonLoading";
+
+const OFFICIAL_ADMIN_EMAIL = "direct@florida24news.com";
 
 export default function LoginForm() {
   const [pageLoading, setPageLoading] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [suspendedAlert, setSuspendedAlert] = useState<string>("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -19,6 +22,11 @@ export default function LoginForm() {
       const params = new URLSearchParams(window.location.search);
       const urlError = params.get("error");
       if (urlError) setError(decodeURIComponent(urlError));
+      if (params.get("suspended") === "1") {
+        setSuspendedAlert(
+          `You are suspended. If you want to login, please contact the admin at ${OFFICIAL_ADMIN_EMAIL}.`
+        );
+      }
     }
     return () => clearTimeout(timer);
   }, []);
@@ -49,7 +57,16 @@ export default function LoginForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Login failed");
+        if (data.suspended) {
+          setSuspendedAlert(
+            data.error ||
+              `You are suspended. If you want to login, please contact the admin at ${data.adminEmail || OFFICIAL_ADMIN_EMAIL}.`
+          );
+          setError("");
+        } else {
+          setSuspendedAlert("");
+          setError(data.error || "Login failed");
+        }
       } else {
         setSuccess(true);
         console.log("Logged in user:", data.user);
@@ -73,10 +90,42 @@ export default function LoginForm() {
 
   return (
     <div className="min-h-screen w-full bg-[#eef1f5] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans relative">
+      {/* Top Suspension Alert Banner */}
+      {suspendedAlert && (
+        <div
+          role="alert"
+          className="fixed top-0 left-0 right-0 z-50 bg-[#ce1126] text-white shadow-lg border-b-2 border-[#8c0a18]"
+        >
+          <div className="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-xs sm:text-sm font-bold leading-snug">
+              <AlertTriangle size={18} className="shrink-0 text-[#fccc0d]" />
+              <span>
+                You are suspended. If you want to login, please contact the admin at{" "}
+                <a
+                  href={`mailto:${OFFICIAL_ADMIN_EMAIL}`}
+                  className="underline text-[#fccc0d] hover:text-white font-black"
+                >
+                  {OFFICIAL_ADMIN_EMAIL}
+                </a>
+                .
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSuspendedAlert("")}
+              className="text-white/80 hover:text-white p-1 shrink-0"
+              aria-label="Dismiss suspension alert"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Back to Home Link */}
       <a
         href="/"
-        className="absolute top-6 left-6 text-gray-600 hover:text-gray-900 transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider z-20"
+        className={`absolute ${suspendedAlert ? "top-16" : "top-6"} left-6 text-gray-600 hover:text-gray-900 transition-all flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider z-20`}
       >
         <ArrowLeft size={16} strokeWidth={2.2} />
         Back to Florida 24

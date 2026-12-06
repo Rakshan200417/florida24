@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { createAuthToken, AUTH_COOKIE_NAME, AuthUser } from '@/lib/auth';
+import { evaluateContributorStatus } from '@/lib/contributorService';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -121,6 +122,12 @@ export async function GET(request: Request) {
         role: initialRole,
         avatar_url: avatarUrl,
       };
+    }
+
+    // Check if account is suspended/blocked before signing in
+    const accountStatus = await evaluateContributorStatus(loggedInUser.email);
+    if (accountStatus.isBlocked) {
+      return NextResponse.redirect(new URL('/login?suspended=1', url.origin));
     }
 
     // 5. Render client-side completion script that stores user into localStorage and redirects

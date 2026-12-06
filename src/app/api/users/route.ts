@@ -5,8 +5,11 @@ import { getAuthUser } from '@/lib/auth';
 import {
   ensureUsersRoleAndHoldSchema,
   evaluateContributorStatus,
-  setContributorHold,
+  runWeeklyContributorSweep,
+  setUserBlocked,
   isContributorRole,
+  isStaffWriterRole,
+  isAuthorDashboardRole,
 } from '@/lib/contributorService';
 
 const DEFAULT_ADMIN_EMAILS = [
@@ -47,6 +50,7 @@ export async function GET() {
   try {
     await ensureUsersRoleAndHoldSchema();
     await ensureDefaultAdmin();
+    await runWeeklyContributorSweep(false);
 
     const [rows]: any = await pool.query(`
       SELECT 
@@ -56,6 +60,9 @@ export async function GET() {
         u.role,
         COALESCE(u.is_held, 0) AS is_held,
         COALESCE(u.hold_reason, '') AS hold_reason,
+        u.blocked_at,
+        COALESCE(u.blocked_by, '') AS blocked_by,
+        u.created_at,
         COALESCE(NULLIF(pd.avatar_url, ''), NULLIF(u.avatar_url, ''), '') AS avatar_url,
         COALESCE(pd.bio, '') AS bio,
         COALESCE(pd.linkedin_profile, '') AS linkedin_profile
@@ -68,18 +75,44 @@ export async function GET() {
       (rows || []).map(async (u: any) => {
         if (isContributorRole(u.role)) {
           const status = await evaluateContributorStatus(u.email);
+          const inferredSource =
+            u.blocked_by ||
+            (status.holdReason?.toLowerCase().includes('missed') ||
+            status.holdReason?.toLowerCase().includes('did not complete') ||
+            status.holdReason?.toLowerCase().includes('last week')
+              ? 'auto'
+              : 'admin');
           return {
             ...u,
-            is_held: status.isHeld ? 1 : 0,
+            is_held: status.isBlocked ? 1 : 0,
+            is_blocked: status.isBlocked ? 1 : 0,
             hold_reason: status.holdReason,
+            blocked_by: status.isBlocked ? inferredSource : '',
+            blocked_at: status.isBlocked ? (u.blocked_at || u.created_at || new Date().toISOString()) : null,
             submitted_this_week: status.submittedThisWeek,
             weekly_quota: status.weeklyQuota,
+          };
+        }
+        if (isStaffWriterRole(u.role)) {
+          const isBlocked = Boolean(u.is_held);
+          return {
+            ...u,
+            is_held: isBlocked ? 1 : 0,
+            is_blocked: isBlocked ? 1 : 0,
+            hold_reason: u.hold_reason || '',
+            blocked_by: isBlocked ? (u.blocked_by || 'admin') : '',
+            blocked_at: isBlocked ? (u.blocked_at || u.created_at || new Date().toISOString()) : null,
+            submitted_this_week: null,
+            weekly_quota: null,
           };
         }
         return {
           ...u,
           is_held: 0,
+          is_blocked: 0,
           hold_reason: '',
+          blocked_by: '',
+          blocked_at: null,
           submitted_this_week: null,
           weekly_quota: null,
         };
@@ -236,7 +269,7 @@ export async function PUT(request: Request) {
     const newName = name !== undefined ? name : userToUpdate.name;
 
     // If password is provided and non-empty, hash and update password as well
-    const clearHoldClause = !isContributorRole(newRole) ? ', is_held = 0, hold_reason = ""' : '';
+    const clearHoldClause = !isAuthorDashboardRole(newRole) ? ', is_held = 0, hold_reason = ""' : '';
     if (password && password.trim() !== '') {
       const hashedPassword = await bcrypt.hash(password.trim(), 10);
       await pool.execute(
@@ -270,14 +303,16 @@ export async function PUT(request: Request) {
   }
 }
 
-// PATCH /api/users (Manual Hold / Release Hold for Contributors)
+// PATCH /api/users (Block / Unblock Staff Writers and Contributors)
 export async function PATCH(request: Request) {
   try {
     await ensureUsersRoleAndHoldSchema();
-    const { id, is_held, hold_reason, loggedInEmail } = await request.json();
+    const body = await request.json();
+    const { id, is_held, is_blocked, hold_reason, loggedInEmail } = body;
+    const targetBlocked = typeof is_blocked === 'boolean' ? is_blocked : is_held;
 
-    if (!id || typeof is_held !== 'boolean') {
-      return NextResponse.json({ error: 'User ID and boolean is_held are required' }, { status: 400 });
+    if (!id || typeof targetBlocked !== 'boolean') {
+      return NextResponse.json({ error: 'User ID and boolean block status are required' }, { status: 400 });
     }
 
     const sessionUser = getAuthUser(request);
@@ -293,14 +328,14 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    if (!isContributorRole(userRows[0].role)) {
-      return NextResponse.json({ error: 'Only contributor accounts can be placed on hold' }, { status: 400 });
+    if (!isAuthorDashboardRole(userRows[0].role)) {
+      return NextResponse.json({ error: 'Only Staff Writer and Contributor accounts can be blocked' }, { status: 400 });
     }
 
-    await setContributorHold(id, is_held, hold_reason);
-    return NextResponse.json({ success: true, is_held });
+    await setUserBlocked(id, targetBlocked, hold_reason);
+    return NextResponse.json({ success: true, is_held: targetBlocked, is_blocked: targetBlocked });
   } catch (error: any) {
-    console.error('Error toggling contributor hold:', error);
-    return NextResponse.json({ error: 'Failed to update hold status' }, { status: 500 });
+    console.error('Error toggling user block status:', error);
+    return NextResponse.json({ error: 'Failed to update block status' }, { status: 500 });
   }
 }

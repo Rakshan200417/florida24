@@ -15,6 +15,15 @@ const mainCategories = [
   { id: "technology", name: "Technology" },
   { id: "industries", name: "Industries" },
   { id: "leaders", name: "Leaders" },
+  { id: "legal", name: "Legal" },
+  { id: "investigations", name: "Investigations" },
+  { id: "sports", name: "Sports" },
+  { id: "ufo-space", name: "UFO & Space" },
+  { id: "opinion", name: "Opinion" },
+  { id: "health", name: "Health" },
+  { id: "education", name: "Education" },
+  { id: "entertainment", name: "Entertainment" },
+  { id: "science", name: "Science" },
 ];
 
 const megaMenuData: Record<string, { name: string; id: string }[]> = {
@@ -77,13 +86,39 @@ const megaMenuData: Record<string, { name: string; id: string }[]> = {
     { name: "Construction", id: "construction" },
     { name: "Design", id: "design" },
     { name: "Textiles", id: "textiles" },
-    { name: "Entertainment", id: "entertainment" },
   ],
   leaders: [
     { name: "Business Leaders", id: "business-leaders" },
     { name: "CEO Interviews", id: "ceo-interviews" },
     { name: "Executive Appointments", id: "executive-appointments" },
     { name: "Leadership Strategies", id: "leadership-strategies" },
+  ],
+  legal: [
+    { name: "Courts", id: "courts" },
+    { name: "Laws & Regulations", id: "laws-regulations" },
+    { name: "Corporate Law", id: "corporate-law" },
+    { name: "Legal Affairs", id: "legal-affairs" },
+  ],
+  investigations: [
+    { name: "Investigative Reports", id: "investigative-reports" },
+    { name: "Corruption", id: "corruption" },
+    { name: "Exposés", id: "exposes" },
+    { name: "Public Accountability", id: "public-accountability" },
+  ],
+  sports: [
+    { name: "Football", id: "football" },
+    { name: "Cricket", id: "cricket" },
+    { name: "Basketball", id: "basketball" },
+    { name: "Tennis", id: "tennis" },
+  ],
+  "ufo-space": [
+    { name: "UFO Sightings", id: "ufo-sightings" },
+    { name: "UAP Investigations", id: "uap-investigations" },
+    { name: "Astronomy", id: "astronomy" },
+    { name: "Space Exploration", id: "space-exploration" },
+  ],
+  opinion: [
+    { name: "Editorials", id: "editorials" },
   ],
 };
 

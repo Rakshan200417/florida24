@@ -23,8 +23,9 @@ import {
   X,
   Send,
   RefreshCw,
-  PauseCircle,
-  PlayCircle,
+  Ban,
+  Unlock,
+  ChevronDown,
   Lock,
   Award,
 } from "lucide-react";
@@ -170,7 +171,9 @@ export default function AdminDashboard() {
 
   const [userModalState, setUserModalState] = useState<"closed" | "add" | "edit" | "view">("closed");
   const [selectedSystemUser, setSelectedSystemUser] = useState<any | null>(null);
-  const [userForm, setUserForm] = useState({ name: "", email: "", password: "", role: "writer" });
+  const [userForm, setUserForm] = useState({ name: "", email: "", password: "", role: "staff_writer" });
+  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+  const [writerRoleExpanded, setWriterRoleExpanded] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("user");
@@ -327,11 +330,13 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleToggleContributorHold = async (sysUser: any) => {
-    const currentlyHeld = Boolean(sysUser.is_held);
-    const actionLabel = currentlyHeld
-      ? `Release hold for contributor ${sysUser.name || sysUser.email}? They will be able to submit articles again.`
-      : `Place contributor ${sysUser.name || sysUser.email} on HOLD? They will not be able to submit articles until released.`;
+  const handleToggleUserBlock = async (sysUser: any, closeModalAfter: boolean = false) => {
+    const currentlyBlocked = Boolean(sysUser.is_held || sysUser.is_blocked);
+    const isContrib = sysUser.role === "contributor";
+    const roleLabel = isContrib ? "contributor" : "staff writer";
+    const actionLabel = currentlyBlocked
+      ? `Unblock ${roleLabel} ${sysUser.name || sysUser.email}? They will be removed from the Blocked section and can log in again.`
+      : `Block ${roleLabel} ${sysUser.name || sysUser.email}? They will be suspended, unable to log in, and notified by email.`;
     if (!window.confirm(actionLabel)) return;
 
     try {
@@ -340,19 +345,26 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: sysUser.id,
-          is_held: !currentlyHeld,
-          hold_reason: !currentlyHeld ? "Manually placed on hold by Admin." : "",
+          is_blocked: !currentlyBlocked,
+          is_held: !currentlyBlocked,
+          hold_reason: !currentlyBlocked
+            ? `Manually blocked by Admin. Contact direct@florida24news.com to be reassigned as a ${roleLabel}.`
+            : "",
           loggedInEmail: user?.email,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Failed to update hold status");
+        alert(data.error || "Failed to update block status");
         return;
+      }
+      if (closeModalAfter) {
+        setUserModalState("closed");
+        setSelectedSystemUser(null);
       }
       loadSystemUsers();
     } catch (err) {
-      console.error("Failed to toggle contributor hold:", err);
+      console.error("Failed to toggle user block status:", err);
     }
   };
 
@@ -1051,6 +1063,8 @@ export default function AdminDashboard() {
               <button 
                 onClick={() => {
                   setUserForm({ name: "", email: "", password: "", role: "staff_writer" });
+                  setRoleDropdownOpen(false);
+                  setWriterRoleExpanded(false);
                   setUserModalState("add");
                 }}
                 className="text-[11px] font-bold text-white bg-[#ce1126] hover:bg-[#b00d1f] px-4 py-2 rounded flex items-center gap-2 transition shadow-sm uppercase tracking-wider"
@@ -1067,9 +1081,10 @@ export default function AdminDashboard() {
             {[
               { id: "all", label: `ALL USERS (${systemUsers.length})` },
               { id: "admins", label: `ADMINS (${systemUsers.filter(u => u.role === 'admin').length})` },
-              { id: "staff_writers", label: `STAFF WRITERS (${systemUsers.filter(u => u.role === 'staff_writer' || u.role === 'writer').length})` },
-              { id: "contributors", label: `CONTRIBUTORS (${systemUsers.filter(u => u.role === 'contributor').length})` },
-              { id: "readers", label: `READERS (${systemUsers.filter(u => u.role === 'reader').length})` }
+              { id: "staff_writers", label: `STAFF WRITERS (${systemUsers.filter(u => (u.role === 'staff_writer' || u.role === 'writer') && !u.is_held).length})` },
+              { id: "contributors", label: `CONTRIBUTORS (${systemUsers.filter(u => u.role === 'contributor' && !u.is_held).length})` },
+              { id: "readers", label: `READERS (${systemUsers.filter(u => u.role === 'reader').length})` },
+              { id: "blocked", label: `BLOCKED (${systemUsers.filter(u => Boolean(u.is_held) && (u.role === 'staff_writer' || u.role === 'writer' || u.role === 'contributor')).length})` }
             ].map(t => (
               <button
                 key={t.id}
@@ -1077,7 +1092,9 @@ export default function AdminDashboard() {
                 className={`pb-3 text-xs font-bold tracking-wider uppercase border-b-2 transition-colors ${
                   userActiveTab === t.id
                     ? "border-[#ce1126] text-[#ce1126]"
-                    : "border-transparent text-gray-400 hover:text-gray-700"
+                    : t.id === "blocked" && systemUsers.some(u => Boolean(u.is_held) && (u.role === 'staff_writer' || u.role === 'writer' || u.role === 'contributor'))
+                      ? "border-transparent text-red-500 hover:text-[#ce1126]"
+                      : "border-transparent text-gray-400 hover:text-gray-700"
                 }`}
               >
                 {t.label}
@@ -1085,7 +1102,9 @@ export default function AdminDashboard() {
             ))}
           </div>
 
-          <h3 className="text-lg font-bold text-[#001738] mb-4 font-serif">User Workspace Roles</h3>
+          <h3 className="text-lg font-bold text-[#001738] mb-4 font-serif">
+            {userActiveTab === "blocked" ? "Blocked Writers & Contributors" : "User Workspace Roles"}
+          </h3>
 
           {isUsersLoading ? (
             <div className="py-24 flex flex-col items-center justify-center text-gray-400">
@@ -1094,6 +1113,135 @@ export default function AdminDashboard() {
                 Loading users...
               </span>
             </div>
+          ) : userActiveTab === "blocked" ? (
+            (() => {
+              const blockedUsers = systemUsers.filter(
+                (u) => Boolean(u.is_held) && (u.role === "staff_writer" || u.role === "writer" || u.role === "contributor")
+              );
+              const formatBlockedDate = (val?: string | null) => {
+                if (!val) return "—";
+                const d = new Date(val);
+                if (isNaN(d.getTime())) return "—";
+                return d.toLocaleString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                });
+              };
+              return (
+                <div className="overflow-x-auto pb-4">
+                  <table className="w-full text-left border-collapse min-w-[820px]">
+                    <thead>
+                      <tr className="border-b border-gray-100">
+                        <th className="py-3 px-4 text-[9px] font-bold uppercase tracking-widest text-gray-500">Name</th>
+                        <th className="py-3 px-4 text-[9px] font-bold uppercase tracking-widest text-gray-500">Email Address</th>
+                        <th className="py-3 px-4 text-[9px] font-bold uppercase tracking-widest text-gray-500">Role</th>
+                        <th className="py-3 px-4 text-[9px] font-bold uppercase tracking-widest text-gray-500">Reason of Suspension</th>
+                        <th className="py-3 px-4 text-[9px] font-bold uppercase tracking-widest text-gray-500">Blocked Date</th>
+                        <th className="py-3 px-4 text-[9px] font-bold uppercase tracking-widest text-gray-500 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {blockedUsers.map((sysUser, idx) => {
+                        const isContrib = sysUser.role === "contributor";
+                        const isAutoSuspended =
+                          sysUser.blocked_by === "auto" ||
+                          (sysUser.hold_reason || "").toLowerCase().includes("did not complete") ||
+                          (sysUser.hold_reason || "").toLowerCase().includes("missed");
+                        return (
+                          <tr key={sysUser.id || idx} className="hover:bg-gray-50/50 transition-colors">
+                            <td className="py-4 px-4">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-semibold text-gray-900">{sysUser.name}</span>
+                                <span className="inline-flex items-center gap-1 text-[9px] font-black text-[#ce1126] border border-red-200 bg-red-50 px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap">
+                                  <Ban size={10} /> BLOCKED
+                                </span>
+                              </div>
+                            </td>
+                            <td className="py-4 px-4 text-xs font-medium text-gray-600">{sysUser.email}</td>
+                            <td className="py-4 px-4">
+                              <span
+                                className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${
+                                  isContrib
+                                    ? "text-amber-800 bg-amber-50 border border-amber-300"
+                                    : "text-slate-700 bg-slate-100 border border-slate-200"
+                                }`}
+                              >
+                                {isContrib ? "Contributor" : "Staff Writer"}
+                              </span>
+                            </td>
+                            <td className="py-4 px-4">
+                              <div className="space-y-1 max-w-[260px]">
+                                <span
+                                  className={`inline-block text-[9px] font-black px-2 py-0.5 rounded-sm uppercase tracking-wider ${
+                                    isAutoSuspended
+                                      ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                      : "bg-red-100 text-[#ce1126] border border-red-200"
+                                  }`}
+                                >
+                                  {isAutoSuspended ? "Auto-Suspended (Missed 5/5 Quota)" : "Blocked by Admin"}
+                                </span>
+                                {sysUser.hold_reason && (
+                                  <p className="text-[11px] text-gray-500 leading-snug line-clamp-2" title={sysUser.hold_reason}>
+                                    {sysUser.hold_reason}
+                                  </p>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-4 px-4 text-xs font-medium text-gray-600 whitespace-nowrap">
+                              {formatBlockedDate(sysUser.blocked_at || sysUser.updated_at)}
+                            </td>
+                            <td className="py-4 px-4 text-right">
+                              <div className="flex items-center justify-end gap-2.5">
+                                <button
+                                  onClick={async () => {
+                                    setSelectedSystemUser(sysUser);
+                                    setUserModalState("view");
+                                    try {
+                                      const res = await fetch(`/api/profile?email=${encodeURIComponent(sysUser.email)}`);
+                                      if (res.ok) {
+                                        const data = await res.json();
+                                        if (data.profile) {
+                                          setSelectedSystemUser((prev: any) => ({
+                                            ...prev,
+                                            avatar_url: data.profile.avatar_url || prev?.avatar_url,
+                                            bio: data.profile.bio || prev?.bio,
+                                            linkedin_profile: data.profile.linkedin_profile || prev?.linkedin_profile,
+                                          }));
+                                        }
+                                      }
+                                    } catch (e) {}
+                                  }}
+                                  className="text-blue-600 hover:text-blue-800 transition-colors"
+                                  title="View Profile"
+                                >
+                                  <Eye size={16} />
+                                </button>
+                                <button
+                                  onClick={() => handleToggleUserBlock(sysUser)}
+                                  className="text-[10px] font-bold uppercase tracking-wider text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded flex items-center gap-1.5 transition-colors shadow-2xs"
+                                >
+                                  <Unlock size={12} /> UNBLOCK
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {blockedUsers.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-gray-400 text-sm">
+                            No blocked staff writers or contributors.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()
           ) : (
             <div className="overflow-x-auto pb-4">
               <table className="w-full text-left border-collapse min-w-[700px]">
@@ -1110,8 +1258,8 @@ export default function AdminDashboard() {
                     .filter(u => {
                       if (userActiveTab === 'all') return true;
                       if (userActiveTab === 'admins') return u.role === 'admin';
-                      if (userActiveTab === 'staff_writers') return u.role === 'staff_writer' || u.role === 'writer';
-                      if (userActiveTab === 'contributors') return u.role === 'contributor';
+                      if (userActiveTab === 'staff_writers') return (u.role === 'staff_writer' || u.role === 'writer') && !u.is_held;
+                      if (userActiveTab === 'contributors') return u.role === 'contributor' && !u.is_held;
                       if (userActiveTab === 'readers') return u.role === 'reader';
                       return true;
                     })
@@ -1122,12 +1270,10 @@ export default function AdminDashboard() {
                       const isDefaultAdminLoggedIn = DEFAULT_ADMIN_EMAILS.includes(user?.email?.toLowerCase() || '');
                       const isStaffWriter = sysUser.role === 'staff_writer' || sysUser.role === 'writer';
                       const isContributor = sysUser.role === 'contributor';
-                      const isHeld = isContributor && Boolean(sysUser.is_held);
+                      const isBlocked = (isStaffWriter || isContributor) && Boolean(sysUser.is_held);
 
                       // Permission logic:
-                      // Default admin data cannot be edited by anyone except default admin themselves
                       const canEdit = isCurrentUser || (!isDefaultAdmin && (isDefaultAdminLoggedIn || sysUser.role !== 'admin'));
-                      // Default admin cannot be deleted by anyone. Normal admin can ONLY delete reader and writer/contributor.
                       const canDelete = !isDefaultAdmin && !isCurrentUser && (isDefaultAdminLoggedIn || sysUser.role !== 'admin');
 
                       return (
@@ -1144,12 +1290,12 @@ export default function AdminDashboard() {
                                   Default Admin
                                 </span>
                               ) : null}
-                              {isHeld && (
+                              {isBlocked && (
                                 <span
-                                  title={sysUser.hold_reason || "Account On Hold"}
+                                  title={sysUser.hold_reason || "Account Blocked / Suspended"}
                                   className="inline-flex items-center gap-1 text-[9px] font-black text-[#ce1126] border border-red-200 bg-red-50 px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap"
                                 >
-                                  <Lock size={10} /> ON HOLD
+                                  <Lock size={10} /> BLOCKED
                                 </span>
                               )}
                             </div>
@@ -1204,21 +1350,6 @@ export default function AdminDashboard() {
                               >
                                 <Eye size={16} />
                               </button>
-
-                              {isContributor && (
-                                <button
-                                  onClick={() => handleToggleContributorHold(sysUser)}
-                                  title={isHeld ? "Release Hold (Allow article submission)" : "Put Contributor On Hold"}
-                                  className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded flex items-center gap-1.5 transition-colors border ${
-                                    isHeld
-                                      ? "text-emerald-700 border-emerald-300 bg-emerald-50 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
-                                      : "text-amber-700 border-amber-300 bg-amber-50 hover:bg-amber-600 hover:text-white hover:border-amber-600"
-                                  }`}
-                                >
-                                  {isHeld ? <PlayCircle size={13} /> : <PauseCircle size={13} />}
-                                  {isHeld ? "RELEASE" : "HOLD"}
-                                </button>
-                              )}
                               
                               {canEdit && (
                                 <button 
@@ -1230,6 +1361,8 @@ export default function AdminDashboard() {
                                       password: "",
                                       role: sysUser.role === "writer" ? "staff_writer" : sysUser.role,
                                     });
+                                    setRoleDropdownOpen(false);
+                                    setWriterRoleExpanded(false);
                                     setUserModalState("edit");
                                   }}
                                   className="text-[10px] font-bold uppercase tracking-wider text-gray-600 hover:text-gray-900 flex items-center gap-1.5 transition-colors" title="Edit"
@@ -1291,8 +1424,8 @@ export default function AdminDashboard() {
 
       {/* User Modals */}
       {(userModalState === "add" || userModalState === "edit") && (
-        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-none shadow-2xl w-full max-w-[400px] overflow-hidden">
+        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-none shadow-2xl w-full max-w-[420px] my-auto overflow-visible">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
               <h3 className="text-lg font-bold text-[#ce1126] flex items-center gap-2">
                 <UserPlus size={20} />
@@ -1339,17 +1472,164 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Workspace Role</label>
-                <select 
-                  value={userForm.role}
-                  onChange={e => setUserForm({...userForm, role: e.target.value})}
-                  className="w-full border border-gray-200 rounded-none px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ce1126] focus:border-transparent transition-all bg-white"
-                >
-                  <option value="reader">Reader</option>
-                  <option value="staff_writer">Staff Writer (Unlimited Submissions)</option>
-                  <option value="contributor">Contributor (Max 5 Articles / Week)</option>
-                  {(user?.email === 'akramyoonos006@gmail.com' || user?.email === 'geethliyanage979@gmail.com' || user?.email === 'admin@example.com') && <option value="admin">Admin</option>}
-                </select>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setRoleDropdownOpen((prev) => !prev)}
+                    className="w-full border border-gray-200 rounded-none px-4 py-2.5 text-sm text-left text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#ce1126] focus:border-transparent transition-all bg-white flex items-center justify-between"
+                  >
+                    <span>
+                      {userForm.role === "reader"
+                        ? "Reader"
+                        : userForm.role === "staff_writer" || userForm.role === "writer"
+                          ? "Staff Writer (Unlimited Submissions)"
+                          : userForm.role === "contributor"
+                            ? "Contributor (5 Articles / Week)"
+                            : "Admin"}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`text-gray-400 transition-transform ${roleDropdownOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  {roleDropdownOpen && (
+                    <div className="mt-1 bg-white border border-gray-200 shadow-md">
+                      {/* 1. Reader */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserForm({ ...userForm, role: "reader" });
+                          setRoleDropdownOpen(false);
+                          setWriterRoleExpanded(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
+                          userForm.role === "reader"
+                            ? "bg-red-50 text-[#ce1126] font-bold"
+                            : "text-gray-700 hover:bg-gray-50"
+                        }`}
+                      >
+                        Reader
+                      </button>
+
+                      {/* 2. Writer Dropdown Button under Reader -> Staff Writer & Contributor */}
+                      <div className="border-t border-gray-100">
+                        <button
+                          type="button"
+                          onClick={() => setWriterRoleExpanded((prev) => !prev)}
+                          className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between transition-colors ${
+                            userForm.role === "staff_writer" || userForm.role === "writer" || userForm.role === "contributor"
+                              ? "bg-red-50/60 text-[#ce1126] font-bold"
+                              : "text-gray-800 hover:bg-gray-50 font-medium"
+                          }`}
+                        >
+                          <span>Writer</span>
+                          <ChevronDown
+                            size={15}
+                            className={`text-gray-400 transition-transform ${writerRoleExpanded ? "rotate-180" : ""}`}
+                          />
+                        </button>
+
+                        {writerRoleExpanded && (
+                          <div className="bg-gray-50 border-t border-gray-100">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUserForm({ ...userForm, role: "staff_writer" });
+                                setRoleDropdownOpen(false);
+                                setWriterRoleExpanded(false);
+                              }}
+                              className={`w-full text-left pl-8 pr-4 py-2 text-xs transition-colors ${
+                                userForm.role === "staff_writer" || userForm.role === "writer"
+                                  ? "bg-red-100 text-[#ce1126] font-bold"
+                                  : "text-gray-700 hover:bg-gray-200/70 font-medium"
+                              }`}
+                            >
+                              Staff Writer (Unlimited Submissions)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUserForm({ ...userForm, role: "contributor" });
+                                setRoleDropdownOpen(false);
+                                setWriterRoleExpanded(false);
+                              }}
+                              className={`w-full text-left pl-8 pr-4 py-2 text-xs transition-colors ${
+                                userForm.role === "contributor"
+                                  ? "bg-red-100 text-[#ce1126] font-bold"
+                                  : "text-gray-700 hover:bg-gray-200/70 font-medium"
+                              }`}
+                            >
+                              Contributor (5 Articles / Week)
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 3. Admin (Default Admins only) */}
+                      {(user?.email === 'akramyoonos006@gmail.com' || user?.email === 'geethliyanage979@gmail.com' || user?.email === 'admin@example.com') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserForm({ ...userForm, role: "admin" });
+                            setRoleDropdownOpen(false);
+                            setWriterRoleExpanded(false);
+                          }}
+                          className={`w-full text-left px-4 py-2.5 text-sm border-t border-gray-100 transition-colors ${
+                            userForm.role === "admin"
+                              ? "bg-red-50 text-[#ce1126] font-bold"
+                              : "text-gray-700 hover:bg-gray-50"
+                          }`}
+                        >
+                          Admin
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
+
+              {/* Block / Unblock Action inside Edit User Settings (for Staff Writers & Contributors) */}
+              {userModalState === "edit" &&
+                selectedSystemUser &&
+                (selectedSystemUser.role === "staff_writer" ||
+                  selectedSystemUser.role === "writer" ||
+                  selectedSystemUser.role === "contributor") && (
+                  <div className="pt-3 border-t border-gray-100">
+                    <div className="flex items-center justify-between gap-3 bg-gray-50 border border-gray-200 px-3.5 py-2.5">
+                      <div>
+                        <div className="text-[10px] font-black uppercase tracking-wider text-gray-600">
+                          Account Access
+                        </div>
+                        <div className="text-[11px] text-gray-500">
+                          {selectedSystemUser.is_held
+                            ? "Currently blocked from logging in."
+                            : "Block writer/contributor & send suspension email."}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleUserBlock(selectedSystemUser, true)}
+                        className={`px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider rounded flex items-center gap-1.5 transition-colors shrink-0 ${
+                          selectedSystemUser.is_held
+                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                            : "bg-[#111111] hover:bg-[#ce1126] text-white"
+                        }`}
+                      >
+                        {selectedSystemUser.is_held ? (
+                          <>
+                            <Unlock size={13} /> UNBLOCK
+                          </>
+                        ) : (
+                          <>
+                            <Ban size={13} /> BLOCK
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
               <div className="flex gap-3 pt-2">
                 <button 
                   type="button" 

@@ -1,25 +1,37 @@
 import pool from './db';
-import { sendContributorSuspensionEmail } from './newsletterEmailService';
+import {
+  OFFICIAL_ADMIN_EMAIL,
+  sendAccountSuspensionEmail,
+  sendContributorReminderEmail,
+} from './newsletterEmailService';
 
 export const CONTRIBUTOR_WEEKLY_QUOTA = 5;
+export { OFFICIAL_ADMIN_EMAIL };
 
 let isUsersSchemaEnsured = false;
+
+declare global {
+  var _lastWeeklyContributorSweepAt: number | undefined;
+}
 
 export async function ensureUsersRoleAndHoldSchema() {
   if (isUsersSchemaEnsured) return;
   try {
-    // Ensure role column can accept 'staff_writer' and 'contributor' (in case it was ENUM)
     try {
       await pool.query(`ALTER TABLE users MODIFY COLUMN role VARCHAR(50) NOT NULL DEFAULT 'reader'`);
     } catch (e) {}
 
     const optionalCols = [
       { name: 'is_held', definition: 'TINYINT(1) NOT NULL DEFAULT 0' },
-      { name: 'hold_reason', definition: "VARCHAR(255) DEFAULT ''" },
+      { name: 'hold_reason', definition: "VARCHAR(500) DEFAULT ''" },
       { name: 'hold_released_at', definition: 'DATETIME NULL' },
       { name: 'quota_reset_at', definition: 'DATETIME NULL' },
       { name: 'hold_week', definition: 'INT NULL' },
       { name: 'released_at_count', definition: 'INT NULL' },
+      { name: 'reminder_sent_week', definition: 'INT NULL' },
+      { name: 'missed_quota_checked_week', definition: 'INT NULL' },
+      { name: 'blocked_at', definition: 'DATETIME NULL' },
+      { name: 'blocked_by', definition: "VARCHAR(50) NULL DEFAULT NULL" },
     ];
 
     for (const col of optionalCols) {
@@ -32,7 +44,6 @@ export async function ensureUsersRoleAndHoldSchema() {
       }
     }
 
-    // Ensure articles table has submitted_at column for tracking contributor submission timestamps
     try {
       await pool.query(`ALTER TABLE articles ADD COLUMN submitted_at DATETIME NULL`);
     } catch (e: any) {
@@ -43,7 +54,7 @@ export async function ensureUsersRoleAndHoldSchema() {
 
     isUsersSchemaEnsured = true;
   } catch (err) {
-    console.warn('[DB] Could not ensure users role/hold schema:', err);
+    console.warn('[DB] Could not ensure users role/block schema:', err);
   }
 }
 
@@ -69,7 +80,7 @@ export function formatRoleLabel(role?: string | null): string {
 }
 
 /**
- * Computes Monday 00:00:00 (start of current week) and next Monday 00:00:00 (end of Sunday / weekly reset).
+ * Computes Monday 00:00:00 (start of current week) and next Monday 00:00:00 (reset boundary).
  */
 export function getWeekWindow(now: Date = new Date()) {
   const day = now.getDay(); // 0 (Sun) .. 6 (Sat)
@@ -88,44 +99,95 @@ export function getWeekWindow(now: Date = new Date()) {
 
 export interface ContributorStatus {
   isContributor: boolean;
+  isStaffWriter: boolean;
   role: string;
-  isHeld: boolean;
+  isHeld: boolean; // Kept for compatibility — represents Blocked / Suspended state
+  isBlocked: boolean;
   holdReason: string;
   weeklyQuota: number;
   submittedThisWeek: number;
   remainingThisWeek: number;
+  quotaCompleted: boolean;
+  isSundayReminderWindow: boolean;
   weekStart: string;
   weekEnd: string;
+  adminEmail: string;
 }
 
+async function countSubmittedArticlesForYearWeek(
+  email: string,
+  name: string | null | undefined,
+  yearWeek: number
+): Promise<number> {
+  const normalizedEmail = email.toLowerCase().trim();
+  const normalizedName = (name || '').toLowerCase().trim();
+
+  const authorCondition = normalizedName
+    ? `(LOWER(writer_email) = ? OR LOWER(writer_name) = ?)`
+    : `LOWER(writer_email) = ?`;
+  const authorParams: any[] = normalizedName
+    ? [normalizedEmail, normalizedName, yearWeek]
+    : [normalizedEmail, yearWeek];
+
+  const [rows]: any = await pool.execute(
+    `SELECT COUNT(*) AS cnt FROM articles
+     WHERE ${authorCondition}
+       AND submitted_at IS NOT NULL
+       AND YEARWEEK(submitted_at, 1) = ?`,
+    authorParams
+  );
+  return Number(rows?.[0]?.cnt || 0);
+}
+
+/**
+ * Evaluates a single user's status:
+ * - For Staff Writers: checks manual Admin block status (`is_held`).
+ * - For Contributors:
+ *   1. Weekly quota is 5 articles (Mon 00:00 – Sun 23:59).
+ *   2. On Sunday (starting 00:00 AM): if < 5 articles submitted this week, sends Reminder Email once.
+ *   3. At Monday 00:00 AM (new week):
+ *      - If contributor completed 5/5 in previous week -> counter resets to 0/5 automatically, stays active.
+ *      - If contributor did NOT submit 5/5 in previous week (and existed during previous week) ->
+ *        auto-suspends/blocks account and sends branded suspension email mentioning official admin email.
+ */
 export async function evaluateContributorStatus(email: string): Promise<ContributorStatus> {
   await ensureUsersRoleAndHoldSchema();
 
-  const { weekStart, weekEnd } = getWeekWindow();
+  const now = new Date();
+  const { weekStart, weekEnd } = getWeekWindow(now);
+  const isSunday = now.getDay() === 0;
+
   const defaultStatus: ContributorStatus = {
     isContributor: false,
-    role: 'staff_writer',
+    isStaffWriter: false,
+    role: 'reader',
     isHeld: false,
+    isBlocked: false,
     holdReason: '',
     weeklyQuota: CONTRIBUTOR_WEEKLY_QUOTA,
     submittedThisWeek: 0,
     remainingThisWeek: CONTRIBUTOR_WEEKLY_QUOTA,
+    quotaCompleted: false,
+    isSundayReminderWindow: isSunday,
     weekStart: weekStart.toISOString(),
     weekEnd: weekEnd.toISOString(),
+    adminEmail: OFFICIAL_ADMIN_EMAIL,
   };
 
   if (!email) return defaultStatus;
 
   try {
     const [userRows]: any = await pool.execute(
-      `SELECT id, name, email, role,
+      `SELECT id, name, email, role, created_at,
               COALESCE(is_held, 0) AS is_held,
               COALESCE(hold_reason, '') AS hold_reason,
               hold_released_at,
-              quota_reset_at,
               hold_week,
-              released_at_count,
-              YEARWEEK(NOW(), 1) AS current_yearweek
+              reminder_sent_week,
+              missed_quota_checked_week,
+              YEARWEEK(NOW(), 1) AS current_yearweek,
+              YEARWEEK(DATE_SUB(NOW(), INTERVAL 7 DAY), 1) AS prev_yearweek,
+              DAYOFWEEK(NOW()) AS mysql_dayofweek
        FROM users WHERE LOWER(email) = ? LIMIT 1`,
       [email.toLowerCase().trim()]
     );
@@ -135,86 +197,131 @@ export async function evaluateContributorStatus(email: string): Promise<Contribu
     }
 
     const user = userRows[0];
-    if (!isContributorRole(user.role)) {
-      return { ...defaultStatus, role: user.role || 'staff_writer' };
+    const isStaff = isStaffWriterRole(user.role);
+    const isContrib = isContributorRole(user.role);
+    let isBlocked = Boolean(user.is_held);
+    let blockReason = user.hold_reason || '';
+
+    // Staff Writers (or Readers/Admins) — only manual block applies (no weekly quota)
+    if (!isContrib) {
+      return {
+        ...defaultStatus,
+        isStaffWriter: isStaff,
+        role: user.role || 'reader',
+        isHeld: isBlocked,
+        isBlocked,
+        holdReason: blockReason,
+      };
     }
 
     const currentYearWeek = Number(user.current_yearweek);
+    const prevYearWeek = Number(user.prev_yearweek);
+    const isMySqlSunday = Number(user.mysql_dayofweek) === 1; // MySQL DAYOFWEEK: 1 = Sunday
 
-    let isHeld = Boolean(user.is_held);
-    let holdReason = user.hold_reason || '';
-    const holdWeek = user.hold_week ? Number(user.hold_week) : null;
+    // Rule 4: Monday 00:00 AM Missed-Quota Auto-Suspension Check
+    // Only check contributors who were already active during the previous week (created before current weekStart
+    // and not unblocked after current weekStart) and have not yet been evaluated for prevYearWeek.
+    const checkedWeek = user.missed_quota_checked_week ? Number(user.missed_quota_checked_week) : 0;
+    const createdAt = user.created_at ? new Date(user.created_at) : null;
+    const releasedAt = user.hold_released_at ? new Date(user.hold_released_at) : null;
 
-    // Auto-release after Sunday finishes:
-    // If the contributor was automatically held in a previous week (hold_week < currentYearWeek), release hold automatically!
-    if (isHeld && holdWeek !== null && holdWeek < currentYearWeek) {
-      isHeld = false;
-      holdReason = '';
-      try {
-        await pool.execute(
-          `UPDATE users SET is_held = 0, hold_reason = '', hold_week = NULL WHERE id = ?`,
-          [user.id]
-        );
-      } catch (e) {
-        console.warn('[Contributor] Failed to auto-release hold for new week:', e);
+    const existedBeforeThisWeek = createdAt ? createdAt.getTime() < weekStart.getTime() : false;
+    const unblockedThisWeek = releasedAt ? releasedAt.getTime() >= weekStart.getTime() : false;
+
+    if (!isBlocked && existedBeforeThisWeek && !unblockedThisWeek && checkedWeek < prevYearWeek) {
+      const prevWeekSubmitted = await countSubmittedArticlesForYearWeek(
+        user.email,
+        user.name,
+        prevYearWeek
+      );
+
+      if (prevWeekSubmitted < CONTRIBUTOR_WEEKLY_QUOTA) {
+        isBlocked = true;
+        blockReason = `Account suspended: You submitted ${prevWeekSubmitted}/${CONTRIBUTOR_WEEKLY_QUOTA} articles last week and did not complete the required 5 articles. Please contact admin at ${OFFICIAL_ADMIN_EMAIL} to be reassigned as a contributor.`;
+
+        try {
+          await pool.execute(
+            `UPDATE users
+             SET is_held = 1,
+                 hold_reason = ?,
+                 hold_week = ?,
+                 missed_quota_checked_week = ?,
+                 blocked_at = NOW(),
+                 blocked_by = 'auto'
+             WHERE id = ?`,
+            [blockReason, prevYearWeek, prevYearWeek, user.id]
+          );
+
+          sendAccountSuspensionEmail(
+            user.email,
+            user.name,
+            'contributor',
+            `Your Florida 24 <strong>Contributor</strong> account has been automatically suspended because you submitted <strong>${prevWeekSubmitted}/${CONTRIBUTOR_WEEKLY_QUOTA} articles</strong> last week and did not complete the required 5/5 articles before Monday 00:00 AM.`
+          ).catch((err) => {
+            console.error('[Contributor] Auto-suspension email error:', err);
+          });
+        } catch (e) {
+          console.warn('[Contributor] Failed to persist missed-quota auto-suspension:', e);
+        }
+      } else {
+        // Met 5/5 last week! Record evaluation so Monday 00:00 reset keeps them active at 0/5.
+        try {
+          await pool.execute(
+            `UPDATE users SET missed_quota_checked_week = ? WHERE id = ?`,
+            [prevYearWeek, user.id]
+          );
+        } catch (e) {}
       }
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const normalizedName = (user.name || '').toLowerCase().trim();
-
-    const authorCondition = normalizedName
-      ? `(LOWER(writer_email) = ? OR LOWER(writer_name) = ?)`
-      : `LOWER(writer_email) = ?`;
-    const authorParams = normalizedName ? [normalizedEmail, normalizedName] : [normalizedEmail];
-
-    // Count ONLY articles submitted by the contributor this week (based strictly on submitted_at timestamp)
-    const [thisWeekRows]: any = await pool.execute(
-      `SELECT COUNT(*) AS cnt FROM articles
-       WHERE ${authorCondition}
-         AND submitted_at IS NOT NULL
-         AND YEARWEEK(submitted_at, 1) = YEARWEEK(NOW(), 1)`,
-      authorParams
+    // Rule 1 & 3: Count articles submitted during the CURRENT week (Mon 00:00 – Sun 23:59)
+    // Automatically resets to 0/5 after Monday 00:00 AM when YEARWEEK(NOW(), 1) advances.
+    const submittedThisWeek = await countSubmittedArticlesForYearWeek(
+      user.email,
+      user.name,
+      currentYearWeek
     );
-    const submittedThisWeek = Number(thisWeekRows?.[0]?.cnt || 0);
+    const remainingThisWeek = Math.max(0, CONTRIBUTOR_WEEKLY_QUOTA - submittedThisWeek);
+    const quotaCompleted = submittedThisWeek >= CONTRIBUTOR_WEEKLY_QUOTA;
 
-    // Check if Admin explicitly released the hold AFTER the contributor had already hit the 5-article limit this week
-    const holdReleasedAt = user.hold_released_at ? new Date(user.hold_released_at) : null;
-    const releasedThisWeek = holdReleasedAt ? holdReleasedAt.getTime() >= weekStart.getTime() : false;
-    const releasedAtCount = user.released_at_count !== null && user.released_at_count !== undefined
-      ? Number(user.released_at_count)
-      : null;
-    const releasedAfterReachingLimit = releasedThisWeek && releasedAtCount !== null && releasedAtCount >= CONTRIBUTOR_WEEKLY_QUOTA;
-
-    // Automatic hold when 5 or more articles are submitted within the week (Mon–Sun):
-    // Automatically releases after Sunday unless Admin releases early after they hit the limit
-    if (!isHeld && !releasedAfterReachingLimit && submittedThisWeek >= CONTRIBUTOR_WEEKLY_QUOTA) {
-      isHeld = true;
-      holdReason = 'Your weekly limit is over. If you want to submit an article, please contact the admin.';
+    // Rule 2: Sunday 00:00 AM Reminder Email
+    // If contributor is active and has submitted fewer than 5 articles on Sunday (e.g. 4 by Saturday -> 1 remaining),
+    // send reminder email once for this week.
+    const reminderSentWeek = user.reminder_sent_week ? Number(user.reminder_sent_week) : 0;
+    if (!isBlocked && (isMySqlSunday || isSunday) && remainingThisWeek > 0 && reminderSentWeek < currentYearWeek) {
       try {
         await pool.execute(
-          `UPDATE users SET is_held = 1, hold_reason = ?, hold_week = YEARWEEK(NOW(), 1) WHERE id = ?`,
-          [holdReason, user.id]
+          `UPDATE users SET reminder_sent_week = ? WHERE id = ?`,
+          [currentYearWeek, user.id]
         );
-        // Send branded suspension notification email to contributor
-        sendContributorSuspensionEmail(user.email, user.name, submittedThisWeek).catch((err) => {
-          console.error('[Contributor] Suspension email error:', err);
+        sendContributorReminderEmail(
+          user.email,
+          user.name,
+          submittedThisWeek,
+          remainingThisWeek
+        ).catch((err) => {
+          console.error('[Contributor] Sunday reminder email error:', err);
         });
       } catch (e) {
-        console.warn('[Contributor] Failed to persist weekly limit auto-hold:', e);
+        console.warn('[Contributor] Failed to trigger Sunday reminder:', e);
       }
     }
 
     return {
       isContributor: true,
+      isStaffWriter: false,
       role: 'contributor',
-      isHeld,
-      holdReason,
+      isHeld: isBlocked,
+      isBlocked,
+      holdReason: blockReason,
       weeklyQuota: CONTRIBUTOR_WEEKLY_QUOTA,
       submittedThisWeek,
-      remainingThisWeek: Math.max(0, CONTRIBUTOR_WEEKLY_QUOTA - submittedThisWeek),
+      remainingThisWeek,
+      quotaCompleted,
+      isSundayReminderWindow: isMySqlSunday || isSunday,
       weekStart: weekStart.toISOString(),
       weekEnd: weekEnd.toISOString(),
+      adminEmail: OFFICIAL_ADMIN_EMAIL,
     };
   } catch (err) {
     console.error('[Contributor] Error evaluating status:', err);
@@ -222,50 +329,112 @@ export async function evaluateContributorStatus(email: string): Promise<Contribu
   }
 }
 
-export async function setContributorHold(userId: number | string, hold: boolean, reason?: string) {
+/**
+ * Sweeps all active contributors to dispatch Sunday 00:00 AM reminders
+ * and Monday 00:00 AM missed-quota auto-suspensions.
+ * Throttled in-memory when `force` is false so normal API calls stay fast.
+ */
+export async function runWeeklyContributorSweep(force: boolean = false): Promise<{
+  checked: number;
+  suspended: number;
+  remindedWindow: boolean;
+}> {
+  const nowMs = Date.now();
+  if (!force && global._lastWeeklyContributorSweepAt && nowMs - global._lastWeeklyContributorSweepAt < 15 * 60 * 1000) {
+    return { checked: 0, suspended: 0, remindedWindow: new Date().getDay() === 0 };
+  }
+  global._lastWeeklyContributorSweepAt = nowMs;
+
+  await ensureUsersRoleAndHoldSchema();
+
+  try {
+    const [rows]: any = await pool.query(
+      `SELECT email FROM users WHERE LOWER(role) = 'contributor' AND COALESCE(is_held, 0) = 0`
+    );
+    let suspended = 0;
+    for (const row of rows || []) {
+      const status = await evaluateContributorStatus(row.email);
+      if (status.isBlocked) suspended++;
+    }
+    return {
+      checked: (rows || []).length,
+      suspended,
+      remindedWindow: new Date().getDay() === 0,
+    };
+  } catch (err) {
+    console.warn('[ContributorSweep] Error during weekly sweep:', err);
+    return { checked: 0, suspended: 0, remindedWindow: new Date().getDay() === 0 };
+  }
+}
+
+/**
+ * Blocks or unblocks a Staff Writer or Contributor account.
+ * - Blocking sets `is_held = 1` and sends a branded suspension email mentioning the official admin email.
+ * - Unblocking sets `is_held = 0`, records `hold_released_at = NOW()`, and marks previous week checked
+ *   so the unblocked contributor is not immediately re-suspended for a prior missed week.
+ */
+export async function setUserBlocked(
+  userId: number | string,
+  blocked: boolean,
+  reason?: string
+) {
   await ensureUsersRoleAndHoldSchema();
 
   const [rows]: any = await pool.execute(
-    `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`,
+    `SELECT id, name, email, role, YEARWEEK(DATE_SUB(NOW(), INTERVAL 7 DAY), 1) AS prev_yearweek
+     FROM users WHERE id = ? LIMIT 1`,
     [userId]
   );
   const targetUser = rows?.[0];
+  if (!targetUser) {
+    throw new Error('User not found');
+  }
 
-  if (hold) {
-    const finalReason = reason?.trim() || 'Account placed on hold by Admin.';
+  const isContrib = isContributorRole(targetUser.role);
+  const roleType: 'contributor' | 'staff_writer' = isContrib ? 'contributor' : 'staff_writer';
+
+  if (blocked) {
+    const finalReason =
+      reason?.trim() ||
+      (isContrib
+        ? `Account suspended by Admin. Contact ${OFFICIAL_ADMIN_EMAIL} to be reassigned as a contributor.`
+        : `Account suspended by Admin. Contact ${OFFICIAL_ADMIN_EMAIL} to be reassigned as a writer.`);
+
     await pool.execute(
-      `UPDATE users SET is_held = 1, hold_reason = ?, hold_week = NULL, released_at_count = NULL WHERE id = ?`,
+      `UPDATE users SET is_held = 1, hold_reason = ?, hold_week = NULL, blocked_at = NOW(), blocked_by = 'admin' WHERE id = ?`,
       [finalReason, userId]
     );
-    if (targetUser?.email) {
-      sendContributorSuspensionEmail(targetUser.email, targetUser.name, CONTRIBUTOR_WEEKLY_QUOTA).catch((err) => {
-        console.error('[Contributor] Manual hold email error:', err);
+
+    if (targetUser.email) {
+      sendAccountSuspensionEmail(
+        targetUser.email,
+        targetUser.name,
+        roleType,
+        isContrib
+          ? `Your Florida 24 <strong>Contributor</strong> account has been suspended by the administrator.`
+          : `Your Florida 24 <strong>Staff Writer</strong> account has been suspended by the administrator.`
+      ).catch((err) => {
+        console.error('[AccountBlock] Suspension email error:', err);
       });
     }
   } else {
-    // Record current weekly submission count so releasing at 0/5 won't disable auto-hold at 5/5,
-    // while releasing at >=5/5 explicitly allows urgent submissions for the rest of the week.
-    let currentCount = 0;
-    if (targetUser?.email) {
-      const normalizedEmail = targetUser.email.toLowerCase().trim();
-      const normalizedName = (targetUser.name || '').toLowerCase().trim();
-      const authorCondition = normalizedName
-        ? `(LOWER(writer_email) = ? OR LOWER(writer_name) = ?)`
-        : `LOWER(writer_email) = ?`;
-      const authorParams = normalizedName ? [normalizedEmail, normalizedName] : [normalizedEmail];
-      const [cntRows]: any = await pool.execute(
-        `SELECT COUNT(*) AS cnt FROM articles
-         WHERE ${authorCondition}
-           AND submitted_at IS NOT NULL
-           AND YEARWEEK(submitted_at, 1) = YEARWEEK(NOW(), 1)`,
-        authorParams
-      );
-      currentCount = Number(cntRows?.[0]?.cnt || 0);
-    }
-
+    const prevYearWeek = Number(targetUser.prev_yearweek || 0);
     await pool.execute(
-      `UPDATE users SET is_held = 0, hold_reason = '', hold_released_at = NOW(), hold_week = NULL, released_at_count = ? WHERE id = ?`,
-      [currentCount, userId]
+      `UPDATE users
+       SET is_held = 0,
+           hold_reason = '',
+           hold_week = NULL,
+           blocked_at = NULL,
+           blocked_by = NULL,
+           hold_released_at = NOW(),
+           missed_quota_checked_week = ?
+       WHERE id = ?`,
+      [prevYearWeek, userId]
     );
   }
+}
+
+// Backwards-compatible alias
+export async function setContributorHold(userId: number | string, hold: boolean, reason?: string) {
+  return setUserBlocked(userId, hold, reason);
 }

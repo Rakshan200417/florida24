@@ -68,16 +68,21 @@ export default function WriterDashboard() {
   const [articles, setArticles] = useState<ArticleData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Contributor quota & hold state
+  // Contributor quota & block state
   const [contributorStatus, setContributorStatus] = useState<{
     isContributor: boolean;
+    isStaffWriter?: boolean;
     role: string;
     isHeld: boolean;
+    isBlocked?: boolean;
     holdReason: string;
     weeklyQuota: number;
     submittedThisWeek: number;
     remainingThisWeek: number;
+    quotaCompleted?: boolean;
+    isSundayReminderWindow?: boolean;
     weekEnd: string;
+    adminEmail?: string;
   } | null>(null);
 
   const [countdown, setCountdown] = useState({
@@ -94,6 +99,14 @@ export default function WriterDashboard() {
       if (res.ok) {
         const data = await res.json();
         setContributorStatus(data);
+
+        // If Writer or Contributor has been suspended/blocked, force sign-out and show top suspended alert on /login
+        if (data.isBlocked || data.isHeld) {
+          localStorage.removeItem("user");
+          fetch("/api/auth/logout", { method: "POST" }).finally(() => {
+            window.location.href = "/login?suspended=1";
+          });
+        }
       }
     } catch (e) {
       console.warn("Could not fetch contributor status:", e);
@@ -285,13 +298,23 @@ export default function WriterDashboard() {
     },
   ];
 
-  const isAccountHeld = Boolean(contributorStatus?.isContributor && contributorStatus?.isHeld);
+  const isAccountHeld = Boolean(contributorStatus?.isBlocked || contributorStatus?.isHeld);
+  const isWeeklyCapReached = Boolean(
+    contributorStatus?.isContributor &&
+      (contributorStatus.quotaCompleted || contributorStatus.submittedThisWeek >= contributorStatus.weeklyQuota)
+  );
 
   // Handler: Start creating new post
   const handleCreateNewPost = () => {
     if (isAccountHeld) {
       alert(
-        "Your weekly limit is over. If you want to submit an article, please contact the admin."
+        `You are suspended. If you want to submit or create articles, please contact the admin at ${contributorStatus?.adminEmail || "direct@florida24news.com"}.`
+      );
+      return;
+    }
+    if (isWeeklyCapReached) {
+      alert(
+        "You have completed 5/5 articles for this week! Your weekly counter will automatically reset after Monday 00:00 AM."
       );
       return;
     }
@@ -541,39 +564,38 @@ export default function WriterDashboard() {
           </div>
 
           {contributorStatus?.isContributor && (
-            contributorStatus.isHeld ? (
-              <div className="flex-1 lg:max-w-2xl bg-red-50 border border-red-200 border-l-4 border-l-[#ce1126] px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-2xs">
+            isWeeklyCapReached ? (
+              <div className="flex-1 lg:max-w-2xl bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-600 px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-2xs">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-[#ce1126] text-white px-2 py-0.5 shrink-0">
-                    <Lock size={10} /> On Hold ({contributorStatus.submittedThisWeek}/{contributorStatus.weeklyQuota})
+                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-emerald-600 text-white px-2 py-0.5 shrink-0">
+                    <CheckCircle2 size={10} /> Completed ({contributorStatus.submittedThisWeek}/{contributorStatus.weeklyQuota})
                   </span>
-                  <span className="text-[11px] font-semibold text-gray-800 truncate">
-                    Weekly limit over — contact admin for urgent submission
+                  <span className="text-[11px] font-semibold text-emerald-900 truncate">
+                    Weekly 5/5 requirement met — resets Monday 00:00 AM
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0 text-[10px] font-bold tabular-nums">
-                  <span className="text-[9px] uppercase tracking-wider text-gray-500">Auto-release:</span>
-                  <span className="bg-white border border-red-200 px-1.5 py-0.5 text-[#ce1126] font-din">
+                  <span className="text-[9px] uppercase tracking-wider text-emerald-700">Resets Mon:</span>
+                  <span className="bg-white border border-emerald-200 px-1.5 py-0.5 text-emerald-700 font-din">
                     {String(countdown.days).padStart(2, "0")}d : {String(countdown.hours).padStart(2, "0")}h : {String(countdown.minutes).padStart(2, "0")}m : {String(countdown.seconds).padStart(2, "0")}s
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="flex-1 lg:max-w-2xl bg-[#111111] text-white border-l-4 border-l-[#c89126] px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-xs">
+              <div className={`flex-1 lg:max-w-2xl ${contributorStatus.isSundayReminderWindow ? "bg-amber-950 border-l-[#ce1126]" : "bg-[#111111] border-l-[#c89126]"} text-white border-l-4 px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-xs`}>
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-[#c89126]/20 text-[#fccc0d] border border-[#c89126]/40 px-2 py-0.5 shrink-0">
-                    <Timer size={10} /> Quota
+                    <Timer size={10} /> Weekly Goal
                   </span>
                   <span className="text-[11px] font-bold font-din whitespace-nowrap">
                     {contributorStatus.submittedThisWeek}/{contributorStatus.weeklyQuota} submitted
+                    {contributorStatus.isSundayReminderWindow && contributorStatus.remainingThisWeek > 0
+                      ? ` • ${contributorStatus.remainingThisWeek} left today!`
+                      : ""}
                   </span>
                   <div className="w-16 h-1.5 bg-white/15 overflow-hidden hidden sm:block shrink-0">
                     <div
-                      className={`h-full transition-all duration-500 ${
-                        contributorStatus.submittedThisWeek >= contributorStatus.weeklyQuota
-                          ? "bg-[#ce1126]"
-                          : "bg-[#fccc0d]"
-                      }`}
+                      className="h-full transition-all duration-500 bg-[#fccc0d]"
                       style={{
                         width: `${Math.min(100, Math.round((contributorStatus.submittedThisWeek / contributorStatus.weeklyQuota) * 100))}%`,
                       }}
@@ -582,7 +604,7 @@ export default function WriterDashboard() {
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0 text-[10px] font-bold tabular-nums">
-                  <span className="text-[9px] uppercase tracking-wider text-gray-400">Resets Sun:</span>
+                  <span className="text-[9px] uppercase tracking-wider text-gray-400">Due Mon 00:00:</span>
                   <span className="bg-white/10 border border-white/15 px-1.5 py-0.5 text-[#fccc0d] font-din">
                     {String(countdown.days).padStart(2, "0")}d : {String(countdown.hours).padStart(2, "0")}h : {String(countdown.minutes).padStart(2, "0")}m : {String(countdown.seconds).padStart(2, "0")}s
                   </span>

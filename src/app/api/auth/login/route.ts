@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { createAuthToken, setAuthCookie, AuthUser } from '@/lib/auth';
+import { evaluateContributorStatus, OFFICIAL_ADMIN_EMAIL } from '@/lib/contributorService';
 
 export async function POST(request: Request) {
   try {
@@ -74,6 +75,19 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: 'Invalid email or password' },
         { status: 401 }
+      );
+    }
+
+    // Check if Staff Writer or Contributor account is suspended / blocked (also runs weekly check)
+    const accountStatus = await evaluateContributorStatus(user.email);
+    if (accountStatus.isBlocked) {
+      return NextResponse.json(
+        {
+          error: `You are suspended. If you want to login, please contact the admin at ${OFFICIAL_ADMIN_EMAIL}.`,
+          suspended: true,
+          adminEmail: OFFICIAL_ADMIN_EMAIL,
+        },
+        { status: 403 }
       );
     }
 
