@@ -337,16 +337,16 @@ export async function prepareNewsletterEmailContent(
     <!-- Container -->
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);" class="email-container">
       
-      <!-- Top Website Link -->
+      <!-- Top Website Link & Florida 24 Brand Header Masthead -->
       <tr>
-        <td align="center" style="padding: 16px 20px 4px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; letter-spacing: 1px; color: #6b7280;">
-          <a href="${baseUrl}" target="_blank" style="color: #6b7280; text-decoration: none; font-weight: 500;">${domainLabel}</a>
+        <td align="center" style="background-color: #141414; padding: 14px 20px 4px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; letter-spacing: 1px; color: #9ca3af; border-radius: 4px 4px 0 0;">
+          <a href="${baseUrl}" target="_blank" style="color: #9ca3af; text-decoration: none; font-weight: 500;">${domainLabel}</a>
         </td>
       </tr>
 
       <!-- Florida 24 Brand Header Logo -->
       <tr>
-        <td align="center" style="padding: 10px 20px 14px 20px; border-bottom: 1px solid #f3f4f6;">
+        <td align="center" style="background-color: #141414; padding: 8px 20px 18px 20px; border-bottom: 3px solid #ce1126;">
           <a href="${baseUrl}" target="_blank" style="text-decoration: none;">
             ${finalLogoHtml}
           </a>
@@ -412,10 +412,10 @@ export async function prepareNewsletterEmailContent(
       <tr>
         <td style="padding: 24px 30px; border-top: 1px solid #f3f4f6; background-color: #fafafa; border-radius: 0 0 4px 4px; text-align: center;">
           <p style="margin: 0 0 6px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
-            &copy; ${currentYear} Florida 24. All Rights Reserved.
+            &copy; ${currentYear} Florida 24 News Network LLC. All Rights Reserved.
           </p>
           <p style="margin: 0 0 6px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
-            You received this email because you are on the Florida 24 distribution list.
+            You received this email because you are on the Florida 24 News Network LLC distribution list.
           </p>
           <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
             To manage your notification preferences, <a href="${preferencesUrl}" target="_blank" style="color: #ce1126; text-decoration: underline;">click here</a>.
@@ -504,16 +504,16 @@ export async function sendContributorSuspensionEmail(
   <center style="width: 100%; background-color: #f3f4f6; padding: 24px 10px;">
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);" class="email-container">
       
-      <!-- Top Website Link -->
+      <!-- Top Website Link & Florida 24 Brand Header Masthead -->
       <tr>
-        <td align="center" style="padding: 16px 20px 4px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; letter-spacing: 1px; color: #6b7280;">
-          <a href="${baseUrl}" target="_blank" style="color: #6b7280; text-decoration: none; font-weight: 500;">${domainLabel}</a>
+        <td align="center" style="background-color: #141414; padding: 14px 20px 4px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; letter-spacing: 1px; color: #9ca3af; border-radius: 4px 4px 0 0;">
+          <a href="${baseUrl}" target="_blank" style="color: #9ca3af; text-decoration: none; font-weight: 500;">${domainLabel}</a>
         </td>
       </tr>
 
       <!-- Florida 24 Brand Header Logo -->
       <tr>
-        <td align="center" style="padding: 10px 20px 14px 20px; border-bottom: 1px solid #f3f4f6;">
+        <td align="center" style="background-color: #141414; padding: 8px 20px 18px 20px; border-bottom: 3px solid #ce1126;">
           <a href="${baseUrl}" target="_blank" style="text-decoration: none;">
             ${finalLogoHtml}
           </a>
@@ -556,7 +556,7 @@ export async function sendContributorSuspensionEmail(
       <tr>
         <td style="padding: 24px 30px; border-top: 1px solid #f3f4f6; background-color: #fafafa; border-radius: 0 0 4px 4px; text-align: center;">
           <p style="margin: 0 0 6px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
-            &copy; ${currentYear} Florida 24. All Rights Reserved.
+            &copy; ${currentYear} Florida 24 News Network LLC. All Rights Reserved.
           </p>
           <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: #9ca3af; line-height: 1.5;">
             You received this email regarding your Florida 24 Contributor account status.
