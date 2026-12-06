@@ -67,7 +67,6 @@ export default function MoreTopSidebar() {
               <h3 className="text-[30px] font-black leading-[0.95] tracking-[-0.06em] text-[#111111] font-din">
                 Playbook
               </h3>
-              <div className="mt-1 h-10 w-10 rounded-full border-[3px] border-[#d32f2f] bg-[#f6f6f6]" />
             </div>
 
             <p className="mt-3 text-[17px] leading-[1.1] text-[#111111] font-sans">

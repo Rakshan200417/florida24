@@ -13,6 +13,15 @@ const categoryIdToName: Record<string, string> = {
   technology: 'Technology',
   industries: 'Industries',
   leaders: 'Leaders',
+  legal: 'Legal',
+  investigations: 'Investigations',
+  sports: 'Sports',
+  'ufo-space': 'UFO & Space',
+  opinion: 'Opinion',
+  health: 'Health',
+  education: 'Education',
+  entertainment: 'Entertainment',
+  science: 'Science',
 };
 
 export async function GET(request: Request) {

@@ -17,6 +17,7 @@ const pool =
     connectionLimit: 10,
     maxIdle: 10,
     idleTimeout: 60000,
+    connectTimeout: 2500,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
     queueLimit: 0,

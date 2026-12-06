@@ -106,7 +106,6 @@ export const CATEGORY_HIERARCHY: CategoryHierarchy[] = [
       "Construction",
       "Design",
       "Textiles",
-      "Entertainment",
     ],
   },
   {
@@ -120,11 +119,31 @@ export const CATEGORY_HIERARCHY: CategoryHierarchy[] = [
     ],
   },
   {
+    id: "legal",
+    name: "Legal",
+    subcategories: [
+      "Courts",
+      "Laws & Regulations",
+      "Corporate Law",
+      "Legal Affairs",
+    ],
+  },
+  {
+    id: "investigations",
+    name: "Investigations",
+    subcategories: [
+      "Investigative Reports",
+      "Corruption",
+      "Exposés",
+      "Public Accountability",
+    ],
+  },
+  {
     id: "sports",
     name: "Sports",
     subcategories: [
-      "Cricket",
       "Football",
+      "Cricket",
       "Basketball",
       "Tennis",
       "Baseball",
@@ -137,16 +156,31 @@ export const CATEGORY_HIERARCHY: CategoryHierarchy[] = [
     ],
   },
   {
-    id: "politics",
-    name: "Politics",
+    id: "ufo-space",
+    name: "UFO & Space",
     subcategories: [
-      "Elections",
-      "Congress",
-      "White House",
-      "Government",
-      "Policy",
-      "Judiciary",
+      "UFO Sightings",
+      "UAP Investigations",
+      "Astronomy",
+      "Space Exploration",
     ],
+  },
+  {
+    id: "opinion",
+    name: "Opinion",
+    subcategories: [
+      "Editorials",
+    ],
+  },
+  {
+    id: "health",
+    name: "Health",
+    subcategories: [],
+  },
+  {
+    id: "education",
+    name: "Education",
+    subcategories: [],
   },
   {
     id: "entertainment",
@@ -159,6 +193,23 @@ export const CATEGORY_HIERARCHY: CategoryHierarchy[] = [
       "Celebrity",
       "Arts",
       "Books",
+    ],
+  },
+  {
+    id: "science",
+    name: "Science",
+    subcategories: [],
+  },
+  {
+    id: "politics",
+    name: "Politics",
+    subcategories: [
+      "Elections",
+      "Congress",
+      "White House",
+      "Government",
+      "Policy",
+      "Judiciary",
     ],
   },
 ];
@@ -222,7 +273,21 @@ const COMMON_ALIASES: Record<string, string> = {
   politic: "Politics",
   politics: "Politics",
   political: "Politics",
+  legal: "Legal",
+  law: "Legal",
+  investigation: "Investigations",
+  investigations: "Investigations",
+  ufo: "UFO & Space",
+  space: "UFO & Space",
+  "ufo space": "UFO & Space",
+  "ufo & space": "UFO & Space",
+  opinion: "Opinion",
+  editorial: "Opinion",
+  editorials: "Opinion",
+  health: "Health",
+  education: "Education",
   entertainment: "Entertainment",
+  science: "Science",
 };
 
 Object.entries(COMMON_ALIASES).forEach(([alias, parent]) => {

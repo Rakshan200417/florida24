@@ -378,12 +378,339 @@ export const MOCK_ARTICLES_CATALOG: MockArticleData[] = [
   }
 ];
 
+interface NewCategorySeedGroup {
+  category: string;
+  images: string[];
+  items: { title: string; sub: string | null }[];
+}
+
+const NEW_CATEGORY_MOCK_GROUPS: NewCategorySeedGroup[] = [
+  {
+    category: "Legal",
+    images: [
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1521791055366-0d553872125f?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1589391886645-d51941baf7fb?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Supreme Court Reviews Landmark Federal Regulatory Authority Challenge", sub: "Courts" },
+      { title: "New Corporate Disclosure Rules Reshape Board Compliance Standards Nationwide", sub: "Corporate Law" },
+      { title: "Appellate Panel Clarifies Cross-Border Digital Privacy Jurisdiction", sub: "Legal Affairs" },
+      { title: "Federal Regulators Publish Overhauled Antitrust Guidelines for Tech Mergers", sub: "Laws & Regulations" },
+      { title: "State Judiciary Expands Expedited Commercial Arbitration Dockets in Florida", sub: "Courts" },
+      { title: "Shareholder Governance Lawsuits Surge Following Executive Compensation Rulings", sub: "Corporate Law" },
+      { title: "Congressional Legal Counsel Examines AI Copyright Licensing Frameworks", sub: "Laws & Regulations" },
+      { title: "Justice Department Issues Updated Compliance Criteria for Financial Institutions", sub: "Legal Affairs" },
+      { title: "District Court Sets Precedent on Smart Contract Enforceability in Supply Chains", sub: "Courts" },
+      { title: "Cross-State Bar Association Launches Unified Ethics Standard for Legal AI Tools", sub: "Legal Affairs" },
+    ],
+  },
+  {
+    category: "Investigations",
+    images: [
+      "https://images.unsplash.com/photo-1453928582365-b6ad33cbcf64?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Special Investigation: Tracing Offshore Procurement Contracts Across Municipal Agencies", sub: "Investigative Reports" },
+      { title: "Inside the Audit Trail: How Billions in Infrastructure Grants Went Unmonitored", sub: "Public Accountability" },
+      { title: "Whistleblower Filings Reveal Systemic Gaps in Coastal Environmental Oversight", sub: "Exposés" },
+      { title: "Public Records Inquiry Uncovers Undisclosed Lobbying Ties in Regional Energy Bids", sub: "Corruption" },
+      { title: "Florida 24 Probe: Shell Entities Linked to Inflated Disaster Recovery Invoices", sub: "Exposés" },
+      { title: "Inspector General Review Flags Procurement Irregularities Across Transit Authorities", sub: "Corruption" },
+      { title: "Following the Data: Examining Hospital Billing Discrepancies Across Southeastern States", sub: "Investigative Reports" },
+      { title: "State Ethics Watchdog Calls for Mandatory Real-Time Disclosure of Public Contracts", sub: "Public Accountability" },
+      { title: "Deep Dive: How Private Subcontractors Sidestepped Safety Audits on Major Highway Projects", sub: "Investigative Reports" },
+      { title: "Municipal Bond Oversight Report Exposes Hidden Advisory Fees Costing Taxpayers Millions", sub: "Public Accountability" },
+    ],
+  },
+  {
+    category: "Sports",
+    images: [
+      "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Championship Quarterfinals Set as Defensive Powerhouses Dominate Late Season", sub: "Football" },
+      { title: "International Cricket Series Delivers Record Broadcast Ratings Across North America", sub: "Cricket" },
+      { title: "Playoff Basketball Analytics: How Three-Point Spacing Transformed Modern Rosters", sub: "Basketball" },
+      { title: "Grand Slam Tennis Preview: Rising Contenders Challenge Veteran Baseline Dominance", sub: "Tennis" },
+      { title: "Miami Stadium Expansion Approved Ahead of Major International Football Tournaments", sub: "Football" },
+      { title: "T20 Franchise League Expands Training Academies Across Florida and Texas", sub: "Cricket" },
+      { title: "Eastern Conference Showdown Highlights Emerging Young Guards Leading Scoring Charts", sub: "Basketball" },
+      { title: "Hard-Court Clay Transition: Top Ranked Tennis Stars Adjust Serve Mechanics", sub: "Tennis" },
+      { title: "College Football Playoff Committee Reviews Scheduling Strength Metrics for Next Season", sub: "Football" },
+      { title: "Test Cricket Revival: Historic Five-Day Finish Captivates Global Stadium Crowds", sub: "Cricket" },
+    ],
+  },
+  {
+    category: "UFO & Space",
+    images: [
+      "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Declassified Aviation Logs Prompt New Congressional Briefing on UAP Encounters", sub: "UAP Investigations" },
+      { title: "Deep-Space Observatory Detects Unexpected Atmospheric Signatures on Nearby Exoplanet", sub: "Astronomy" },
+      { title: "Florida Space Coast Prepares Next-Generation Heavy-Lift Lunar Cargo Launch", sub: "Space Exploration" },
+      { title: "Independent Scientists Deploy Multi-Sensor Sky Arrays to Track Anomalous Sightings", sub: "UFO Sightings" },
+      { title: "Commercial Orbital Station Partners Complete Full-Scale Habitat Pressure Tests", sub: "Space Exploration" },
+      { title: "Pentagon Research Office Releases Updated Taxonomy for Unidentified Aerial Phenomena", sub: "UAP Investigations" },
+      { title: "Radio Telescope Network Captures Repeating Fast Radio Burst From Distant Galaxy", sub: "Astronomy" },
+      { title: "Coastal Radar Operators Log High-Altitude Luminous Objects Over Atlantic Corridor", sub: "UFO Sightings" },
+      { title: "Mars Sample Return Architecture Shifts Toward Autonomous Solar-Electric Propulsion", sub: "Space Exploration" },
+      { title: "Astrophysicists Map Dark Matter Filaments With Unprecedented Gravitational Lensing", sub: "Astronomy" },
+    ],
+  },
+  {
+    category: "Opinion",
+    images: [
+      "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Editorial: Why Transparent Public Data Is the Cornerstone of Modern Journalism", sub: "Editorials" },
+      { title: "Editorial: Rebalancing Urban Growth and Coastal Resilience Across Florida", sub: "Editorials" },
+      { title: "Opinion: The Economic Case for Smarter Regional Rail and Transit Investments", sub: "Editorials" },
+      { title: "Editorial: Safeguarding Civic Trust in an Era of Synthetic Media and Deepfakes", sub: "Editorials" },
+      { title: "Opinion: How Vocational Training Can Bridge America's Advanced Manufacturing Gap", sub: "Editorials" },
+      { title: "Editorial: Rethinking Municipal Budgeting for Long-Term Climate Infrastructure", sub: "Editorials" },
+      { title: "Opinion: Why Local Newsrooms Remain Essential to Accountable State Governance", sub: "Editorials" },
+      { title: "Editorial: Setting Practical Guardrails for AI in Public Schools and Universities", sub: "Editorials" },
+      { title: "Opinion: Strengthening Small Business Access to Community Banking Credit", sub: "Editorials" },
+      { title: "Editorial: The Future of Global Trade Demands Resilient Regional Supply Chains", sub: "Editorials" },
+    ],
+  },
+  {
+    category: "Health",
+    images: [
+      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Breakthrough mRNA Cardiovascular Therapy Enters Final Phase Clinical Trials", sub: null },
+      { title: "Florida Hospital Networks Expand Telehealth Diagnostics for Rural Communities", sub: null },
+      { title: "Long-Term Nutrition Study Highlights Metabolic Benefits of Mediterranean Diets", sub: null },
+      { title: "Wearable Biosensors Gain Clinical Approval for Early Atrial Fibrillation Alerts", sub: null },
+      { title: "Public Health Officials Launch Preventive Mental Wellness Clinics Across Counties", sub: null },
+      { title: "Next-Generation Non-Invasive Blood Tests Accelerate Early Cancer Detection", sub: null },
+      { title: "Sleep Research Consortium Links Circadian Alignment to Improved Immune Resilience", sub: null },
+      { title: "Pediatric Care Specialists Introduce AI-Assisted Imaging to Reduce Scan Wait Times", sub: null },
+      { title: "Regional Medical Centers Adopt Robotic Microsurgery for Complex Orthopedic Repairs", sub: null },
+      { title: "Updated Preventive Screening Guidelines Emphasize Proactive Heart Health Monitoring", sub: null },
+    ],
+  },
+  {
+    category: "Education",
+    images: [
+      "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "State Universities Expand Tuition-Free STEM Pathways for First-Generation Students", sub: null },
+      { title: "K-12 School Districts Roll Out Hands-On Robotics and Coding Labs Statewide", sub: null },
+      { title: "National Literacy Report Shows Sharp Gains in Early Reading Comprehension Programs", sub: null },
+      { title: "Community Colleges Partner With Aerospace Employers on Accelerated Apprenticeships", sub: null },
+      { title: "Higher Education Leaders Debate Micro-Credentials and Skills-Based Hiring Trends", sub: null },
+      { title: "Teacher Retention Task Force Proposes Expanded Mentorship and Classroom Grants", sub: null },
+      { title: "Adaptive Tutoring Platforms Show Measurable Improvement in High School Mathematics", sub: null },
+      { title: "Bilingual Immersion Academies Report Record Enrollment Across South Florida", sub: null },
+      { title: "Campus Research Endowments Reach New Highs Backing Clean Energy Innovation", sub: null },
+      { title: "Digital Library Consortium Opens Free Academic Archives to Public School Students", sub: null },
+    ],
+  },
+  {
+    category: "Entertainment",
+    images: [
+      "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Independent Film Festivals Record Surge in Global Distribution Deals This Season", sub: null },
+      { title: "Miami International Arts Biennial Unveils Immersive Digital Architecture Pavilions", sub: null },
+      { title: "Streaming Studios Pivot Back to Extended Theatrical Windows for Tentpole Releases", sub: null },
+      { title: "Live Concert Touring Revenue Breaks Records as Arena Production Tech Evolves", sub: null },
+      { title: "Award-Winning Documentary Series Explores Historic Preservation of Coastal Jazz", sub: null },
+      { title: "Major Television Networks Invest Heavily in Prestige Historical Drama Anthologies", sub: null },
+      { title: "Interactive Gaming Soundtracks Earn First Major Philharmonic Symphony Tour", sub: null },
+      { title: "Publishing Houses Report Renewed Reader Demand for Investigative Nonfiction Books", sub: null },
+      { title: "Florida Film Production Incentives Attract Three Major Studio Feature Shoots", sub: null },
+      { title: "Acclaimed Theater Directors Reimagine Classic Stage Plays for Modern Audiences", sub: null },
+    ],
+  },
+  {
+    category: "Science",
+    images: [
+      "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1518152006812-edab29b069ac?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1564325724739-bae0bd08762c?auto=format&fit=crop&w=1200&q=80",
+    ],
+    items: [
+      { title: "Materials Scientists Engineer Ultra-Light Graphene Membranes for Ocean Desalination", sub: null },
+      { title: "Marine Biologists Document Rapid Coral Reef Regeneration Using Heat-Tolerant Strains", sub: null },
+      { title: "Fusion Energy Laboratory Achieves Sustained Net Plasma Gain in Milestone Run", sub: null },
+      { title: "CRISPR Agricultural Trial Produces Drought-Resistant Grain Crops With Higher Yields", sub: null },
+      { title: "Quantum Cryptography Researchers Demonstrate Unbreakable Metropolitan Fiber Link", sub: null },
+      { title: "Deep-Ocean Submersible Expedition Maps Uncharted Hydrothermal Ecosystems", sub: null },
+      { title: "Neuroscientists Uncover New Synaptic Pathways Governing Long-Term Memory Consolidation", sub: null },
+      { title: "Atmospheric Chemists Develop Direct-Air Carbon Mineralization Catalyst", sub: null },
+      { title: "Paleontology Team Identifies Well-Preserved Coastal Fossil Deposit in North America", sub: null },
+      { title: "Next-Generation Solid-State Electrolytes Double Energy Density in Lab Prototypes", sub: null },
+    ],
+  },
+];
+
+// Build full mock article entries for all 9 new categories (90 stories) with topic-matched Unsplash imagery
+export const NEW_CATEGORY_MOCK_ARTICLES: (MockArticleData & { subcategories: string[] })[] =
+  NEW_CATEGORY_MOCK_GROUPS.flatMap((group, gIdx) =>
+    group.items.map((item, i) => {
+      const slug = slugify(item.title);
+      const image = group.images[i % group.images.length];
+      const deck = `In-depth Florida 24 coverage examining ${item.title.toLowerCase()}, highlighting key developments, expert perspectives, and long-term impact across ${group.category}.`;
+      const createdAt = new Date(Date.UTC(2026, 11, 6, 12, 0, 0) - (gIdx * 10 + i) * 3600 * 1000).toISOString();
+      return {
+        id: 20000 + gIdx * 100 + i,
+        slug,
+        title: item.title,
+        deck,
+        category: group.category,
+        subcategories: item.sub ? [item.sub] : [],
+        writer_name: "Rakshan",
+        writer_email: "kukarakshan2004@gmail.com",
+        image,
+        image_caption: `${group.category} special coverage — Florida 24 News Network.`,
+        read_time: `${4 + (i % 4)} MINS READ`,
+        created_at: createdAt,
+        tags: [group.category, ...(item.sub ? [item.sub] : []), "Florida 24", "Analysis"].join(", "),
+        content: `
+          <p><strong>MIAMI / WASHINGTON —</strong> ${item.title} has emerged as a defining focus for policymakers, analysts, and industry leaders closely tracking developments in ${group.category}${item.sub ? ` and ${item.sub}` : ""}.</p>
+          <p>According to specialists interviewed by Florida 24, recent momentum reflects a broader structural shift driven by institutional reform, technological adoption, and heightened public engagement. Stakeholders emphasize that decisions made over the coming quarters will shape operational benchmarks well into the next decade.</p>
+          <h2>Key Developments and Strategic Context</h2>
+          <p>Independent observers note that organizations operating within ${group.category} are adapting rapidly to evolving standards. Comprehensive datasets reviewed by our newsroom point to sustained investment, greater transparency requirements, and stronger collaboration between regional and national partners.</p>
+          <blockquote>"The pace of transformation we are witnessing today requires rigorous oversight and forward-looking strategy," noted senior analysts briefing Florida 24 on the latest findings.</blockquote>
+          <p>Looking ahead, Florida 24 will continue monitoring official filings, public briefings, and field reports to bring readers authoritative, fact-checked updates on ${item.sub || group.category} as the story unfolds.</p>
+        `,
+      };
+    })
+  );
+
+// Combine all static catalog articles for seamless offline / Vercel preview without DB
+const ALL_STATIC_MOCK_ARTICLES: (MockArticleData & { subcategories?: string[] })[] = [
+  ...NEW_CATEGORY_MOCK_ARTICLES,
+  ...MOCK_ARTICLES_CATALOG,
+];
+
+/**
+ * Returns curated mock articles with high-res Unsplash images for any category or subcategory
+ * so Vercel deployments without a connected MySQL database still look rich and complete.
+ */
+export function getMockArticlesByCategory(categoryName: string, limit: number = 10): (MockArticleData & { subcategories?: string[] })[] {
+  const norm = categoryName.toLowerCase().trim();
+
+  // 1. Direct match on category or subcategory in our 90 new curated stories + base catalog
+  const directMatches = ALL_STATIC_MOCK_ARTICLES.filter((a) => {
+    const catMatch = a.category.toLowerCase() === norm;
+    const subMatch = Array.isArray(a.subcategories) && a.subcategories.some((s) => s.toLowerCase() === norm);
+    const tagMatch = a.tags.toLowerCase().split(",").map((t) => t.trim()).includes(norm);
+    return catMatch || subMatch || tagMatch;
+  });
+
+  if (directMatches.length >= limit) {
+    return directMatches.slice(0, limit);
+  }
+
+  // 2. If it's a subcategory under one of the 9 new categories, supplement with sibling stories from the parent group
+  const parentGroup = NEW_CATEGORY_MOCK_GROUPS.find(
+    (g) => g.category.toLowerCase() === norm || g.items.some((it) => it.sub?.toLowerCase() === norm)
+  );
+  const results = [...directMatches];
+  if (parentGroup) {
+    const parentArticles = NEW_CATEGORY_MOCK_ARTICLES.filter((a) => a.category === parentGroup.category);
+    for (const art of parentArticles) {
+      if (results.length >= limit) break;
+      if (!results.some((r) => r.slug === art.slug)) {
+        results.push(art);
+      }
+    }
+  }
+
+  // 3. For any other category (existing categories when DB is disconnected), generate polished Unsplash-imaged stories
+  const extraTemplates = [
+    `Major Policy Shifts in ${categoryName}: How Industry Leaders Are Adapting for 2026`,
+    `Inside the Boardroom: Strategic Outlook Shaping the Future of ${categoryName}`,
+    `Market Reaction: Key Indicators and Institutional Sentiment Across ${categoryName}`,
+    `Special Analysis: What Regulatory Reforms Mean for Next-Generation ${categoryName} Growth`,
+    `Exclusive Briefing: Senior Stakeholders Weigh In on Emerging ${categoryName} Priorities`,
+    `The Global Perspective: How International Partners View US ${categoryName} Strategy`,
+    `Deep Dive: Capital Investment Trends Transforming ${categoryName} Operations Nationwide`,
+    `Quarterly Review: Performance Benchmarks and Innovation Leaders in ${categoryName}`,
+    `Executive Roundtable: Navigating Supply Chain and Policy Dynamics in ${categoryName}`,
+    `Florida 24 Forecast: Key Milestones to Watch Across ${categoryName} This Quarter`,
+  ];
+
+  let idx = 0;
+  while (results.length < limit && idx < extraTemplates.length) {
+    const title = extraTemplates[idx];
+    const slug = slugify(`${categoryName}-${title}`);
+    if (!results.some((r) => r.slug === slug)) {
+      const imgPool = parentGroup?.images || EDITORIAL_NEWS_IMAGES;
+      results.push({
+        id: 29000 + idx,
+        slug,
+        title,
+        deck: `Authoritative reporting, policy insight, and exclusive analysis covering major developments across ${categoryName}.`,
+        category: categoryName,
+        subcategories: [categoryName],
+        writer_name: "Rakshan",
+        writer_email: "kukarakshan2004@gmail.com",
+        image: imgPool[idx % imgPool.length],
+        image_caption: `${categoryName} briefing — Florida 24 News Network.`,
+        read_time: `${4 + (idx % 4)} MINS READ`,
+        created_at: new Date(Date.UTC(2026, 11, 6, 12, 0, 0) - (idx + 1) * 5400 * 1000).toISOString(),
+        tags: `${categoryName}, Florida 24, Special Report`,
+        content: `
+          <p><strong>MIAMI / WASHINGTON —</strong> ${title} underscores the rapid pace of strategic change shaping ${categoryName} across national and international markets.</p>
+          <p>Analysts and senior executives surveyed by Florida 24 highlight accelerating investment, evolving compliance standards, and renewed focus on long-term resilience.</p>
+        `,
+      });
+    }
+    idx++;
+  }
+
+  return results.slice(0, limit);
+}
+
 // Helper to look up or generate a complete mock article with guaranteed images
 export function findMockArticle(slug: string): MockArticleData {
   const normalized = slugify(slug);
 
-  // Exact or slugify match in our catalog
-  const match = MOCK_ARTICLES_CATALOG.find(
+  // Exact or slugify match in our full catalog (including all 90 new category stories)
+  const match = ALL_STATIC_MOCK_ARTICLES.find(
     (a) => a.slug === normalized || slugify(a.title) === normalized || slugify(a.slug) === normalized
   );
 

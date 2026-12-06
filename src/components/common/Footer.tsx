@@ -14,6 +14,7 @@ export default function Footer({ className = "" }: { className?: string }) {
     { label: "Editorial Policy", href: "/editorial-policy" },
     { label: "Advertise with us", href: "/advertise" },
     { label: "RSS Feed", href: "/rss.xml" },
+    { label: "Leadership", href: "/leadership" },
   ];
 
   const mainCategories = [
@@ -27,19 +28,87 @@ export default function Footer({ className = "" }: { className?: string }) {
     { label: "Technology", href: "/category/technology" },
     { label: "Industries", href: "/category/industries" },
     { label: "Leaders", href: "/category/leaders" },
+    { label: "Legal", href: "/category/legal" },
+    { label: "Investigations", href: "/category/investigations" },
+    { label: "Sports", href: "/category/sports" },
+    { label: "UFO & Space", href: "/category/ufo-space" },
+    { label: "Opinion", href: "/category/opinion" },
+    { label: "Health", href: "/category/health" },
+    { label: "Education", href: "/category/education" },
+    { label: "Entertainment", href: "/category/entertainment" },
+    { label: "Science", href: "/category/science" },
   ];
 
   const subCategories = [
+    // World Politics
     { label: "Congress", href: "/category/congress" },
     { label: "White House", href: "/category/white-house" },
     { label: "Election", href: "/category/election" },
     { label: "United Nations", href: "/category/united-nations" },
+    // Companies
+    { label: "Corporate Announcements", href: "/category/corporate-announcements" },
+    { label: "Mergers & Acquisitions", href: "/category/mergers-acquisitions" },
+    { label: "Leadership Changes", href: "/category/leadership-changes" },
+    // Startups
+    { label: "Funding & Investment", href: "/category/funding-investment" },
+    { label: "Founder Stories", href: "/category/founder-stories" },
+    { label: "Venture Capital", href: "/category/venture-capital" },
+    { label: "Startup Failures", href: "/category/startup-failures" },
+    // Markets
+    { label: "Stock Market", href: "/category/stock-market" },
+    { label: "Bonds", href: "/category/bonds" },
+    { label: "Mutual Funds", href: "/category/mutual-funds" },
+    // Economy
+    { label: "GDP & Economic Growth", href: "/category/gdp-economic-growth" },
+    { label: "Employment", href: "/category/employment" },
+    { label: "Government Economic Policies", href: "/category/government-economic-policies" },
+    // Finance
+    { label: "Digital Banking", href: "/category/digital-banking" },
+    { label: "FinTech", href: "/category/fintech" },
+    { label: "Banking Industry", href: "/category/banking-industry" },
+    { label: "Loans & Lending", href: "/category/loans-lending" },
+    // Technology
     { label: "Artificial Intelligence", href: "/category/artificial-intelligence" },
     { label: "Cybersecurity", href: "/category/cybersecurity" },
-    { label: "Mergers & Acquisitions", href: "/category/mergers-acquisitions" },
-    { label: "Stock Market", href: "/category/stock-market" },
-    { label: "Venture Capital", href: "/category/venture-capital" },
+    { label: "Gadgets & Devices", href: "/category/gadgets-devices" },
+    { label: "Software", href: "/category/software" },
+    // Industries
+    { label: "Manufacturing", href: "/category/manufacturing" },
+    { label: "Energy", href: "/category/energy" },
+    { label: "Pharmaceuticals", href: "/category/pharmaceuticals" },
+    { label: "Automobile", href: "/category/automobile" },
+    { label: "Agriculture Business", href: "/category/agriculture-business" },
+    { label: "Construction", href: "/category/construction" },
+    { label: "Design", href: "/category/design" },
+    { label: "Textiles", href: "/category/textiles" },
+    // Leaders
     { label: "Business Leaders", href: "/category/business-leaders" },
+    { label: "CEO Interviews", href: "/category/ceo-interviews" },
+    { label: "Executive Appointments", href: "/category/executive-appointments" },
+    { label: "Leadership Strategies", href: "/category/leadership-strategies" },
+    // Legal
+    { label: "Courts", href: "/category/courts" },
+    { label: "Laws & Regulations", href: "/category/laws-regulations" },
+    { label: "Corporate Law", href: "/category/corporate-law" },
+    { label: "Legal Affairs", href: "/category/legal-affairs" },
+    // Investigations
+    { label: "Investigative Reports", href: "/category/investigative-reports" },
+    { label: "Corruption", href: "/category/corruption" },
+    { label: "Exposés", href: "/category/exposes" },
+    { label: "Public Accountability", href: "/category/public-accountability" },
+    // Sports
+    { label: "Football", href: "/category/football" },
+    { label: "Cricket", href: "/category/cricket" },
+    { label: "Basketball", href: "/category/basketball" },
+    { label: "Tennis", href: "/category/tennis" },
+    // UFO & Space
+    { label: "UFO Sightings", href: "/category/ufo-sightings" },
+    { label: "UAP Investigations", href: "/category/uap-investigations" },
+    { label: "Astronomy", href: "/category/astronomy" },
+    { label: "Space Exploration", href: "/category/space-exploration" },
+    // Opinion & World
+    { label: "Editorials", href: "/category/editorials" },
+    { label: "Interview", href: "/category/interview" },
   ];
 
   const socialLinks = [
@@ -82,20 +151,20 @@ export default function Footer({ className = "" }: { className?: string }) {
   return (
     <footer className={`w-full bg-[#111111] text-white py-12 font-sans border-t-2 border-[#ce1126] ${className}`}>
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-7">
           {/* Column 1: Company Info & Editorial Links */}
-          <div className="space-y-4">
+          <div className="lg:col-span-2 space-y-3.5">
             <a href="/" className="inline-block" aria-label="Florida 24 Home">
               <img
                 src="/images/footer-logo.svg"
                 alt="Florida 24 News Network"
-                className="h-8 md:h-9 w-auto object-contain"
+                className="h-8 w-auto object-contain"
               />
             </a>
-            <p className="text-[12px] text-gray-400 leading-relaxed">
+            <p className="text-[11px] text-gray-400 leading-relaxed">
               Florida 24 News Network delivers breaking journalism, authoritative investigative coverage, and financial news across Florida and the nation.
             </p>
-            <ul className="space-y-2 text-[12px] text-gray-300 font-medium pt-2">
+            <ul className="space-y-1.5 text-[11.5px] text-gray-300 font-medium pt-1">
               {editorialLinks.map((link) => (
                 <li key={link.label}>
                   <a href={link.href} className="hover:text-white hover:underline transition-colors">
@@ -106,12 +175,12 @@ export default function Footer({ className = "" }: { className?: string }) {
             </ul>
           </div>
 
-          {/* Column 2: Main Categories */}
-          <div>
+          {/* Column 2: Main Categories (3-Column Grid) */}
+          <div className="lg:col-span-3">
             <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
               MAIN CATEGORIES
             </h3>
-            <ul className="space-y-2.5 text-[12.5px] text-gray-300 font-medium">
+            <ul className="grid grid-cols-3 gap-x-3 gap-y-2 text-[11.5px] text-gray-300 font-medium leading-snug">
               {mainCategories.map((cat) => (
                 <li key={cat.label}>
                   <a href={cat.href} className="hover:text-white hover:underline transition-colors block">
@@ -122,12 +191,12 @@ export default function Footer({ className = "" }: { className?: string }) {
             </ul>
           </div>
 
-          {/* Column 3: Subcategories */}
-          <div>
+          {/* Column 3: All Subcategories (3-Column Grid) */}
+          <div className="lg:col-span-5">
             <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
               SUBCATEGORIES
             </h3>
-            <ul className="space-y-2.5 text-[12.5px] text-gray-300 font-medium">
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-[11px] text-gray-300 font-medium leading-snug">
               {subCategories.map((sub) => (
                 <li key={sub.label}>
                   <a href={sub.href} className="hover:text-white hover:underline transition-colors block">
@@ -139,7 +208,7 @@ export default function Footer({ className = "" }: { className?: string }) {
           </div>
 
           {/* Column 4: Social Media & Newsletter */}
-          <div className="space-y-4">
+          <div className="lg:col-span-2 space-y-4">
             <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
               FOLLOW US
             </h3>

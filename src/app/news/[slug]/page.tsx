@@ -305,8 +305,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
             {/* Bottom Section: More News Rows directly under comments */}
             <section className="mt-8 border-t border-[#e1e1e1] pt-6">
               <div className="mb-6 flex items-center gap-2 border-b border-[#d9d9d9] pb-2">
-                <span className="h-2 w-2 rounded-full border border-[#d71920]" />
-                <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222] font-din">
+                <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#222] font-din">
                   MORE FLORIDA 24 STORIES
                 </h2>
               </div>
@@ -354,8 +353,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
               {/* Related Stories Section: Fully sticky until page scroll finishes */}
               <div className="sticky top-[80px] self-start z-10 bg-white space-y-4 pt-1">
                 <div className="flex items-center gap-2 pb-2 mb-3 border-b border-[#d9d9d9]">
-                  <span className="w-2 h-2 rounded-full bg-[#d71920]" />
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#222] font-din">
+                  <h3 className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#222] font-din">
                     RELATED STORIES
                   </h3>
                 </div>

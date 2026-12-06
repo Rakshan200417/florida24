@@ -26,9 +26,11 @@ import {
   PauseCircle,
   PlayCircle,
   Lock,
+  Award,
 } from "lucide-react";
 import WriterEditor, { ArticleData } from "@/components/writer/WriterEditor";
 import ManageAds from "@/components/admin/ManageAds";
+import ManageTeam from "@/components/admin/ManageTeam";
 import ContactUsSubmissions from "@/components/admin/ContactUsSubmissions";
 import AdvertiseLeads from "@/components/admin/AdvertiseLeads";
 import ShortsManager from "@/components/admin/ShortsManager";
@@ -48,6 +50,7 @@ const adminNavItems: NavItem[] = [
   { id: "newsletter", label: "Newsletter", icon: Mail },
   { id: "published", label: "Published Posts", icon: FileText },
   { id: "users", label: "Users", icon: Users },
+  { id: "team", label: "Leadership / Team", icon: Award },
   { id: "ads", label: "Manage Ads", icon: Megaphone },
   { id: "contact", label: "Contact Us Submissions", icon: MessageSquare },
   { id: "leads", label: "Advertise Leads", icon: TrendingUp },
@@ -60,8 +63,10 @@ const menubarCategoryOptions: string[] = [
   "Agriculture Business",
   "Artificial Intelligence",
   "Asia",
+  "Astronomy",
   "Automobile",
   "Banking Industry",
+  "Basketball",
   "Bonds",
   "Britain",
   "Business Leaders",
@@ -71,41 +76,64 @@ const menubarCategoryOptions: string[] = [
   "Congress",
   "Construction",
   "Corporate Announcements",
+  "Corporate Law",
+  "Corruption",
+  "Courts",
+  "Cricket",
   "Cybersecurity",
   "Design",
   "Digital Banking",
   "Economy",
+  "Editorials",
+  "Education",
   "Election",
   "Employment",
   "Energy",
   "Entertainment",
   "Europe",
   "Executive Appointments",
+  "Exposés",
   "Finance",
   "FinTech",
+  "Football",
   "Founder Stories",
   "Funding & Investment",
   "Gadgets & Devices",
   "GDP & Economic Growth",
   "Government Economic Policies",
+  "Health",
   "Industries",
   "Interview",
+  "Investigations",
+  "Investigative Reports",
+  "Laws & Regulations",
   "Leaders",
   "Leadership Changes",
   "Leadership Strategies",
+  "Legal",
+  "Legal Affairs",
   "Loans & Lending",
   "Manufacturing",
   "Markets",
   "Mergers & Acquisitions",
   "Middle East",
   "Mutual Funds",
+  "Opinion",
   "Pharmaceuticals",
+  "Public Accountability",
+  "Science",
   "Software",
+  "Space Exploration",
+  "Sports",
   "Startup Failures",
   "Startups",
   "Stock Market",
   "Technology",
+  "Tennis",
   "Textiles",
+  "UAP Investigations",
+  "UFO & Space",
+  "UFO Sightings",
   "United Nations",
   "United States",
   "Venture Capital",
@@ -1235,6 +1263,10 @@ export default function AdminDashboard() {
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === "team" && (
+        <ManageTeam />
       )}
 
       {activeTab === "ads" && (

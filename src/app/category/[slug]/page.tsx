@@ -5,9 +5,9 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import CategoryPage from "@/components/category/CategoryPage";
 import WorldCategoryPage from "@/components/category/WorldCategoryPage";
-import WorldPoliticsCategoryPage from "@/components/category/WorldPoliticsCategoryPage";
 import { getPublishedArticlesByCategory } from "@/lib/articleService";
 import type { CategoryPageData, CategoryStory } from "@/components/category/categoryData";
+import { getMockArticlesByCategory, EDITORIAL_NEWS_IMAGES } from "@/data/mockArticlesCatalog";
 
 import { formatPublishDate } from "@/utils/dateFormatter";
 
@@ -26,6 +26,15 @@ const categorySlugMap: Record<string, string> = {
   "leaders": "Leaders",
   "industries": "Industries",
   "technology": "Technology",
+  "legal": "Legal",
+  "investigations": "Investigations",
+  "sports": "Sports",
+  "ufo-space": "UFO & Space",
+  "opinion": "Opinion",
+  "health": "Health",
+  "education": "Education",
+  "entertainment": "Entertainment",
+  "science": "Science",
   "interview": "Interview",
   "business": "Business",
 
@@ -86,13 +95,39 @@ const categorySlugMap: Record<string, string> = {
   "construction": "Construction",
   "design": "Design",
   "textiles": "Textiles",
-  "entertainment": "Entertainment",
 
   // Leaders Subcategories
   "business-leaders": "Business Leaders",
   "ceo-interviews": "CEO Interviews",
   "executive-appointments": "Executive Appointments",
   "leadership-strategies": "Leadership Strategies",
+
+  // Legal Subcategories
+  "courts": "Courts",
+  "laws-regulations": "Laws & Regulations",
+  "corporate-law": "Corporate Law",
+  "legal-affairs": "Legal Affairs",
+
+  // Investigations Subcategories
+  "investigative-reports": "Investigative Reports",
+  "corruption": "Corruption",
+  "exposes": "Exposés",
+  "public-accountability": "Public Accountability",
+
+  // Sports Subcategories
+  "football": "Football",
+  "cricket": "Cricket",
+  "basketball": "Basketball",
+  "tennis": "Tennis",
+
+  // UFO & Space Subcategories
+  "ufo-sightings": "UFO Sightings",
+  "uap-investigations": "UAP Investigations",
+  "astronomy": "Astronomy",
+  "space-exploration": "Space Exploration",
+
+  // Opinion Subcategories
+  "editorials": "Editorials",
 };
 
 function resolveCategoryName(slug: string): string {
@@ -119,10 +154,6 @@ export default async function CategoryRoute({ params, searchParams }: { params: 
     return <WorldCategoryPage searchParams={searchParams} />;
   }
 
-  if (params.slug.toLowerCase() === "world-politics" || params.slug.toLowerCase() === "world_politics") {
-    return <WorldPoliticsCategoryPage searchParams={searchParams} />;
-  }
-
   // Convert slug back to proper category string
   const categoryName = resolveCategoryName(params.slug);
   
@@ -140,18 +171,11 @@ export default async function CategoryRoute({ params, searchParams }: { params: 
   );
 
   let initialArticles = topArticles || [];
+  const curatedMocks = getMockArticlesByCategory(categoryName, 10);
 
-  // If there are no articles at all in this category, fill with mock stories so page doesn't look empty
+  // If there are no DB articles (e.g. Vercel preview without backend DB), fill with curated mock stories + real Unsplash images
   if (initialArticles.length === 0) {
-    const mockArticles = Array.from({ length: 3 }).map((_, i) => ({
-      id: 9000 + i,
-      slug: `mock-${params.slug}-${i}`,
-      title: `${categoryName} Update: Major Developments By Florida 24 Staff Part ${i + 1}`,
-      deck: `This is a comprehensive overview of the latest events in ${categoryName}, bringing you the details that matter most.`,
-      writer_name: 'FLORIDA 24 STAFF',
-      image: `https://picsum.photos/seed/${params.slug}${i}/800/600`
-    })) as any;
-    initialArticles = mockArticles;
+    initialArticles = curatedMocks.slice(0, 3) as any;
   }
 
   // 2. Fetch the paginated "More News" stories (10 per page, offset by top 3)
@@ -167,37 +191,19 @@ export default async function CategoryRoute({ params, searchParams }: { params: 
 
   let moreArticlesList = moreArticlesRaw || [];
   if (moreArticlesList.length === 0) {
-    const mockMoreTitles = [
-      `Policy shifts in ${categoryName}: How regulators are adjusting frameworks for 2026`,
-      `Inside the boardroom: Leading executives discuss trends transforming ${categoryName}`,
-      `Market reaction: Key financial indicators and investor sentiment in ${categoryName}`,
-      `Analysis: What bipartisan negotiations mean for future ${categoryName} investments`,
-      `Exclusive survey: Industry stakeholders weigh in on emerging ${categoryName} challenges`,
-      `The global perspective: How international partners view new US ${categoryName} strategies`,
-      `Behind closed doors: Lawmakers debate critical reforms affecting ${categoryName}`
-    ];
-
-    moreArticlesList = mockMoreTitles.map((t, idx) => ({
-      id: 9100 + idx,
-      slug: `mock-${params.slug}-more-${idx + 1}`,
-      title: t,
-      deck: `Detailed reporting and exclusive industry perspectives on key developments in ${categoryName}.`,
-      writer_name: 'FLORIDA 24 STAFF',
-      image: `https://picsum.photos/seed/${params.slug}-more-${idx}/800/600`,
-      created_at: new Date(Date.now() - (idx + 1) * 7200000).toISOString()
-    })) as any;
+    moreArticlesList = curatedMocks.slice(3, 10) as any;
   }
 
   // Remaining articles for the "More News" section after the top 3
   const totalMoreNewsCount = Math.max(moreArticlesList.length, totalArticles - 3);
   const totalMorePages = Math.max(1, Math.ceil(totalMoreNewsCount / MORE_PAGE_SIZE));
 
-  const mapToStory = (article: any): CategoryStory => {
+  const mapToStory = (article: any, idx: number = 0): CategoryStory => {
     return {
       title: article.title,
       deck: article.deck,
-      byline: article.writer_name || 'FLORIDA 24 STAFF',
-      image: article.image || `https://picsum.photos/seed/${article.id}/800/600`,
+      byline: article.writer_name || 'RAKSHAN',
+      image: article.image || EDITORIAL_NEWS_IMAGES[idx % EDITORIAL_NEWS_IMAGES.length],
       slug: article.slug,
       date: formatPublishDate(article.updated_at || article.created_at),
       categoryTag: undefined, // Only World category displays #region tag

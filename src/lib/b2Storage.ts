@@ -38,6 +38,7 @@ export const B2_FOLDERS = {
   DATABASE_BACKUPS: 'database-backups',
   MEDIA: 'media',
   REELS: 'reels',
+  TEAM: 'team',
   THUMBNAILS: 'thumbnails',
 } as const;
 

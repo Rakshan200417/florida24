@@ -1,5 +1,5 @@
-import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
+import { DashboardPageSkeleton } from "@/components/common/PageSkeletons";
 
-export default function WriterLoading() {
-  return <DashboardSkeleton role="writer" />;
+export default function Loading() {
+  return <DashboardPageSkeleton />;
 }

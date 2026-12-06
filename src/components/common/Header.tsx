@@ -118,32 +118,30 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
     { id: "technology", name: "Technology", href: "/category/technology" },
     { id: "industries", name: "Industries", href: "/category/industries" },
     { id: "leaders", name: "Leaders", href: "/category/leaders" },
+    { id: "legal", name: "Legal", href: "/category/legal" },
+    { id: "investigations", name: "Investigations", href: "/category/investigations" },
+    { id: "sports", name: "Sports", href: "/category/sports" },
+    { id: "ufo-space", name: "UFO & Space", href: "/category/ufo-space" },
+    { id: "opinion", name: "Opinion", href: "/category/opinion" },
+    { id: "health", name: "Health", href: "/category/health" },
+    { id: "education", name: "Education", href: "/category/education" },
+    { id: "entertainment", name: "Entertainment", href: "/category/entertainment" },
+    { id: "science", name: "Science", href: "/category/science" },
   ];
 
-  const menuCategories = [
-    { id: "world", name: "World", href: "/category/world" },
-    { id: "world-politics", name: "World Politics", href: "/category/world-politics" },
-    { id: "companies", name: "Companies", href: "/category/companies" },
-    { id: "startups", name: "Startups", href: "/category/startups" },
-    { id: "markets", name: "Markets", href: "/category/markets" },
-    { id: "economy", name: "Economy", href: "/category/economy" },
-    { id: "finance", name: "Finance", href: "/category/finance" },
-    { id: "leaders", name: "Leaders", href: "/category/leaders" },
-    { id: "industries", name: "Industries", href: "/category/industries" },
-    { id: "technology", name: "Technology", href: "/category/technology" },
-  ];
+  const menuCategories = [...navCategories];
 
   const activeCategories = isMenuOpen ? menuCategories : navCategories;
 
   const megaMenuData: Record<string, { name: string; href: string }[]> = {
     world: [
-      { name: "China", href: "/category/china" },
-      { name: "United States", href: "/category/united-states" },
-      { name: "Europe", href: "/category/europe" },
-      { name: "Britain", href: "/category/britain" },
-      { name: "Middle East", href: "/category/middle-east" },
-      { name: "Africa", href: "/category/africa" },
-      { name: "Asia", href: "/category/asia" },
+      { name: "China", href: "/category/world" },
+      { name: "United States", href: "/category/world" },
+      { name: "Europe", href: "/category/world" },
+      { name: "Britain", href: "/category/world" },
+      { name: "Middle East", href: "/category/world" },
+      { name: "Africa", href: "/category/world" },
+      { name: "Asia", href: "/category/world" },
       { name: "Interview", href: "/category/interview" },
     ],
     "world-politics": [
@@ -195,13 +193,39 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
       { name: "Construction", href: "/category/construction" },
       { name: "Design", href: "/category/design" },
       { name: "Textiles", href: "/category/textiles" },
-      { name: "Entertainment", href: "/category/entertainment" },
     ],
     leaders: [
       { name: "Business Leaders", href: "/category/business-leaders" },
       { name: "CEO Interviews", href: "/category/ceo-interviews" },
       { name: "Executive Appointments", href: "/category/executive-appointments" },
       { name: "Leadership Strategies", href: "/category/leadership-strategies" },
+    ],
+    legal: [
+      { name: "Courts", href: "/category/courts" },
+      { name: "Laws & Regulations", href: "/category/laws-regulations" },
+      { name: "Corporate Law", href: "/category/corporate-law" },
+      { name: "Legal Affairs", href: "/category/legal-affairs" },
+    ],
+    investigations: [
+      { name: "Investigative Reports", href: "/category/investigative-reports" },
+      { name: "Corruption", href: "/category/corruption" },
+      { name: "Exposés", href: "/category/exposes" },
+      { name: "Public Accountability", href: "/category/public-accountability" },
+    ],
+    sports: [
+      { name: "Football", href: "/category/football" },
+      { name: "Cricket", href: "/category/cricket" },
+      { name: "Basketball", href: "/category/basketball" },
+      { name: "Tennis", href: "/category/tennis" },
+    ],
+    "ufo-space": [
+      { name: "UFO Sightings", href: "/category/ufo-sightings" },
+      { name: "UAP Investigations", href: "/category/uap-investigations" },
+      { name: "Astronomy", href: "/category/astronomy" },
+      { name: "Space Exploration", href: "/category/space-exploration" },
+    ],
+    opinion: [
+      { name: "Editorials", href: "/category/editorials" },
     ],
   };
 
@@ -266,6 +290,36 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
       { title: "Boardroom Governance Reforms Accelerate Accountability on Data Privacy and Security", slug: "boardroom-governance-reforms-data-privacy", writer_name: "James O'Connor", image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80" },
       { title: "Executive Mentorship Initiatives Drive Retention Across High-Impact STEM Sectors", slug: "executive-mentorship-initiatives-retention", writer_name: "Chloe Dubois", image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=600&q=80" },
     ],
+    legal: [
+      { title: "Supreme Court Reviews Landmark Federal Regulatory Authority Challenge", slug: "supreme-court-reviews-federal-regulatory-authority", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80" },
+      { title: "New Corporate Disclosure Rules Reshape Board Compliance Standards Nationwide", slug: "new-corporate-disclosure-rules-compliance", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=600&q=80" },
+      { title: "Appellate Panel Clarifies Cross-Border Digital Privacy Jurisdiction", slug: "appellate-panel-digital-privacy-jurisdiction", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1521791055366-0d553872125f?auto=format&fit=crop&w=600&q=80" },
+      { title: "Antitrust Enforcement Accelerates Across Healthcare and Cloud Markets", slug: "antitrust-enforcement-healthcare-cloud-markets", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=600&q=80" },
+    ],
+    investigations: [
+      { title: "Special Investigation: Tracing Offshore Procurement Contracts Across Municipal Agencies", slug: "special-investigation-offshore-procurement", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1453928582365-b6ad33cbcf64?auto=format&fit=crop&w=600&q=80" },
+      { title: "Inside the Audit Trail: How Billions in Infrastructure Grants Went Unmonitored", slug: "audit-trail-infrastructure-grants-unmonitored", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80" },
+      { title: "Whistleblower Filings Reveal Systemic Gaps in Coastal Environmental Oversight", slug: "whistleblower-filings-coastal-oversight", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80" },
+      { title: "Public Accountability Report: Mapping Lobbying Disclosures in State Energy Bills", slug: "public-accountability-lobbying-energy-bills", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=600&q=80" },
+    ],
+    sports: [
+      { title: "Championship Quarterfinals Set as Defensive Powerhouses Dominate Late Season", slug: "championship-quarterfinals-defensive-powerhouses", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80" },
+      { title: "International Cricket Series Delivers Record Broadcast Ratings Across North America", slug: "international-cricket-series-record-ratings", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=600&q=80" },
+      { title: "Playoff Basketball Analytics: How Three-Point Spacing Transformed Modern Rosters", slug: "playoff-basketball-analytics-three-point-spacing", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=600&q=80" },
+      { title: "Grand Slam Tennis Preview: Rising Contenders Challenge Veteran Baseline Dominance", slug: "grand-slam-tennis-preview-rising-contenders", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=600&q=80" },
+    ],
+    "ufo-space": [
+      { title: "Declassified Aviation Logs Prompt New Congressional Briefing on UAP Encounters", slug: "declassified-aviation-logs-uap-briefing", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=600&q=80" },
+      { title: "Deep-Space Observatory Detects Unexpected Atmospheric Signatures on Exoplanet", slug: "deep-space-observatory-exoplanet-signatures", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=600&q=80" },
+      { title: "Florida Space Coast Prepares Next-Generation Heavy-Lift Lunar Cargo Launch", slug: "florida-space-coast-lunar-cargo-launch", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=600&q=80" },
+      { title: "Independent Scientists Deploy Multi-Sensor Sky Arrays to Track Anomalous Sightings", slug: "independent-scientists-multi-sensor-sky-arrays", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80" },
+    ],
+    opinion: [
+      { title: "Editorial: Why Transparent Public Data Is the Cornerstone of Modern Journalism", slug: "editorial-transparent-public-data-journalism", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=600&q=80" },
+      { title: "Editorial: Rebalancing Urban Growth and Coastal Resilience Across Florida", slug: "editorial-rebalancing-urban-growth-florida", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=600&q=80" },
+      { title: "Opinion: The Economic Case for Smarter Regional Transit Investments", slug: "opinion-economic-case-regional-transit", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80" },
+      { title: "Editorial: Safeguarding Civic Trust in an Era of Synthetic Media", slug: "editorial-safeguarding-civic-trust-synthetic-media", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=600&q=80" },
+    ],
   };
 
   const handleCategoryMouseEnter = (categoryId: string) => {
@@ -273,6 +327,13 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
       clearTimeout(hoverTimeoutRef.current);
       hoverTimeoutRef.current = null;
     }
+
+    // Standalone categories (Health, Education, Entertainment, Science) have no mega menu
+    if (!megaMenuData[categoryId] || megaMenuData[categoryId].length === 0) {
+      setHoveredCategory(null);
+      return;
+    }
+
     setHoveredCategory(categoryId);
 
     // Fetch live approved/published articles for this main category from DB
@@ -378,67 +439,8 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
           onMouseLeave={handleCategoryMouseLeave}
           className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
         >
-          {/* Desktop Mega Menu Background Panel (from Hamburger Toggle) */}
-          {isMenuOpen && (
-            <div className="absolute left-0 top-full w-full bg-white shadow-xl min-h-[390px] z-40">
-              {/* Mega Menu Footer */}
-              <div className="max-w-[1440px] mx-auto px-8 absolute bottom-8 left-0 right-0">
-                <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-                  <div className="flex items-center space-x-4">
-                    <span className="text-[#ce1126] font-black uppercase tracking-wider">FOLLOW US</span>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">X</a>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">INSTAGRAM</a>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">FACEBOOK</a>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">LINKEDIN</a>
-                  </div>
-
-                  {/* Right Bottom Corner: Login & Register for guests, My Account & Log Out for logged in users */}
-                  <div className="flex items-center gap-3">
-                    {user ? (
-                      <>
-                        <a
-                          href={
-                            user.role === "admin"
-                              ? "/admin"
-                              : ["writer", "staff_writer", "contributor"].includes(user.role)
-                                ? "/writer"
-                                : "/reader"
-                          }
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                        >
-                          My Account
-                        </a>
-                        <button
-                          onClick={handleLogout}
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
-                        >
-                          Log Out
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <a
-                          href="/login"
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                        >
-                          Login
-                        </a>
-                        <a
-                          href="/registration"
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
-                        >
-                          Register
-                        </a>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Category Hover Mega Menu (4 Recent Articles + Subcategories) */}
-          {!isMenuOpen && hoveredCategory && (
+          {/* Category Hover Mega Menu (4 Recent Articles + Subcategories — only for categories with megaMenuData) */}
+          {!isMenuOpen && hoveredCategory && (megaMenuData[hoveredCategory]?.length || 0) > 0 && (
             <div
               onMouseEnter={() => {
                 if (hoverTimeoutRef.current) {
@@ -463,14 +465,6 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                         </a>
                       </li>
                     ))}
-                    <li className="pt-2">
-                      <a
-                        href={navCategories.find((c) => c.id === hoveredCategory)?.href || "#"}
-                        className="text-[#ce1126] hover:underline font-bold text-[12px] uppercase tracking-wider block"
-                      >
-                        View All Articles &rarr;
-                      </a>
-                    </li>
                   </ul>
                 </div>
 
@@ -515,40 +509,119 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
             </div>
           )}
 
-          <div
-            className={`max-w-[1440px] mx-auto px-3 flex items-start justify-center transition-all duration-300 ease-out py-1 text-[12px] min-[1280px]:py-2 min-[1280px]:text-[16px] font-normal text-[#1e1e1e] tracking-normal`}
-          >
-            <div className={`flex items-start relative z-50 transition-all duration-300 ease-out ${isMenuOpen ? "space-x-8 md:space-x-12 lg:space-x-16" : "space-x-4 md:space-x-6"}`}>
-              {activeCategories.map((cat) => {
-                const subCategories = megaMenuData[cat.id] || [];
-                return (
-                  <div
-                    key={cat.name}
-                    className="relative"
-                    onMouseEnter={() => handleCategoryMouseEnter(cat.id)}
-                  >
-                    <a
-                      href={cat.href}
-                      className={`transition-colors py-1 block whitespace-nowrap ${pathname === cat.href ? "text-[#ce1126] border-b-2 border-[#ce1126]" : "hover:text-[#ce1126]"}`}
+          {/* Desktop Navigation Bar + Previous-Style Inline Dropdown Subcategories Under Each Main Category */}
+          <div className={`${isMenuOpen ? "bg-white shadow-2xl border-b-2 border-[#ce1126]" : ""}`}>
+            <div
+              className={`w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal text-[#1e1e1e] tracking-tight ${
+                isMenuOpen ? "pt-2 pb-5 max-h-[82vh] overflow-y-auto" : "py-1.5 flex items-center justify-center"
+              }`}
+            >
+              <div
+                className={
+                  isMenuOpen
+                    ? "flex items-start justify-between gap-x-1 xl:gap-x-1.5 2xl:gap-x-2 w-full"
+                    : "flex flex-wrap items-center justify-center gap-x-2.5 xl:gap-x-3 2xl:gap-x-3.5 gap-y-1 text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] relative z-30"
+                }
+              >
+                {navCategories.map((cat) => {
+                  const subCategories = megaMenuData[cat.id] || [];
+                  return (
+                    <div
+                      key={cat.id}
+                      className={isMenuOpen ? "flex flex-col items-start min-w-0 flex-1" : "relative"}
+                      onMouseEnter={() => handleCategoryMouseEnter(cat.id)}
                     >
-                      {cat.name}
-                    </a>
-                    {isMenuOpen && subCategories.length > 0 && (
-                      <div className="absolute left-0 top-full mt-4 w-[130px] pr-2">
-                        <ul className="space-y-3 text-[13px] font-medium text-gray-800">
+                      <a
+                        href={cat.href}
+                        onClick={() => isMenuOpen && setIsMenuOpen(false)}
+                        className={`transition-colors py-1 block whitespace-nowrap ${
+                          isMenuOpen
+                            ? "text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] font-bold text-gray-900 hover:text-[#ce1126]"
+                            : ""
+                        } ${
+                          pathname === cat.href
+                            ? "text-[#ce1126] border-b-2 border-[#ce1126] font-semibold"
+                            : "hover:text-[#ce1126]"
+                        }`}
+                      >
+                        {cat.name}
+                      </a>
+                      {isMenuOpen && subCategories.length > 0 && (
+                        <ul className="mt-2.5 space-y-2 text-[9px] xl:text-[10px] 2xl:text-[10.5px] font-medium text-gray-700 w-full pr-1">
                           {subCategories.map((sub) => (
                             <li key={sub.name}>
-                              <a href={sub.href} className="hover:text-[#ce1126] transition-colors block leading-tight break-words">
+                              <a
+                                href={sub.href}
+                                onClick={() => setIsMenuOpen(false)}
+                                className="hover:text-[#ce1126] transition-colors block leading-[1.25] break-words"
+                              >
                                 {sub.name}
                               </a>
                             </li>
                           ))}
                         </ul>
-                      </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Menu Bar Footer when Hamburger Menu is Open */}
+              {isMenuOpen && (
+                <div className="mt-7 pt-4 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span className="text-[#ce1126] font-black uppercase tracking-wider">FOLLOW US</span>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">X</a>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">INSTAGRAM</a>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">FACEBOOK</a>
+                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">LINKEDIN</a>
+                    <span className="text-gray-300">|</span>
+                    <a href="/leadership" onClick={() => setIsMenuOpen(false)} className="font-bold text-gray-900 hover:text-[#ce1126] uppercase tracking-wider">
+                      Leadership
+                    </a>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {user ? (
+                      <>
+                        <a
+                          href={
+                            user.role === "admin"
+                              ? "/admin"
+                              : ["writer", "staff_writer", "contributor"].includes(user.role)
+                                ? "/writer"
+                                : "/reader"
+                          }
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                        >
+                          My Account
+                        </a>
+                        <button
+                          onClick={handleLogout}
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
+                        >
+                          Log Out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <a
+                          href="/login"
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
+                        >
+                          Login
+                        </a>
+                        <a
+                          href="/registration"
+                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
+                        >
+                          Register
+                        </a>
+                      </>
                     )}
                   </div>
-                );
-              })}
+                </div>
+              )}
             </div>
           </div>
         </nav>

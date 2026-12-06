@@ -130,6 +130,13 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
   const [contactRows]: any = await pool.query('SELECT * FROM `contact_submissions` ORDER BY `id` ASC');
   const [advertiseLeadRows]: any = await pool.query('SELECT * FROM `advertise_leads` ORDER BY `id` ASC');
   const [shortsReelsRows]: any = await pool.query('SELECT * FROM `shorts_reels` ORDER BY `id` ASC');
+  let teamMemberRows: any[] = [];
+  try {
+    const [rows]: any = await pool.query('SELECT * FROM `team_members` ORDER BY `display_order` ASC, `id` ASC');
+    teamMemberRows = rows || [];
+  } catch {
+    teamMemberRows = [];
+  }
 
   // Build lookup maps
   const profileByEmail = new Map<string, any>();
@@ -368,6 +375,7 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
       contact_messages: formattedContactMessages,
       advertise_leads: formattedAdvertiseLeads,
       shorts_reels: shortsReelsRows,
+      team_members: teamMemberRows,
     },
     // Raw table rows for direct SQL restore compatibility
     tables: {
@@ -382,6 +390,7 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
       contact_submissions: contactRows,
       advertise_leads: advertiseLeadRows,
       shorts_reels: shortsReelsRows,
+      team_members: teamMemberRows,
     },
   };
 

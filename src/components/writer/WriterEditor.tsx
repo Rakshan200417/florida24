@@ -78,10 +78,21 @@ export const mainSectionCategories = [
   "Markets",
   "Economy",
   "Finance",
-  "Leaders",
-  "Industries",
   "Technology",
-  "Interview",
+  "Industries",
+  "Leaders",
+  "Legal",
+  "Investigations",
+  "Sports",
+  "UFO & Space",
+  "Opinion",
+];
+
+export const standaloneMainCategories = [
+  "Health",
+  "Education",
+  "Entertainment",
+  "Science",
 ];
 
 export const worldPoliticsSubcategories = [
@@ -105,6 +116,7 @@ export const allAvailableSubcategories = [
   "Africa",
   "China",
   "United States",
+  "Interview",
   // Companies
   "Corporate Announcements",
   "Mergers & Acquisitions",
@@ -141,17 +153,39 @@ export const allAvailableSubcategories = [
   "Construction",
   "Design",
   "Textiles",
-  "Entertainment",
   // Leaders
   "Business Leaders",
   "CEO Interviews",
   "Executive Appointments",
   "Leadership Strategies",
+  // Legal
+  "Courts",
+  "Laws & Regulations",
+  "Corporate Law",
+  "Legal Affairs",
+  // Investigations
+  "Investigative Reports",
+  "Corruption",
+  "Exposés",
+  "Public Accountability",
+  // Sports
+  "Football",
+  "Cricket",
+  "Basketball",
+  "Tennis",
+  // UFO & Space
+  "UFO Sightings",
+  "UAP Investigations",
+  "Astronomy",
+  "Space Exploration",
+  // Opinion
+  "Editorials",
 ];
 
 export const navbarCategories = [
   "World",
   ...mainSectionCategories,
+  ...standaloneMainCategories,
   ...allAvailableSubcategories,
 ];
 
@@ -1433,42 +1467,8 @@ export default function WriterEditor({
                     className="fixed inset-0 z-40"
                     onClick={() => setIsCategoryDropdownOpen(false)}
                   ></div>
-                  <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-none shadow-lg py-1 max-h-60 overflow-y-auto">
-                    {/* 1. World Politics (Click to expand accordion showing subcategories) */}
-                    <div>
-                      <div
-                        className={`w-full text-left px-4 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${category === "World Politics" || worldPoliticsSubcategories.includes(category) ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveHoverCategory(activeHoverCategory === "World Politics" ? null : "World Politics");
-                        }}
-                      >
-                        <span>World Politics</span>
-                        <ChevronDown size={14} className={`text-gray-400 transition-transform ${activeHoverCategory === "World Politics" ? "rotate-180" : ""}`} />
-                      </div>
-
-                      {activeHoverCategory === "World Politics" && (
-                        <div className="bg-gray-50 py-1 border-y border-gray-100">
-                          {worldPoliticsSubcategories.map((sub) => (
-                            <button
-                              key={sub}
-                              type="button"
-                              onClick={() => {
-                                setCategory(sub);
-                                setIsCategoryDropdownOpen(false);
-                                setSelectedSubcategories([]);
-                                setActiveHoverCategory(null);
-                              }}
-                              className={`w-full text-left px-6 py-2 text-xs transition-colors ${category === sub ? "bg-red-100 text-[#ce1126] font-bold" : "text-gray-600 hover:bg-gray-200 font-medium"}`}
-                            >
-                              {sub}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* 2. World (Click to expand accordion showing regions) */}
+                  <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-none shadow-lg py-1 max-h-72 overflow-y-auto">
+                    {/* 1. World (ONLY World has expandable region accordion — displays on World page with #Region) */}
                     <div>
                       <div
                         className={`w-full text-left px-4 py-2 text-xs flex items-center justify-between cursor-pointer transition-colors ${category === "World" || worldRegions.includes(category) ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
@@ -1502,7 +1502,7 @@ export default function WriterEditor({
                       )}
                     </div>
 
-                    {/* 3. The rest of the main section categories */}
+                    {/* 2. All Main Section Categories (World Politics, Companies, ..., Legal, Investigations, Sports, UFO & Space, Opinion) */}
                     {mainSectionCategories.map((cat) => (
                       <button
                         key={cat}
@@ -1511,6 +1511,7 @@ export default function WriterEditor({
                           setCategory(cat);
                           setIsCategoryDropdownOpen(false);
                           setSelectedSubcategories([]);
+                          setActiveHoverCategory(null);
                         }}
                         className={`w-full text-left px-4 py-2 text-xs transition-colors ${category === cat ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
                       >
@@ -1518,8 +1519,33 @@ export default function WriterEditor({
                       </button>
                     ))}
 
-                    {/* 4. All Other Menubar Categories / Subcategories */}
-                    <div className="border-t border-gray-100 my-1 pt-1">
+                    {/* 3. Standalone Main Categories (Health, Education, Entertainment, Science) */}
+                    <div className="border-t border-gray-200 my-1 pt-1">
+                      <div className="px-4 py-1 text-[10px] font-black uppercase tracking-wider text-gray-400">
+                        Standalone Categories
+                      </div>
+                      {standaloneMainCategories.map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setCategory(cat);
+                            setIsCategoryDropdownOpen(false);
+                            setSelectedSubcategories([]);
+                            setActiveHoverCategory(null);
+                          }}
+                          className={`w-full text-left px-4 py-2 text-xs transition-colors ${category === cat ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* 4. All Separate Sub-Category Pages (including Congress, White House, Election, United Nations, Courts, Football, etc.) */}
+                    <div className="border-t border-gray-200 my-1 pt-1">
+                      <div className="px-4 py-1 text-[10px] font-black uppercase tracking-wider text-gray-400">
+                        Category Pages (Sub-Sections)
+                      </div>
                       {allAvailableSubcategories
                         .filter((sub) => !worldRegions.includes(sub))
                         .map((cat) => (
@@ -1530,6 +1556,7 @@ export default function WriterEditor({
                               setCategory(cat);
                               setIsCategoryDropdownOpen(false);
                               setSelectedSubcategories([]);
+                              setActiveHoverCategory(null);
                             }}
                             className={`w-full text-left px-4 py-2 text-xs transition-colors ${category === cat ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
                           >
@@ -1556,6 +1583,7 @@ export default function WriterEditor({
               <div className="grid grid-cols-2 gap-2 text-xs">
                 {[
                   ...mainSectionCategories,
+                  ...standaloneMainCategories,
                   ...allAvailableSubcategories.filter((c) => !worldRegions.includes(c)),
                 ]
                   .filter((c, idx, arr) => arr.indexOf(c) === idx && c !== category)

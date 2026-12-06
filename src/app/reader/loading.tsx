@@ -1,5 +1,5 @@
-import ReaderSkeleton from "@/components/dashboard/ReaderSkeleton";
+import { DashboardPageSkeleton } from "@/components/common/PageSkeletons";
 
 export default function Loading() {
-  return <ReaderSkeleton />;
+  return <DashboardPageSkeleton />;
 }
