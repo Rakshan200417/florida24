@@ -440,6 +440,17 @@ export const OFFICIAL_ADMIN_EMAIL =
   process.env.SMTP_USER ||
   "direct@florida24news.com";
 
+/**
+ * Extracts a clean bare email address from SMTP_FROM / SMTP_USER so Nodemailer
+ * never receives a double-wrapped header like `"Name" <"Other" <a@b.com>>`.
+ */
+function getFormattedFromHeader(): string {
+  const raw = (process.env.SMTP_USER || process.env.SMTP_FROM || OFFICIAL_ADMIN_EMAIL).trim();
+  const angleMatch = raw.match(/<([^>]+)>/);
+  const bareEmail = (angleMatch ? angleMatch[1] : raw).replace(/["']/g, "").trim() || OFFICIAL_ADMIN_EMAIL;
+  return `"Florida 24 News Network LLC" <${bareEmail}>`;
+}
+
 function buildBrandedLogoAttachment() {
   const attachments: Array<{
     filename: string;
@@ -548,16 +559,13 @@ export async function sendContributorReminderEmail(
       <tr>
         <td style="padding: 10px 34px 32px 34px;">
           <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.6; color: #111827; font-weight: 700;">
-            Dear ${displayName},
-          </p>
-          <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #374151;">
-            This is a reminder email regarding your weekly contributor target. You have currently submitted <strong>${submittedCount}/5 articles</strong> this week.
+            Hey Contributor ${displayName},
           </p>
           <p style="margin: 0 0 16px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.65; color: #111827; background-color: #fffbeb; border-left: 4px solid #c89126; padding: 12px 16px;">
-            You need to add <strong>${safeRemaining} more ${articleWord}</strong> within tomorrow (before Monday 00:00 AM) to complete your weekly 5/5 requirement.
+            Hey Contributor <strong>${displayName}</strong>, you should submit the remaining <strong>${safeRemaining} ${articleWord}</strong> before Monday 00:00 AM (current progress: <strong>${submittedCount}/5</strong> this week).
           </p>
           <p style="margin: 0 0 20px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.6; color: #6b7280;">
-            Please note that contributor accounts that do not complete 5/5 articles before Monday 00:00 AM will be automatically suspended. If you have any questions, contact our admin team at <a href="mailto:${OFFICIAL_ADMIN_EMAIL}" style="color: #ce1126; font-weight: 700; text-decoration: underline;">${OFFICIAL_ADMIN_EMAIL}</a>.
+            Please note that contributor accounts that do not submit all 5/5 articles before Monday 00:00 AM will be automatically suspended. If you have any questions, contact the admin at <a href="mailto:${OFFICIAL_ADMIN_EMAIL}" style="color: #ce1126; font-weight: 700; text-decoration: underline;">${OFFICIAL_ADMIN_EMAIL}</a>.
           </p>
           <div>
             <a href="${writerUrl}" target="_blank" style="color: #ce1126; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-decoration: underline; text-transform: uppercase;">
@@ -584,7 +592,7 @@ export async function sendContributorReminderEmail(
 </body>
 </html>`;
 
-  const subject = `Reminder: You need to add ${safeRemaining} more ${articleWord} within tomorrow - Florida 24`;
+  const subject = `Reminder: Hey Contributor ${displayName}, submit remaining ${safeRemaining} ${articleWord} - Florida 24`;
   const transporter = getSmtpTransporter();
 
   if (!transporter) {
@@ -593,9 +601,8 @@ export async function sendContributorReminderEmail(
   }
 
   try {
-    const fromEmail = process.env.SMTP_FROM || process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
     await transporter.sendMail({
-      from: `"Florida 24 News Network LLC" <${fromEmail}>`,
+      from: getFormattedFromHeader(),
       to: recipientEmail,
       subject,
       html,
@@ -745,9 +752,8 @@ export async function sendAccountSuspensionEmail(
   }
 
   try {
-    const fromEmail = process.env.SMTP_FROM || process.env.SMTP_USER || OFFICIAL_ADMIN_EMAIL;
     await transporter.sendMail({
-      from: `"Florida 24 News Network LLC" <${fromEmail}>`,
+      from: getFormattedFromHeader(),
       to: recipientEmail,
       subject,
       html,

@@ -1165,8 +1165,8 @@ export default function AdminDashboard() {
                               <span
                                 className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${
                                   isContrib
-                                    ? "text-amber-800 bg-amber-50 border border-amber-300"
-                                    : "text-slate-700 bg-slate-100 border border-slate-200"
+                                    ? "text-purple-700 bg-purple-50 border border-purple-200"
+                                    : "text-blue-700 bg-blue-50 border border-blue-200"
                                 }`}
                               >
                                 {isContrib ? "Contributor" : "Staff Writer"}
@@ -1304,11 +1304,11 @@ export default function AdminDashboard() {
                           <td className="py-4 px-4">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${
-                                isDefaultAdmin ? 'text-amber-700 bg-amber-50 border border-amber-200' :
-                                sysUser.role === 'admin' ? 'text-[#ce1126] bg-red-50 border border-red-100' :
-                                isStaffWriter ? 'text-slate-700 bg-slate-100 border border-slate-200' :
-                                isContributor ? 'text-amber-800 bg-amber-50 border border-amber-300' :
-                                'text-emerald-600 bg-emerald-50 border border-emerald-100'
+                                isDefaultAdmin ? 'text-amber-800 bg-amber-50 border border-amber-300' :
+                                sysUser.role === 'admin' ? 'text-[#ce1126] bg-red-50 border border-red-200' :
+                                isStaffWriter ? 'text-blue-700 bg-blue-50 border border-blue-200' :
+                                isContributor ? 'text-purple-700 bg-purple-50 border border-purple-200' :
+                                'text-emerald-700 bg-emerald-50 border border-emerald-200'
                               }`}>
                                 {isDefaultAdmin ? 'Default Admin' : isStaffWriter ? 'Staff Writer' : isContributor ? 'Contributor' : sysUser.role}
                               </span>

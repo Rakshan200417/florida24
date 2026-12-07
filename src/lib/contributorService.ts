@@ -252,14 +252,15 @@ export async function evaluateContributorStatus(email: string): Promise<Contribu
             [blockReason, prevYearWeek, prevYearWeek, user.id]
           );
 
-          sendAccountSuspensionEmail(
+          const emailRes = await sendAccountSuspensionEmail(
             user.email,
             user.name,
             'contributor',
             `Your Florida 24 <strong>Contributor</strong> account has been automatically suspended because you submitted <strong>${prevWeekSubmitted}/${CONTRIBUTOR_WEEKLY_QUOTA} articles</strong> last week and did not complete the required 5/5 articles before Monday 00:00 AM.`
-          ).catch((err) => {
-            console.error('[Contributor] Auto-suspension email error:', err);
-          });
+          );
+          if (!emailRes.success) {
+            console.error('[Contributor] Auto-suspension email failed:', emailRes.error);
+          }
         } catch (e) {
           console.warn('[Contributor] Failed to persist missed-quota auto-suspension:', e);
         }
@@ -290,18 +291,20 @@ export async function evaluateContributorStatus(email: string): Promise<Contribu
     const reminderSentWeek = user.reminder_sent_week ? Number(user.reminder_sent_week) : 0;
     if (!isBlocked && (isMySqlSunday || isSunday) && remainingThisWeek > 0 && reminderSentWeek < currentYearWeek) {
       try {
-        await pool.execute(
-          `UPDATE users SET reminder_sent_week = ? WHERE id = ?`,
-          [currentYearWeek, user.id]
-        );
-        sendContributorReminderEmail(
+        const remRes = await sendContributorReminderEmail(
           user.email,
           user.name,
           submittedThisWeek,
           remainingThisWeek
-        ).catch((err) => {
-          console.error('[Contributor] Sunday reminder email error:', err);
-        });
+        );
+        if (remRes.success) {
+          await pool.execute(
+            `UPDATE users SET reminder_sent_week = ? WHERE id = ?`,
+            [currentYearWeek, user.id]
+          );
+        } else {
+          console.error('[Contributor] Sunday reminder email failed (will retry):', remRes.error);
+        }
       } catch (e) {
         console.warn('[Contributor] Failed to trigger Sunday reminder:', e);
       }
@@ -406,16 +409,17 @@ export async function setUserBlocked(
     );
 
     if (targetUser.email) {
-      sendAccountSuspensionEmail(
+      const emailRes = await sendAccountSuspensionEmail(
         targetUser.email,
         targetUser.name,
         roleType,
         isContrib
           ? `Your Florida 24 <strong>Contributor</strong> account has been suspended by the administrator.`
           : `Your Florida 24 <strong>Staff Writer</strong> account has been suspended by the administrator.`
-      ).catch((err) => {
-        console.error('[AccountBlock] Suspension email error:', err);
-      });
+      );
+      if (!emailRes.success) {
+        console.error('[AccountBlock] Suspension email failed:', emailRes.error);
+      }
     }
   } else {
     const prevYearWeek = Number(targetUser.prev_yearweek || 0);
