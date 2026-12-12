@@ -413,9 +413,13 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
           )}
         </div>
 
-        {/* Center Florida 24 Brand Logo */}
-        <div className="flex-1 flex justify-center items-center pointer-events-none absolute left-0 right-0">
-          <a href="/" className="pointer-events-auto flex items-center justify-center py-1" aria-label="Florida 24 Home">
+        {/* Center Florida 24 Brand Logo (Full Clickable Home Button above side flex containers) */}
+        <div className="absolute inset-y-0 left-0 right-0 z-20 flex justify-center items-center pointer-events-none">
+          <a
+            href="/"
+            className="pointer-events-auto flex items-center justify-center h-full px-6 cursor-pointer hover:opacity-90 transition-opacity"
+            aria-label="Florida 24 Home"
+          >
             {isCompact ? (
               <img
                 src="/images/scroll-logo.svg"
@@ -469,7 +473,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
           onMouseLeave={handleCategoryMouseLeave}
           className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
         >
-          {/* Category Hover Mega Menu (4 Recent Articles + Subcategories — only for categories with megaMenuData) */}
+          {/* Category Hover Mega Menu (Uniform Compact Height + Scrollable Hidden-Scrollbar Sections + 2x2 Compact Horizontal Stories) */}
           {!isMenuOpen && hoveredCategory && (megaMenuData[hoveredCategory]?.length || 0) > 0 && (
             <div
               onMouseEnter={() => {
@@ -479,18 +483,21 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                 }
               }}
               onMouseLeave={handleCategoryMouseLeave}
-              className="absolute left-0 top-full w-full bg-white shadow-xl border-b-2 border-[#ce1126] border-t border-gray-100 z-50 py-4 animate-in fade-in duration-150"
+              className="absolute left-0 top-full w-full bg-[#fafafa] shadow-lg border-b border-gray-200 border-t border-gray-100 z-50 py-5 animate-in fade-in duration-150"
             >
-              <div className="max-w-[1160px] mx-auto px-5 grid grid-cols-12 gap-5">
-                {/* Left Column: Subcategories (col-span-3) */}
-                <div className="col-span-3 border-r border-gray-200 pr-4">
-                  <div className="text-[12px] font-black uppercase tracking-[0.14em] text-[#ce1126] mb-2.5">
-                    {navCategories.find((c) => c.id === hoveredCategory)?.name}
+              <div className="max-w-[1240px] mx-auto px-6 grid grid-cols-12 gap-7 items-start">
+                {/* Left Column: Scrollable Subcategories (Hidden Scrollbar, Uniform Height) */}
+                <div className="col-span-2 border-r border-gray-200 pr-5">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3">
+                    SECTIONS
                   </div>
-                  <ul className="space-y-1.5 text-[12px] font-semibold text-gray-800">
+                  <ul className="max-h-[146px] overflow-y-auto scrollbar-hide space-y-2.5 text-[13px] font-bold text-gray-800 pr-1">
                     {(megaMenuData[hoveredCategory] || []).map((sub) => (
                       <li key={sub.name}>
-                        <a href={sub.href} className="hover:text-[#ce1126] transition-colors block py-0.5">
+                        <a
+                          href={sub.href}
+                          className="hover:text-[#ce1126] transition-colors block leading-snug"
+                        >
                           {sub.name}
                         </a>
                       </li>
@@ -498,12 +505,12 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                   </ul>
                 </div>
 
-                {/* Right Column: 4 Recent Articles in Compact 2x2 Horizontal Layout (col-span-9) */}
-                <div className="col-span-9">
-                  <div className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-gray-400 mb-2.5">
+                {/* Right Column: 4 Recent Articles in Compact 2x2 Horizontal Layout */}
+                <div className="col-span-10">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3.5">
                     LATEST IN {navCategories.find((c) => c.id === hoveredCategory)?.name?.toUpperCase()}
                   </div>
-                  <div className="grid grid-cols-2 gap-x-5 gap-y-3">
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-5">
                     {(() => {
                       const live = liveMegaMenuArticles[hoveredCategory] || [];
                       const fallback = categoryHoverArticlesFallback[hoveredCategory] || categoryHoverArticlesFallback["world"] || [];
@@ -519,9 +526,9 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                       <a
                         key={art.slug || idx}
                         href={`/news/${art.slug}`}
-                        className="group flex items-start gap-3 pb-2.5 border-b border-gray-100 last:border-b-0 [&:nth-last-child(2)]:border-b-0"
+                        className="group flex items-start gap-3.5 min-w-0"
                       >
-                        <div className="w-[112px] xl:w-[126px] aspect-[16/10] bg-gray-100 overflow-hidden rounded-sm shrink-0">
+                        <div className="w-[62px] h-[62px] bg-gray-200 overflow-hidden rounded-[2px] shrink-0">
                           <img
                             src={art.image}
                             alt={art.title}
@@ -529,17 +536,11 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-[12.5px] xl:text-[13px] font-bold font-din leading-[1.2] text-gray-900 group-hover:text-[#ce1126] transition-colors line-clamp-2">
+                          <h4 className="text-[13.5px] font-bold font-din leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors truncate">
                             {art.title}
                           </h4>
-                          {art.deck && (
-                            <p className="mt-1 text-[10.5px] leading-[1.3] text-gray-500 font-georgia-regular line-clamp-1">
-                              {art.deck}
-                            </p>
-                          )}
-                          <p className="mt-1 text-[8.5px] uppercase tracking-[0.12em] text-gray-500 font-author">
-                            <span className="font-normal font-author">By </span>
-                            <span className="font-bold font-author">{art.writer_name}</span>
+                          <p className="mt-1 text-[11.5px] leading-[1.38] text-gray-500 font-sans line-clamp-2">
+                            {art.deck || `Read the latest Florida 24 coverage and analysis by ${art.writer_name}.`}
                           </p>
                         </div>
                       </a>
@@ -608,9 +609,9 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
             )}
 
             <div className="px-4 py-4 divide-y divide-white/10 flex-1">
-              {/* Sidebar Account / Profile Info (No duplicate top Sign Out button) */}
-              <div className="pb-3.5">
-                {user ? (
+              {/* Sidebar Account / Profile Info (Shown only when logged in; guests use bottom Login / Register) */}
+              {user && (
+                <div className="pb-3.5">
                   <div className="flex items-center gap-3 px-1">
                     <div className="w-9 h-9 rounded-full bg-[#ce1126] text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 border border-white/15">
                       {user.avatar_url ? (
@@ -628,17 +629,8 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                       </div>
                     </div>
                   </div>
-                ) : (
-                  <a
-                    href="/login"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#ce1126] text-white text-xs font-bold uppercase tracking-wider rounded-sm hover:bg-[#b00f20] transition-colors"
-                  >
-                    <User size={15} />
-                    <span>Sign In / Profile</span>
-                  </a>
-                )}
-              </div>
+                </div>
+              )}
 
               {activeCategories.map((cat) => {
                 const subCategories = megaMenuData[cat.id] || [];
