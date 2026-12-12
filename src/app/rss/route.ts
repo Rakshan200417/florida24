@@ -3,6 +3,19 @@ import pool from '@/lib/db';
 
 export const runtime = 'nodejs';
 
+function escapeXml(str: string): string {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function safeCdata(str: string): string {
+  return String(str || '').replace(/\]\]>/g, ']]]]><![CDATA[>');
+}
+
 export async function GET(request: Request) {
   try {
     const host = request.headers.get('host') || 'localhost:3000';
@@ -20,7 +33,7 @@ export async function GET(request: Request) {
 
     const itemsXml = (rows || [])
       .map((article: any) => {
-        const articleUrl = `${baseUrl}/news/${article.slug}`;
+        const articleUrl = escapeXml(`${baseUrl}/news/${article.slug}`);
         const pubDate = new Date(article.created_at).toUTCString();
 
         // Extract clean description from deck or content
@@ -44,7 +57,7 @@ export async function GET(request: Request) {
           const isWebp = imgUrl.toLowerCase().includes('.webp');
           const isPng = imgUrl.toLowerCase().includes('.png');
           const mimeType = isWebp ? 'image/webp' : isPng ? 'image/png' : 'image/jpeg';
-          enclosureTag = `\n<enclosure url="${imgUrl}" length="0" type="${mimeType}"/>`;
+          enclosureTag = `\n<enclosure url="${escapeXml(imgUrl)}" length="0" type="${mimeType}"/>`;
         }
 
         const authorName = article.writer_name || 'Florida 24 Editorial';
@@ -52,19 +65,19 @@ export async function GET(request: Request) {
 
         return `<item>
 <title>
-<![CDATA[ ${article.title} ]]>
+<![CDATA[ ${safeCdata(article.title)} ]]>
 </title>
 <link>${articleUrl}</link>
 <guid isPermaLink="true">${articleUrl}</guid>
 <description>
-<![CDATA[ ${desc} ]]>
+<![CDATA[ ${safeCdata(desc)} ]]>
 </description>
 <pubDate>${pubDate}</pubDate>
 <author>
-<![CDATA[ ${authorName} ]]>
+<![CDATA[ ${safeCdata(authorName)} ]]>
 </author>
 <category>
-<![CDATA[ ${categoryName} ]]>
+<![CDATA[ ${safeCdata(categoryName)} ]]>
 </category>${enclosureTag}
 </item>`;
       })

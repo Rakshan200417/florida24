@@ -35,6 +35,7 @@ export async function GET(request: Request) {
     const mapped = (articles || []).map((a: any) => ({
       id: a.id,
       title: a.title,
+      deck: a.deck || a.card_summary || '',
       slug: a.slug,
       writer_name: a.writer_name || 'Florida 24 Staff',
       image: a.image || `https://picsum.photos/seed/${a.id}/600/400`,

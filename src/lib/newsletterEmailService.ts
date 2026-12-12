@@ -167,7 +167,7 @@ export async function prepareNewsletterEmailContent(
   let domainLabel = "florida-24.com";
   try {
     domainLabel = new URL(baseUrl).hostname;
-  } catch {}
+  } catch { }
 
   const articleSlug =
     article.slug ||
@@ -299,8 +299,8 @@ export async function prepareNewsletterEmailContent(
   const finalArticleImageHtml = articleImageCid
     ? `<img src="cid:${articleImageCid}" alt="${article.title}" width="240" style="width: 240px; height: 180px; object-fit: cover; border-radius: 2px; border: 1px solid #e5e7eb; display: block;" />`
     : resolvedArticleImageSrc
-    ? `<img src="${resolvedArticleImageSrc}" alt="${article.title}" width="240" style="width: 240px; height: 180px; object-fit: cover; border-radius: 2px; border: 1px solid #e5e7eb; display: block;" />`
-    : `<div style="width: 240px; height: 180px; background-color: #111827; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; text-align: center; padding: 20px;">FLORIDA 24 NEWS</div>`;
+      ? `<img src="${resolvedArticleImageSrc}" alt="${article.title}" width="240" style="width: 240px; height: 180px; object-fit: cover; border-radius: 2px; border: 1px solid #e5e7eb; display: block;" />`
+      : `<div style="width: 240px; height: 180px; background-color: #111827; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; text-align: center; padding: 20px;">FLORIDA 24 NEWS</div>`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -496,7 +496,7 @@ export async function sendContributorReminderEmail(
   let domainLabel = "florida-24.com";
   try {
     domainLabel = new URL(baseUrl).hostname;
-  } catch {}
+  } catch { }
 
   const writerUrl = `${baseUrl}/writer`;
   const currentDate = formatEmailDate(new Date());
@@ -634,7 +634,7 @@ export async function sendAccountSuspensionEmail(
   let domainLabel = "florida-24.com";
   try {
     domainLabel = new URL(baseUrl).hostname;
-  } catch {}
+  } catch { }
 
   const contactUrl = `${baseUrl}/contact-us`;
   const currentDate = formatEmailDate(new Date());
@@ -646,9 +646,9 @@ export async function sendAccountSuspensionEmail(
   const roleTitle = isWriter ? "Staff Writer" : "Contributor";
   const bodyPrimary = isWriter
     ? reason?.trim() ||
-      `Your Florida 24 <strong>Staff Writer</strong> account has been suspended by the administrator.`
+    `Your Florida 24 <strong>Staff Writer</strong> account has been suspended by the administrator.`
     : reason?.trim() ||
-      `Your Florida 24 <strong>Contributor</strong> account has been suspended because the weekly requirement of 5 articles was not completed.`;
+    `Your Florida 24 <strong>Contributor</strong> account has been suspended because the weekly requirement of 5 articles was not completed.`;
 
   const bodyAction = isWriter
     ? `If you want to be reassigned as a writer or restore access to your account, please contact the administrator at <a href="mailto:${OFFICIAL_ADMIN_EMAIL}" style="color: #ce1126; font-weight: 700; text-decoration: underline;">${OFFICIAL_ADMIN_EMAIL}</a>.`

@@ -147,7 +147,7 @@ export default function AdminDashboard() {
   const [pageLoading, setPageLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
   const [user, setUser] = useState<{ id?: number | string; name?: string; email?: string; role?: string } | null>(null);
-  
+
   const [pendingReviews, setPendingReviews] = useState<AdminArticleData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -376,7 +376,7 @@ export default function AdminDashboard() {
         setPublishedPosts(prev => prev.filter(p => p.id !== id));
         try {
           localStorage.setItem("article_updated", Date.now().toString());
-        } catch {}
+        } catch { }
       }
       loadPublishedPosts();
     } catch (err) {
@@ -385,7 +385,7 @@ export default function AdminDashboard() {
   };
 
   const toggleNewsletter = (id: number) => {
-    setSelectedNewsletters(prev => 
+    setSelectedNewsletters(prev =>
       prev.includes(id) ? prev.filter(n => n !== id) : [...prev, id]
     );
   };
@@ -401,7 +401,7 @@ export default function AdminDashboard() {
   const handleBulkDeleteNewsletters = async () => {
     if (selectedNewsletters.length === 0) return;
     if (!window.confirm(`Are you sure you want to delete ${selectedNewsletters.length} subscriber(s)?`)) return;
-    
+
     try {
       await fetch("/api/newsletter", {
         method: "DELETE",
@@ -423,15 +423,15 @@ export default function AdminDashboard() {
 
     // Prepare CSV header
     const headers = ["id", "email", "newsletters", "subscribedAt"];
-    
+
     // Prepare CSV rows
     const rows = newsletters.map(sub => {
-      const formattedDate = new Date(sub.subscribed_at || Date.now()).toLocaleDateString('en-US', { 
-        month: 'short', day: '2-digit', year: 'numeric' 
+      const formattedDate = new Date(sub.subscribed_at || Date.now()).toLocaleDateString('en-US', {
+        month: 'short', day: '2-digit', year: 'numeric'
       });
       // Replace commas in newsletter strings with pipes to prevent CSV column breaking, just in case
       const topics = sub.newsletters ? sub.newsletters.split(",").map((t: string) => t.trim()).filter(Boolean).join("|") : "";
-      
+
       return [
         `nl-${sub.id || Date.now()}`, // ID
         sub.email,                    // Email
@@ -442,7 +442,7 @@ export default function AdminDashboard() {
 
     // Combine headers and rows
     const csvContent = [headers.join(","), ...rows].join("\n");
-    
+
     // Create Blob and trigger download
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -456,7 +456,7 @@ export default function AdminDashboard() {
 
   const handleDeleteSingleNewsletter = async (id: number) => {
     if (!window.confirm(`Are you sure you want to remove this subscriber?`)) return;
-    
+
     try {
       await fetch("/api/newsletter", {
         method: "DELETE",
@@ -506,7 +506,7 @@ export default function AdminDashboard() {
     if (publishedCategoryFilter !== "All Categories") {
       const selected = publishedCategoryFilter.toLowerCase().trim();
       const mainCat = (article.category || "").toLowerCase().trim();
-      const subCatsStr = Array.isArray(article.subcategories) 
+      const subCatsStr = Array.isArray(article.subcategories)
         ? article.subcategories.join(" ").toLowerCase()
         : String(article.subcategories || "").toLowerCase();
 
@@ -622,7 +622,7 @@ export default function AdminDashboard() {
               />
             </div>
           </div>
-          
+
           <div className="text-[10px] font-bold text-gray-600 bg-gray-100 px-4 py-2 rounded-full flex items-center justify-center h-fit border border-gray-200">
             Pending Count: {pendingReviews.length}
           </div>
@@ -671,7 +671,7 @@ export default function AdminDashboard() {
       {/* Main Content Area Based on Active Tab */}
       {activeTab === "overview" && (
         <div className="bg-white rounded-none border border-gray-100 shadow-sm overflow-hidden p-6 sm:p-8 relative">
-          
+
           {isLoading ? (
             <div className="py-24 flex flex-col items-center justify-center text-gray-400">
               <Loader2 size={32} className="animate-spin text-[#ce1126] mb-3" />
@@ -747,7 +747,7 @@ export default function AdminDashboard() {
                         </span>
                       </td>
                       <td className="py-5 px-4 text-right">
-                        <button 
+                        <button
                           onClick={() => handleOpenArticle(review)}
                           className="bg-[#ce1126] hover:bg-[#b00d1f] text-white text-[10px] font-bold uppercase tracking-widest px-5 py-2.5 rounded-none shadow-sm transition-colors focus:ring-2 focus:ring-[#ce1126] focus:ring-offset-1"
                         >
@@ -778,14 +778,14 @@ export default function AdminDashboard() {
 
             <div className="flex items-center gap-3">
               {selectedNewsletters.length > 0 && (
-                <button 
+                <button
                   onClick={handleBulkDeleteNewsletters}
                   className="text-[11px] font-bold text-white bg-[#ce1126] border border-[#ce1126] px-4 py-2 rounded flex items-center gap-2 hover:bg-[#b00d1f] transition shadow-sm uppercase tracking-wider"
                 >
                   <Trash2 size={14} /> DELETE SELECTED ({selectedNewsletters.length})
                 </button>
               )}
-              <button 
+              <button
                 onClick={handleExportCSV}
                 className="text-[11px] font-bold text-gray-700 bg-white border border-gray-200 px-4 py-2 rounded flex items-center gap-2 hover:bg-gray-50 transition shadow-sm uppercase tracking-wider"
               >
@@ -811,9 +811,9 @@ export default function AdminDashboard() {
                 <thead>
                   <tr className="border-b border-gray-100">
                     <th className="py-3 px-4 w-10">
-                      <input 
-                        type="checkbox" 
-                        className="rounded border-gray-300 text-[#ce1126] focus:ring-[#ce1126]" 
+                      <input
+                        type="checkbox"
+                        className="rounded border-gray-300 text-[#ce1126] focus:ring-[#ce1126]"
                         checked={selectedNewsletters.length > 0 && selectedNewsletters.length === newsletters.length}
                         onChange={toggleAllNewsletters}
                       />
@@ -828,9 +828,9 @@ export default function AdminDashboard() {
                   {newsletters.map((sub, idx) => (
                     <tr key={sub.id || idx} className="hover:bg-gray-50/50 transition-colors">
                       <td className="py-4 px-4 w-10">
-                        <input 
-                          type="checkbox" 
-                          className="rounded border-gray-300 text-[#ce1126] focus:ring-[#ce1126]" 
+                        <input
+                          type="checkbox"
+                          className="rounded border-gray-300 text-[#ce1126] focus:ring-[#ce1126]"
                           checked={selectedNewsletters.includes(sub.id)}
                           onChange={() => toggleNewsletter(sub.id)}
                         />
@@ -856,7 +856,7 @@ export default function AdminDashboard() {
                         </span>
                       </td>
                       <td className="py-4 px-4 text-right">
-                        <button 
+                        <button
                           onClick={() => handleDeleteSingleNewsletter(sub.id)}
                           className="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded flex items-center gap-1.5 ml-auto transition-colors"
                         >
@@ -898,11 +898,11 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
-          
+
           <div className="bg-gray-50 rounded-none p-4 mb-6 border border-gray-100 flex flex-wrap items-center gap-4">
             <div className="flex flex-col gap-1.5 flex-1 min-w-[150px]">
               <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Filter by Category</label>
-              <select 
+              <select
                 value={publishedCategoryFilter}
                 onChange={(e) => setPublishedCategoryFilter(e.target.value)}
                 className="w-full bg-white border border-gray-200 rounded-none text-xs font-semibold text-gray-700 py-2 px-3 focus:outline-none"
@@ -917,7 +917,7 @@ export default function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1.5 flex-1 min-w-[150px]">
               <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Filter by Placement</label>
-              <select 
+              <select
                 value={publishedPlacementFilter}
                 onChange={(e) => setPublishedPlacementFilter(e.target.value)}
                 className="w-full bg-white border border-gray-200 rounded-none text-xs font-semibold text-gray-700 py-2 px-3 focus:outline-none"
@@ -936,16 +936,16 @@ export default function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1.5 flex-[2] min-w-[200px]">
               <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Search Articles</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={publishedSearchQuery}
                 onChange={(e) => setPublishedSearchQuery(e.target.value)}
-                placeholder="Search title, author..." 
-                className="w-full bg-white border border-gray-200 rounded-none text-xs font-semibold text-gray-700 py-2 px-3 focus:outline-none placeholder-gray-400" 
+                placeholder="Search title, author..."
+                className="w-full bg-white border border-gray-200 rounded-none text-xs font-semibold text-gray-700 py-2 px-3 focus:outline-none placeholder-gray-400"
               />
             </div>
             <div className="flex items-end pb-0.5">
-              <button 
+              <button
                 onClick={() => {
                   setPublishedCategoryFilter("All Categories");
                   setPublishedPlacementFilter("All Placements");
@@ -957,7 +957,7 @@ export default function AdminDashboard() {
               </button>
             </div>
           </div>
-          
+
           {isPublishedLoading ? (
             <div className="py-24 flex flex-col items-center justify-center text-gray-400">
               <Loader2 size={32} className="animate-spin text-[#ce1126] mb-3" />
@@ -1018,14 +1018,14 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-4 px-3 text-right w-24">
                         <div className="flex items-center justify-end gap-1.5">
-                          <button 
+                          <button
                             onClick={() => handleOpenArticle(article)}
                             title="Edit Article"
                             className="w-7 h-7 rounded bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center hover:bg-blue-100 transition-colors"
                           >
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
                           </button>
-                          <button 
+                          <button
                             onClick={() => article.id && handleDeletePublishedPost(article.id)}
                             title="Delete Article"
                             className="w-7 h-7 rounded bg-red-50 text-red-600 border border-red-100 flex items-center justify-center hover:bg-red-100 transition-colors"
@@ -1060,7 +1060,7 @@ export default function AdminDashboard() {
               </h2>
             </div>
             <div className="flex items-center gap-3">
-              <button 
+              <button
                 onClick={() => {
                   setUserForm({ name: "", email: "", password: "", role: "staff_writer" });
                   setRoleDropdownOpen(false);
@@ -1076,7 +1076,7 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
-          
+
           <div className="flex flex-wrap gap-6 border-b border-gray-100 mb-6 px-2">
             {[
               { id: "all", label: `ALL USERS (${systemUsers.length})` },
@@ -1089,13 +1089,12 @@ export default function AdminDashboard() {
               <button
                 key={t.id}
                 onClick={() => setUserActiveTab(t.id)}
-                className={`pb-3 text-xs font-bold tracking-wider uppercase border-b-2 transition-colors ${
-                  userActiveTab === t.id
+                className={`pb-3 text-xs font-bold tracking-wider uppercase border-b-2 transition-colors ${userActiveTab === t.id
                     ? "border-[#ce1126] text-[#ce1126]"
                     : t.id === "blocked" && systemUsers.some(u => Boolean(u.is_held) && (u.role === 'staff_writer' || u.role === 'writer' || u.role === 'contributor'))
                       ? "border-transparent text-red-500 hover:text-[#ce1126]"
                       : "border-transparent text-gray-400 hover:text-gray-700"
-                }`}
+                  }`}
               >
                 {t.label}
               </button>
@@ -1163,11 +1162,10 @@ export default function AdminDashboard() {
                             <td className="py-4 px-4 text-xs font-medium text-gray-600">{sysUser.email}</td>
                             <td className="py-4 px-4">
                               <span
-                                className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${
-                                  isContrib
+                                className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${isContrib
                                     ? "text-purple-700 bg-purple-50 border border-purple-200"
                                     : "text-blue-700 bg-blue-50 border border-blue-200"
-                                }`}
+                                  }`}
                               >
                                 {isContrib ? "Contributor" : "Staff Writer"}
                               </span>
@@ -1175,11 +1173,10 @@ export default function AdminDashboard() {
                             <td className="py-4 px-4">
                               <div className="space-y-1 max-w-[260px]">
                                 <span
-                                  className={`inline-block text-[9px] font-black px-2 py-0.5 rounded-sm uppercase tracking-wider ${
-                                    isAutoSuspended
+                                  className={`inline-block text-[9px] font-black px-2 py-0.5 rounded-sm uppercase tracking-wider ${isAutoSuspended
                                       ? "bg-amber-100 text-amber-800 border border-amber-200"
                                       : "bg-red-100 text-[#ce1126] border border-red-200"
-                                  }`}
+                                    }`}
                                 >
                                   {isAutoSuspended ? "Auto-Suspended (Missed 5/5 Quota)" : "Blocked by Admin"}
                                 </span>
@@ -1212,7 +1209,7 @@ export default function AdminDashboard() {
                                           }));
                                         }
                                       }
-                                    } catch (e) {}
+                                    } catch (e) { }
                                   }}
                                   className="text-blue-600 hover:text-blue-800 transition-colors"
                                   title="View Profile"
@@ -1303,21 +1300,19 @@ export default function AdminDashboard() {
                           <td className="py-4 px-4 text-xs font-medium text-gray-600">{sysUser.email}</td>
                           <td className="py-4 px-4">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${
-                                isDefaultAdmin ? 'text-amber-800 bg-amber-50 border border-amber-300' :
-                                sysUser.role === 'admin' ? 'text-[#ce1126] bg-red-50 border border-red-200' :
-                                isStaffWriter ? 'text-blue-700 bg-blue-50 border border-blue-200' :
-                                isContributor ? 'text-purple-700 bg-purple-50 border border-purple-200' :
-                                'text-emerald-700 bg-emerald-50 border border-emerald-200'
-                              }`}>
+                              <span className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${isDefaultAdmin ? 'text-amber-800 bg-amber-50 border border-amber-300' :
+                                  sysUser.role === 'admin' ? 'text-[#ce1126] bg-red-50 border border-red-200' :
+                                    isStaffWriter ? 'text-blue-700 bg-blue-50 border border-blue-200' :
+                                      isContributor ? 'text-purple-700 bg-purple-50 border border-purple-200' :
+                                        'text-emerald-700 bg-emerald-50 border border-emerald-200'
+                                }`}>
                                 {isDefaultAdmin ? 'Default Admin' : isStaffWriter ? 'Staff Writer' : isContributor ? 'Contributor' : sysUser.role}
                               </span>
                               {isContributor && typeof sysUser.submitted_this_week === 'number' && (
-                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap ${
-                                  sysUser.submitted_this_week >= (sysUser.weekly_quota || 5)
+                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap ${sysUser.submitted_this_week >= (sysUser.weekly_quota || 5)
                                     ? 'text-emerald-700 bg-emerald-50 border border-emerald-200'
                                     : 'text-gray-600 bg-gray-100 border border-gray-200'
-                                }`}>
+                                  }`}>
                                   {sysUser.submitted_this_week}/{sysUser.weekly_quota || 5} wk
                                 </span>
                               )}
@@ -1325,7 +1320,7 @@ export default function AdminDashboard() {
                           </td>
                           <td className="py-4 px-4 text-right">
                             <div className="flex items-center justify-end gap-2.5 flex-wrap">
-                              <button 
+                              <button
                                 onClick={async () => {
                                   setSelectedSystemUser(sysUser);
                                   setUserModalState("view");
@@ -1350,9 +1345,9 @@ export default function AdminDashboard() {
                               >
                                 <Eye size={16} />
                               </button>
-                              
+
                               {canEdit && (
-                                <button 
+                                <button
                                   onClick={() => {
                                     setSelectedSystemUser(sysUser);
                                     setUserForm({
@@ -1370,9 +1365,9 @@ export default function AdminDashboard() {
                                   <Edit size={14} /> EDIT
                                 </button>
                               )}
-                              
+
                               {canDelete && (
-                                <button 
+                                <button
                                   onClick={() => handleDeleteUser(sysUser.id, sysUser.email)}
                                   className="text-[10px] font-bold uppercase tracking-wider text-red-600 hover:text-white border border-red-200 hover:bg-red-600 hover:border-red-600 px-3 py-1.5 rounded flex items-center gap-1.5 transition-colors"
                                 >
@@ -1438,10 +1433,10 @@ export default function AdminDashboard() {
             <form onSubmit={handleUserSubmit} className="p-6 space-y-5">
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">User Name</label>
-                <input 
-                  type="text" 
-                  value={userForm.name} 
-                  onChange={e => setUserForm({...userForm, name: e.target.value})}
+                <input
+                  type="text"
+                  value={userForm.name}
+                  onChange={e => setUserForm({ ...userForm, name: e.target.value })}
                   className="w-full border border-gray-200 rounded-none px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ce1126] focus:border-transparent transition-all"
                   placeholder="e.g. Richard Hendricks"
                   required
@@ -1449,11 +1444,11 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">User Email</label>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   value={userForm.email}
                   disabled={userModalState === "edit"}
-                  onChange={e => setUserForm({...userForm, email: e.target.value})}
+                  onChange={e => setUserForm({ ...userForm, email: e.target.value })}
                   className="w-full border border-gray-200 rounded-none px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ce1126] focus:border-transparent transition-all disabled:bg-gray-50 disabled:text-gray-500"
                   placeholder="e.g. richard@florida24.com"
                   required
@@ -1461,10 +1456,10 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">User Password</label>
-                <input 
-                  type="password" 
+                <input
+                  type="password"
                   value={userForm.password}
-                  onChange={e => setUserForm({...userForm, password: e.target.value})}
+                  onChange={e => setUserForm({ ...userForm, password: e.target.value })}
                   className="w-full border border-gray-200 rounded-none px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#ce1126] focus:border-transparent transition-all"
                   placeholder={userModalState === "edit" ? "Leave blank to keep unchanged" : "Create user passcode"}
                   required={userModalState === "add"}
@@ -1503,11 +1498,10 @@ export default function AdminDashboard() {
                           setRoleDropdownOpen(false);
                           setWriterRoleExpanded(false);
                         }}
-                        className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
-                          userForm.role === "reader"
+                        className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${userForm.role === "reader"
                             ? "bg-red-50 text-[#ce1126] font-bold"
                             : "text-gray-700 hover:bg-gray-50"
-                        }`}
+                          }`}
                       >
                         Reader
                       </button>
@@ -1517,11 +1511,10 @@ export default function AdminDashboard() {
                         <button
                           type="button"
                           onClick={() => setWriterRoleExpanded((prev) => !prev)}
-                          className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between transition-colors ${
-                            userForm.role === "staff_writer" || userForm.role === "writer" || userForm.role === "contributor"
+                          className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between transition-colors ${userForm.role === "staff_writer" || userForm.role === "writer" || userForm.role === "contributor"
                               ? "bg-red-50/60 text-[#ce1126] font-bold"
                               : "text-gray-800 hover:bg-gray-50 font-medium"
-                          }`}
+                            }`}
                         >
                           <span>Writer</span>
                           <ChevronDown
@@ -1539,11 +1532,10 @@ export default function AdminDashboard() {
                                 setRoleDropdownOpen(false);
                                 setWriterRoleExpanded(false);
                               }}
-                              className={`w-full text-left pl-8 pr-4 py-2 text-xs transition-colors ${
-                                userForm.role === "staff_writer" || userForm.role === "writer"
+                              className={`w-full text-left pl-8 pr-4 py-2 text-xs transition-colors ${userForm.role === "staff_writer" || userForm.role === "writer"
                                   ? "bg-red-100 text-[#ce1126] font-bold"
                                   : "text-gray-700 hover:bg-gray-200/70 font-medium"
-                              }`}
+                                }`}
                             >
                               Staff Writer (Unlimited Submissions)
                             </button>
@@ -1554,11 +1546,10 @@ export default function AdminDashboard() {
                                 setRoleDropdownOpen(false);
                                 setWriterRoleExpanded(false);
                               }}
-                              className={`w-full text-left pl-8 pr-4 py-2 text-xs transition-colors ${
-                                userForm.role === "contributor"
+                              className={`w-full text-left pl-8 pr-4 py-2 text-xs transition-colors ${userForm.role === "contributor"
                                   ? "bg-red-100 text-[#ce1126] font-bold"
                                   : "text-gray-700 hover:bg-gray-200/70 font-medium"
-                              }`}
+                                }`}
                             >
                               Contributor (5 Articles / Week)
                             </button>
@@ -1575,11 +1566,10 @@ export default function AdminDashboard() {
                             setRoleDropdownOpen(false);
                             setWriterRoleExpanded(false);
                           }}
-                          className={`w-full text-left px-4 py-2.5 text-sm border-t border-gray-100 transition-colors ${
-                            userForm.role === "admin"
+                          className={`w-full text-left px-4 py-2.5 text-sm border-t border-gray-100 transition-colors ${userForm.role === "admin"
                               ? "bg-red-50 text-[#ce1126] font-bold"
                               : "text-gray-700 hover:bg-gray-50"
-                          }`}
+                            }`}
                         >
                           Admin
                         </button>
@@ -1610,11 +1600,10 @@ export default function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => handleToggleUserBlock(selectedSystemUser, true)}
-                        className={`px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider rounded flex items-center gap-1.5 transition-colors shrink-0 ${
-                          selectedSystemUser.is_held
+                        className={`px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider rounded flex items-center gap-1.5 transition-colors shrink-0 ${selectedSystemUser.is_held
                             ? "bg-emerald-600 hover:bg-emerald-700 text-white"
                             : "bg-[#111111] hover:bg-[#ce1126] text-white"
-                        }`}
+                          }`}
                       >
                         {selectedSystemUser.is_held ? (
                           <>
@@ -1631,15 +1620,15 @@ export default function AdminDashboard() {
                 )}
 
               <div className="flex gap-3 pt-2">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setUserModalState("closed")}
                   className="flex-1 py-3 bg-gray-50 hover:bg-gray-100 text-gray-700 text-[11px] font-bold uppercase tracking-widest rounded-none transition-colors"
                 >
                   Cancel
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="flex-1 py-3 bg-[#ce1126] hover:bg-[#a00d1d] text-white text-[11px] font-bold uppercase tracking-widest rounded-none transition-colors"
                 >
                   {userModalState === "add" ? "Create User" : "Update User"}
@@ -1664,13 +1653,13 @@ export default function AdminDashboard() {
                   <X size={20} />
                 </button>
               </div>
-              
+
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-16 h-16 rounded-none overflow-hidden flex-shrink-0 border border-gray-100 shadow-sm bg-gradient-to-br from-indigo-900 to-purple-900 flex items-center justify-center relative">
                   {selectedSystemUser.avatar_url ? (
-                    <img 
-                      src={selectedSystemUser.avatar_url} 
-                      alt={selectedSystemUser.name} 
+                    <img
+                      src={selectedSystemUser.avatar_url}
+                      alt={selectedSystemUser.name}
                       className="w-full h-full object-cover"
                       onError={(e) => {
                         (e.target as HTMLElement).style.display = 'none';
@@ -1680,17 +1669,17 @@ export default function AdminDashboard() {
                     />
                   ) : null}
                   <span className={`text-white text-2xl font-black italic ${selectedSystemUser.avatar_url ? 'hidden' : 'block'}`}>
-                    {selectedSystemUser.name ? selectedSystemUser.name.substring(0,2).toUpperCase() : 'US'}
+                    {selectedSystemUser.name ? selectedSystemUser.name.substring(0, 2).toUpperCase() : 'US'}
                   </span>
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                     {selectedSystemUser.name}
                     {selectedSystemUser.linkedin_profile ? (
-                      <a 
-                        href={formatLinkedInUrl(selectedSystemUser.linkedin_profile)} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
+                      <a
+                        href={formatLinkedInUrl(selectedSystemUser.linkedin_profile)}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="w-5 h-5 rounded bg-[#0077b5] hover:bg-[#005582] text-white flex items-center justify-center text-[10px] font-bold transition-all hover:scale-105 shadow-sm cursor-pointer"
                         title="Open LinkedIn Profile"
                       >
@@ -1716,12 +1705,12 @@ export default function AdminDashboard() {
                     {selectedSystemUser.email}
                   </div>
                 </div>
-                
+
                 <div>
                   <label className="block text-[9px] font-bold uppercase tracking-widest text-gray-500 mb-1">Bio</label>
                   <div className="bg-gray-50 p-4 rounded-none text-xs text-gray-700 leading-relaxed font-sans border border-gray-100 whitespace-pre-wrap">
-                    {selectedSystemUser.bio && selectedSystemUser.bio.trim() 
-                      ? selectedSystemUser.bio 
+                    {selectedSystemUser.bio && selectedSystemUser.bio.trim()
+                      ? selectedSystemUser.bio
                       : `${selectedSystemUser.role.charAt(0).toUpperCase() + selectedSystemUser.role.slice(1)} account on Florida 24.`}
                   </div>
                 </div>
@@ -1729,10 +1718,10 @@ export default function AdminDashboard() {
                 <div>
                   <label className="block text-[9px] font-bold uppercase tracking-widest text-gray-500 mb-1">LinkedIn</label>
                   {selectedSystemUser.linkedin_profile ? (
-                    <a 
-                      href={formatLinkedInUrl(selectedSystemUser.linkedin_profile)} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
+                    <a
+                      href={formatLinkedInUrl(selectedSystemUser.linkedin_profile)}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="flex items-start gap-2 text-xs text-[#0077b5] hover:text-[#005582] hover:underline font-medium transition-colors"
                     >
                       <div className="mt-0.5"><div className="w-3.5 h-3.5 rounded-sm bg-[#0077b5] text-white flex items-center justify-center text-[8px] font-bold">in</div></div>
@@ -1745,7 +1734,7 @@ export default function AdminDashboard() {
               </div>
 
               <div className="mt-8">
-                <button 
+                <button
                   onClick={() => setUserModalState("closed")}
                   className="w-full py-3 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 text-[11px] font-bold uppercase tracking-widest rounded-none transition-colors"
                 >

@@ -90,7 +90,7 @@ export default async function UnitedStatesSection({ title = "UNITED STATES" }: {
                 {mainStory.title}
               </h3>
               {mainStory.deck && (
-                <p className="mt-2 text-[13.5px] sm:text-[14.5px] leading-[1.45] text-gray-600 font-georgia-regular font-normal line-clamp-3 overflow-hidden text-ellipsis break-words">
+                <p className="mt-1.5 text-[12px] sm:text-[13px] leading-[1.4] text-gray-600 font-georgia-regular font-normal line-clamp-3 overflow-hidden text-ellipsis break-words">
                   {mainStory.deck}
                 </p>
               )}
@@ -127,7 +127,7 @@ export default async function UnitedStatesSection({ title = "UNITED STATES" }: {
                     {story.title}
                   </h4>
                   {story.deck && (
-                    <p className="mt-1 text-[12px] sm:text-[12.5px] leading-[1.35] text-gray-600 font-georgia-regular font-normal line-clamp-2 overflow-hidden text-ellipsis break-words">
+                    <p className="mt-1 text-[11px] sm:text-[11.5px] leading-[1.35] text-gray-600 font-georgia-regular font-normal line-clamp-2 overflow-hidden text-ellipsis break-words">
                       {story.deck}
                     </p>
                   )}

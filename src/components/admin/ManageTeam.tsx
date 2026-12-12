@@ -50,22 +50,31 @@ export default function ManageTeam() {
     loadMembers();
   }, []);
 
+  const getSectionCount = (sec: "executive" | "contributor") =>
+    members.filter((m) => m.section === sec).length;
+
   const openAddModal = () => {
     setEditingMember(null);
+    const defaultSection: "executive" | "contributor" =
+      filterSection === "contributor" ? "contributor" : "executive";
     setForm({
       name: "",
       role_title: "",
-      section: "executive",
+      section: defaultSection,
       bio: "",
       image_url: "",
       image_base64: "",
-      display_order: members.length + 1,
+      display_order: getSectionCount(defaultSection) + 1,
     });
     setModalOpen(true);
   };
 
   const openEditModal = (m: TeamMember) => {
     setEditingMember(m);
+    const sectionMembers = members
+      .filter((x) => x.section === m.section)
+      .sort((a, b) => (a.display_order - b.display_order) || (a.id - b.id));
+    const currentPos = Math.max(1, sectionMembers.findIndex((x) => x.id === m.id) + 1);
     setForm({
       name: m.name,
       role_title: m.role_title,
@@ -73,7 +82,7 @@ export default function ManageTeam() {
       bio: m.bio || "",
       image_url: m.image_url || "",
       image_base64: "",
-      display_order: m.display_order || 0,
+      display_order: currentPos,
     });
     setModalOpen(true);
   };
@@ -133,7 +142,22 @@ export default function ManageTeam() {
     }
   };
 
-  const filtered = members.filter((m) => filterSection === "all" || m.section === filterSection);
+  const filtered = members
+    .filter((m) => filterSection === "all" || m.section === filterSection)
+    .sort((a, b) => {
+      if (filterSection === "all" && a.section !== b.section) {
+        return a.section === "executive" ? -1 : 1;
+      }
+      return (a.display_order - b.display_order) || (a.id - b.id);
+    });
+
+  const maxPositionForFormSection = (() => {
+    const countInSection = getSectionCount(form.section);
+    if (editingMember && editingMember.section === form.section) {
+      return Math.max(1, countInSection);
+    }
+    return countInSection + 1;
+  })();
 
   return (
     <div className="bg-white rounded-none border border-gray-100 shadow-sm overflow-hidden p-6 sm:p-8">
@@ -196,14 +220,21 @@ export default function ManageTeam() {
               key={member.id}
               className="border border-gray-200 bg-white flex flex-col overflow-hidden group hover:shadow-md transition-shadow"
             >
-              <div className="aspect-[4/5] bg-gray-100 overflow-hidden relative">
+              <div className="aspect-[4/3] bg-gray-100 overflow-hidden relative">
                 <img
                   src={
                     member.image_url ||
                     `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=111111&color=fff&size=600`
                   }
                   alt={member.name}
-                  className="w-full h-full object-cover object-top"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallback) {
+                      img.dataset.fallback = "1";
+                      img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=111111&color=fff&size=600`;
+                    }
+                  }}
+                  className="w-full h-full object-cover object-[50%_20%]"
                 />
                 <span
                   className={`absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 ${
@@ -213,6 +244,9 @@ export default function ManageTeam() {
                   }`}
                 >
                   {member.section === "executive" ? "Executive" : "Contributor"}
+                </span>
+                <span className="absolute top-2.5 right-2.5 text-[9px] font-black bg-black/75 text-white px-2 py-0.5 tracking-wider">
+                  #{member.display_order || 1}
                 </span>
               </div>
               <div className="p-4 flex-1 flex flex-col justify-between">
@@ -326,13 +360,42 @@ export default function ManageTeam() {
                   </label>
                   <select
                     value={form.section}
-                    onChange={(e) => setForm({ ...form, section: e.target.value as "executive" | "contributor" })}
+                    onChange={(e) => {
+                      const nextSec = e.target.value as "executive" | "contributor";
+                      const nextMax =
+                        editingMember && editingMember.section === nextSec
+                          ? Math.max(1, getSectionCount(nextSec))
+                          : getSectionCount(nextSec) + 1;
+                      setForm({ ...form, section: nextSec, display_order: nextMax });
+                    }}
                     className="w-full border border-gray-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#ce1126]"
                   >
                     <option value="executive">Executive Leadership</option>
                     <option value="contributor">Our Contributors</option>
                   </select>
                 </div>
+              </div>
+
+              {/* Priority / Position Selector */}
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
+                  Priority Position
+                </label>
+                <select
+                  value={Math.min(Math.max(1, form.display_order || 1), maxPositionForFormSection)}
+                  onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
+                  className="w-full border border-gray-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#ce1126]"
+                >
+                  {Array.from({ length: maxPositionForFormSection }, (_, i) => i + 1).map((pos) => (
+                    <option key={pos} value={pos}>
+                      {pos === 1
+                        ? `Position #1 (Top Priority)`
+                        : pos === maxPositionForFormSection
+                          ? `Position #${pos} (End of Section)`
+                          : `Position #${pos}`}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -345,18 +408,6 @@ export default function ManageTeam() {
                   onChange={(e) => setForm({ ...form, bio: e.target.value })}
                   placeholder="Brief editorial background..."
                   className="w-full border border-gray-200 px-3.5 py-2 text-xs focus:outline-none focus:border-[#ce1126]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
-                  Display Order
-                </label>
-                <input
-                  type="number"
-                  value={form.display_order}
-                  onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) || 0 })}
-                  className="w-24 border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:border-[#ce1126]"
                 />
               </div>
 

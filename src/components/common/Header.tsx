@@ -15,8 +15,9 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+  const [gmtClock, setGmtClock] = useState<string>("");
   const [liveMegaMenuArticles, setLiveMegaMenuArticles] = useState<
-    Record<string, { title: string; slug: string; writer_name: string; image: string }[]>
+    Record<string, { title: string; deck?: string; slug: string; writer_name: string; image: string }[]>
   >({});
   const fetchedMegaCategoriesRef = useRef<Set<string>>(new Set());
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -43,6 +44,30 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const updateGmtClock = () => {
+      const now = new Date();
+      const datePart = now.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+      const timePart = now.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+        timeZone: "UTC",
+      });
+      setGmtClock(`${datePart.toUpperCase()} • ${timePart} GMT`);
+    };
+    updateGmtClock();
+    const timer = setInterval(updateGmtClock, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const loadUserData = () => {
@@ -368,12 +393,12 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
         className={`w-full px-3 flex items-center justify-between relative z-20 border-b border-gray-200 transition-[height] duration-200 ease-out ${isCompact ? "h-12 min-[1280px]:h-12" : "h-16 md:h-20 min-[1280px]:h-[90px]"
           }`}
       >
-        {/* Left Menu Toggle Button pinned to the far left */}
-        <div className="flex items-center justify-start flex-1 flex-shrink-0">
+        {/* Left Menu Toggle Button + Live GMT Clock */}
+        <div className="flex items-center justify-start gap-3 flex-1 flex-shrink-0 relative z-10">
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className={`p-1 text-gray-800 transition-colors focus:outline-none flex items-center justify-center`}
-            aria-label="Toggle navigation menu"
+            className="p-1 text-gray-800 hover:text-[#ce1126] transition-colors focus:outline-none flex items-center justify-center"
+            aria-label="Toggle navigation sidebar"
           >
             {isMenuOpen ? (
               <X className="text-gray-800 w-5 h-5 md:w-6 md:h-6 lg:w-7 lg:h-7" strokeWidth={2} />
@@ -381,6 +406,11 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
               <Menu className="text-gray-800 w-5 h-5 md:w-6 md:h-6 lg:w-7 lg:h-7" strokeWidth={2} />
             )}
           </button>
+          {gmtClock && (
+            <span className="hidden md:inline-flex items-center text-[10px] xl:text-[11px] font-bold tracking-wider text-gray-600 uppercase tabular-nums whitespace-nowrap border-l border-gray-200 pl-3">
+              {gmtClock}
+            </span>
+          )}
         </div>
 
         {/* Center Florida 24 Brand Logo */}
@@ -449,15 +479,15 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                 }
               }}
               onMouseLeave={handleCategoryMouseLeave}
-              className="absolute left-0 top-full w-full bg-white shadow-2xl border-b-2 border-[#ce1126] border-t border-gray-100 z-50 py-6 animate-in fade-in duration-150"
+              className="absolute left-0 top-full w-full bg-white shadow-xl border-b-2 border-[#ce1126] border-t border-gray-100 z-50 py-4 animate-in fade-in duration-150"
             >
-              <div className="max-w-[1440px] mx-auto px-6 grid grid-cols-12 gap-6">
+              <div className="max-w-[1160px] mx-auto px-5 grid grid-cols-12 gap-5">
                 {/* Left Column: Subcategories (col-span-3) */}
-                <div className="col-span-3 border-r border-gray-200 pr-6">
-                  <div className="text-[13px] font-black uppercase tracking-[0.14em] text-[#ce1126] mb-3">
+                <div className="col-span-3 border-r border-gray-200 pr-4">
+                  <div className="text-[12px] font-black uppercase tracking-[0.14em] text-[#ce1126] mb-2.5">
                     {navCategories.find((c) => c.id === hoveredCategory)?.name}
                   </div>
-                  <ul className="space-y-2 text-[13px] font-semibold text-gray-800">
+                  <ul className="space-y-1.5 text-[12px] font-semibold text-gray-800">
                     {(megaMenuData[hoveredCategory] || []).map((sub) => (
                       <li key={sub.name}>
                         <a href={sub.href} className="hover:text-[#ce1126] transition-colors block py-0.5">
@@ -468,16 +498,16 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                   </ul>
                 </div>
 
-                {/* Right Column: 4 Recent Articles (col-span-9) */}
+                {/* Right Column: 4 Recent Articles in Compact 2x2 Horizontal Layout (col-span-9) */}
                 <div className="col-span-9">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400 mb-3">
+                  <div className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-gray-400 mb-2.5">
                     LATEST IN {navCategories.find((c) => c.id === hoveredCategory)?.name?.toUpperCase()}
                   </div>
-                  <div className="grid grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 gap-x-5 gap-y-3">
                     {(() => {
                       const live = liveMegaMenuArticles[hoveredCategory] || [];
                       const fallback = categoryHoverArticlesFallback[hoveredCategory] || categoryHoverArticlesFallback["world"] || [];
-                      const combined = [...live];
+                      const combined: { title: string; deck?: string; slug: string; writer_name: string; image: string }[] = [...live];
                       for (const fb of fallback) {
                         if (combined.length >= 4) break;
                         if (!combined.some((item) => item.slug === fb.slug)) {
@@ -486,21 +516,32 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                       }
                       return combined.slice(0, 4);
                     })().map((art, idx) => (
-                      <a key={art.slug || idx} href={`/news/${art.slug}`} className="group block space-y-2">
-                        <div className="aspect-[16/10] bg-gray-100 overflow-hidden rounded-sm">
+                      <a
+                        key={art.slug || idx}
+                        href={`/news/${art.slug}`}
+                        className="group flex items-start gap-3 pb-2.5 border-b border-gray-100 last:border-b-0 [&:nth-last-child(2)]:border-b-0"
+                      >
+                        <div className="w-[112px] xl:w-[126px] aspect-[16/10] bg-gray-100 overflow-hidden rounded-sm shrink-0">
                           <img
                             src={art.image}
                             alt={art.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
-                        <h4 className="text-[13px] font-bold font-din leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors line-clamp-3">
-                          {art.title}
-                        </h4>
-                        <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 font-author">
-                          <span className="font-normal font-author">By </span>
-                          <span className="font-bold font-author">{art.writer_name}</span>
-                        </p>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-[12.5px] xl:text-[13px] font-bold font-din leading-[1.2] text-gray-900 group-hover:text-[#ce1126] transition-colors line-clamp-2">
+                            {art.title}
+                          </h4>
+                          {art.deck && (
+                            <p className="mt-1 text-[10.5px] leading-[1.3] text-gray-500 font-georgia-regular line-clamp-1">
+                              {art.deck}
+                            </p>
+                          )}
+                          <p className="mt-1 text-[8.5px] uppercase tracking-[0.12em] text-gray-500 font-author">
+                            <span className="font-normal font-author">By </span>
+                            <span className="font-bold font-author">{art.writer_name}</span>
+                          </p>
+                        </div>
                       </a>
                     ))}
                   </div>
@@ -509,134 +550,69 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
             </div>
           )}
 
-          {/* Desktop Navigation Bar + Previous-Style Inline Dropdown Subcategories Under Each Main Category */}
-          <div className={`${isMenuOpen ? "bg-white shadow-2xl border-b-2 border-[#ce1126]" : ""}`}>
-            <div
-              className={`w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal text-[#1e1e1e] tracking-tight ${
-                isMenuOpen ? "pt-2 pb-5 max-h-[82vh] overflow-y-auto" : "py-1.5 flex items-center justify-center"
-              }`}
-            >
-              <div
-                className={
-                  isMenuOpen
-                    ? "flex items-start justify-between gap-x-1 xl:gap-x-1.5 2xl:gap-x-2 w-full"
-                    : "flex flex-wrap items-center justify-center gap-x-2.5 xl:gap-x-3 2xl:gap-x-3.5 gap-y-1 text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] relative z-30"
-                }
-              >
-                {navCategories.map((cat) => {
-                  const subCategories = megaMenuData[cat.id] || [];
-                  return (
-                    <div
-                      key={cat.id}
-                      className={isMenuOpen ? "flex flex-col items-start min-w-0 flex-1" : "relative"}
-                      onMouseEnter={() => handleCategoryMouseEnter(cat.id)}
-                    >
-                      <a
-                        href={cat.href}
-                        onClick={() => isMenuOpen && setIsMenuOpen(false)}
-                        className={`transition-colors py-1 block whitespace-nowrap ${
-                          isMenuOpen
-                            ? "text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] font-bold text-gray-900 hover:text-[#ce1126]"
-                            : ""
-                        } ${
-                          pathname === cat.href
-                            ? "text-[#ce1126] border-b-2 border-[#ce1126] font-semibold"
-                            : "hover:text-[#ce1126]"
-                        }`}
-                      >
-                        {cat.name}
-                      </a>
-                      {isMenuOpen && subCategories.length > 0 && (
-                        <ul className="mt-2.5 space-y-2 text-[9px] xl:text-[10px] 2xl:text-[10.5px] font-medium text-gray-700 w-full pr-1">
-                          {subCategories.map((sub) => (
-                            <li key={sub.name}>
-                              <a
-                                href={sub.href}
-                                onClick={() => setIsMenuOpen(false)}
-                                className="hover:text-[#ce1126] transition-colors block leading-[1.25] break-words"
-                              >
-                                {sub.name}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Menu Bar Footer when Hamburger Menu is Open */}
-              {isMenuOpen && (
-                <div className="mt-7 pt-4 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="text-[#ce1126] font-black uppercase tracking-wider">FOLLOW US</span>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">X</a>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">INSTAGRAM</a>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">FACEBOOK</a>
-                    <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">LINKEDIN</a>
-                    <span className="text-gray-300">|</span>
-                    <a href="/leadership" onClick={() => setIsMenuOpen(false)} className="font-bold text-gray-900 hover:text-[#ce1126] uppercase tracking-wider">
-                      Leadership
-                    </a>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    {user ? (
-                      <>
-                        <a
-                          href={
-                            user.role === "admin"
-                              ? "/admin"
-                              : ["writer", "staff_writer", "contributor"].includes(user.role)
-                                ? "/writer"
-                                : "/reader"
-                          }
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                        >
-                          My Account
-                        </a>
-                        <button
-                          onClick={handleLogout}
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
-                        >
-                          Log Out
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <a
-                          href="/login"
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                        >
-                          Login
-                        </a>
-                        <a
-                          href="/registration"
-                          className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
-                        >
-                          Register
-                        </a>
-                      </>
-                    )}
-                  </div>
+          {/* Desktop Navigation Bar */}
+          <div className="w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal text-[#1e1e1e] tracking-tight py-1.5 flex items-center justify-center">
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 xl:gap-x-3 2xl:gap-x-3.5 gap-y-1 text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] relative z-30">
+              {navCategories.map((cat) => (
+                <div
+                  key={cat.id}
+                  className="relative"
+                  onMouseEnter={() => handleCategoryMouseEnter(cat.id)}
+                >
+                  <a
+                    href={cat.href}
+                    className={`transition-colors py-1 block whitespace-nowrap ${
+                      pathname === cat.href
+                        ? "text-[#ce1126] border-b-2 border-[#ce1126] font-semibold"
+                        : "hover:text-[#ce1126]"
+                    }`}
+                  >
+                    {cat.name}
+                  </a>
                 </div>
-              )}
+              ))}
             </div>
           </div>
         </nav>
       )}
 
-      {/* Mobile/Tablet Mega Menu Overlay Dropdown */}
+      {/* Left Sidebar Navigation Drawer (Admin Dark Palette, Hidden Scrollbar, Clean Bottom Actions) */}
       {isMenuOpen && (
-        <div className="lg:hidden w-full bg-white shadow-xl max-h-[85vh] overflow-y-auto">
-          <div className="px-4 py-4 divide-y divide-gray-100">
-            {/* Mobile Drawer Account / Profile Section */}
-            <div className="pb-3">
-              {user ? (
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#b01753] text-white font-bold text-xs flex items-center justify-center overflow-hidden">
+        <div className="fixed inset-0 z-[70] flex">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/60 transition-opacity"
+            onClick={() => setIsMenuOpen(false)}
+          />
+          {/* Sidebar Panel */}
+          <aside className="relative z-10 w-[300px] sm:w-[340px] max-w-[85vw] bg-[#111111] text-white h-full shadow-2xl flex flex-col overflow-y-auto scrollbar-hide border-r border-white/10">
+            {/* Sidebar Header */}
+            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#111111] sticky top-0 z-10">
+              <a href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center">
+                <img src="/images/footer-logo.svg" alt="Florida 24" className="h-6 w-auto object-contain" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen(false)}
+                className="p-1 text-gray-400 hover:text-white transition-colors"
+                aria-label="Close navigation sidebar"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {gmtClock && (
+              <div className="px-5 py-2.5 bg-white/5 border-b border-white/10 text-[10px] font-bold tracking-wider text-gray-300 uppercase tabular-nums">
+                {gmtClock}
+              </div>
+            )}
+
+            <div className="px-4 py-4 divide-y divide-white/10 flex-1">
+              {/* Sidebar Account / Profile Info (No duplicate top Sign Out button) */}
+              <div className="pb-3.5">
+                {user ? (
+                  <div className="flex items-center gap-3 px-1">
+                    <div className="w-9 h-9 rounded-full bg-[#ce1126] text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 border border-white/15">
                       {user.avatar_url ? (
                         <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
                       ) : (
@@ -644,133 +620,150 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-gray-900 text-xs truncate">
+                      <div className="font-bold text-white text-xs truncate">
                         {user.name || user.email}
                       </div>
                       <div className="text-[10px] text-gray-400 capitalize">
-                        {user.role} Account
+                        {user.role.replace("_", " ")} Account
                       </div>
                     </div>
                   </div>
-                  <button
-                    onClick={handleLogout}
-                    className="text-xs font-bold text-red-600 hover:underline"
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              ) : (
-                <a
-                  href="/login"
-                  className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#10141e] text-white text-xs font-bold uppercase tracking-wider rounded-none hover:bg-black transition-colors"
-                >
-                  <User size={15} />
-                  <span>Sign In / Profile</span>
-                </a>
-              )}
-            </div>
-
-            {activeCategories.map((cat) => {
-              const subCategories = megaMenuData[cat.id] || [];
-              const isOpen = openMobileCategories.includes(cat.id);
-
-              return (
-                <div key={cat.name} className="py-2.5">
-                  {subCategories.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => toggleMobileCategory(cat.id)}
-                      className="w-full flex items-center justify-between py-1.5 text-left text-[14px] font-black text-gray-900 uppercase tracking-wide hover:text-[#ce1126] transition-colors cursor-pointer select-none"
-                    >
-                      <span>{cat.name}</span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#ce1126]" : ""
-                          }`}
-                      />
-                    </button>
-                  ) : (
-                    <a
-                      href={cat.href}
-                      className="w-full flex items-center justify-between py-1.5 text-left text-[14px] font-black text-gray-900 uppercase tracking-wide hover:text-[#ce1126] transition-colors"
-                    >
-                      <span>{cat.name}</span>
-                    </a>
-                  )}
-
-                  {isOpen && subCategories.length > 0 && (
-                    <div className="mt-2 pl-3 border-l-2 border-[#ce1126] py-1">
-                      <ul className="space-y-2 text-[14px] font-medium text-gray-700">
-                        {subCategories.map((sub) => (
-                          <li key={sub.name}>
-                            <a
-                              href={sub.href}
-                              className="hover:text-[#ce1126] transition-colors block py-0.5"
-                            >
-                              {sub.name}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-
-            {/* Bottom Footer Section Mobile */}
-            <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col gap-4 text-xs">
-              <div className="flex flex-col space-y-3">
-                <span className="text-[#ce1126] font-black uppercase tracking-wider">FOLLOW US</span>
-                <div className="flex space-x-4">
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">X</a>
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">INSTAGRAM</a>
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">FACEBOOK</a>
-                  <a href="#" className="font-bold text-gray-900 hover:text-[#ce1126]">LINKEDIN</a>
-                </div>
-              </div>
-
-              {/* Mobile Right/Bottom Corner: Login & Register for guests, My Account & Log Out for logged in users */}
-              <div className="flex items-center gap-3 pt-2">
-                {user ? (
-                  <>
-                    <a
-                      href={
-                        user.role === "admin"
-                          ? "/admin"
-                          : ["writer", "staff_writer", "contributor"].includes(user.role)
-                            ? "/writer"
-                            : "/reader"
-                      }
-                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                    >
-                      My Account
-                    </a>
-                    <button
-                      onClick={handleLogout}
-                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors cursor-pointer"
-                    >
-                      Log Out
-                    </button>
-                  </>
                 ) : (
-                  <>
-                    <a
-                      href="/login"
-                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
-                    >
-                      Login
-                    </a>
-                    <a
-                      href="/registration"
-                      className="flex-1 py-2 text-center text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] transition-colors"
-                    >
-                      Register
-                    </a>
-                  </>
+                  <a
+                    href="/login"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#ce1126] text-white text-xs font-bold uppercase tracking-wider rounded-sm hover:bg-[#b00f20] transition-colors"
+                  >
+                    <User size={15} />
+                    <span>Sign In / Profile</span>
+                  </a>
                 )}
               </div>
+
+              {activeCategories.map((cat) => {
+                const subCategories = megaMenuData[cat.id] || [];
+                const isOpen = openMobileCategories.includes(cat.id);
+                const isActive = pathname === cat.href;
+
+                return (
+                  <div key={cat.name} className="py-2">
+                    {subCategories.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileCategory(cat.id)}
+                        className={`w-full flex items-center justify-between px-2.5 py-2 rounded text-left text-[13px] font-bold uppercase tracking-wide transition-colors cursor-pointer select-none ${
+                          isOpen || isActive
+                            ? "bg-[#ce1126] text-white"
+                            : "text-gray-200 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <span>{cat.name}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            isOpen ? "rotate-180 text-white" : "text-gray-400"
+                          }`}
+                        />
+                      </button>
+                    ) : (
+                      <a
+                        href={cat.href}
+                        onClick={() => setIsMenuOpen(false)}
+                        className={`w-full flex items-center justify-between px-2.5 py-2 rounded text-left text-[13px] font-bold uppercase tracking-wide transition-colors ${
+                          isActive
+                            ? "bg-[#ce1126] text-white"
+                            : "text-gray-200 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <span>{cat.name}</span>
+                      </a>
+                    )}
+
+                    {isOpen && subCategories.length > 0 && (
+                      <div className="mt-2 ml-3 pl-3 border-l-2 border-[#ce1126] py-1">
+                        <ul className="space-y-1.5 text-[13px] font-medium text-gray-300">
+                          {subCategories.map((sub) => (
+                            <li key={sub.name}>
+                              <a
+                                href={sub.href}
+                                onClick={() => setIsMenuOpen(false)}
+                                className="hover:text-[#fccc0d] transition-colors block py-0.5"
+                              >
+                                {sub.name}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Bottom Footer Section */}
+              <div className="mt-6 pt-5 border-t border-white/10 flex flex-col gap-4 text-xs pb-4">
+                <div className="flex flex-col space-y-2.5 px-1">
+                  <a
+                    href="/leadership"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="font-bold text-gray-200 hover:text-[#fccc0d] uppercase tracking-wider"
+                  >
+                    Leadership
+                  </a>
+                  <span className="text-[#ce1126] font-black uppercase tracking-wider pt-1">FOLLOW US</span>
+                  <div className="flex space-x-4">
+                    <a href="#" className="font-bold text-gray-300 hover:text-white">X</a>
+                    <a href="#" className="font-bold text-gray-300 hover:text-white">INSTAGRAM</a>
+                    <a href="#" className="font-bold text-gray-300 hover:text-white">FACEBOOK</a>
+                    <a href="#" className="font-bold text-gray-300 hover:text-white">LINKEDIN</a>
+                  </div>
+                </div>
+
+                {/* Bottom Account Buttons */}
+                <div className="flex items-center gap-3 pt-2">
+                  {user ? (
+                    <>
+                      <a
+                        href={
+                          user.role === "admin"
+                            ? "/admin"
+                            : ["writer", "staff_writer", "contributor"].includes(user.role)
+                              ? "/writer"
+                              : "/reader"
+                        }
+                        onClick={() => setIsMenuOpen(false)}
+                        className="flex-1 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-sm transition-colors"
+                      >
+                        My Account
+                      </a>
+                      <button
+                        onClick={handleLogout}
+                        className="flex-1 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] rounded-sm transition-colors cursor-pointer"
+                      >
+                        Log Out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <a
+                        href="/login"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="flex-1 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-sm transition-colors"
+                      >
+                        Login
+                      </a>
+                      <a
+                        href="/registration"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="flex-1 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-white bg-[#ce1126] hover:bg-[#b00f20] rounded-sm transition-colors"
+                      >
+                        Register
+                      </a>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
+          </aside>
         </div>
       )}
 

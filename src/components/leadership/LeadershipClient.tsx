@@ -73,39 +73,47 @@ export default function LeadershipClient({ members }: { members: TeamMember[] })
 
       {/* Section 1: Executive Leadership */}
       <section className="mb-14">
-        <div className="flex items-center gap-3 mb-7">
-          <div className="w-[3px] h-6 bg-[#111111]" />
-          <h2 className="font-din text-[22px] sm:text-[24px] font-bold text-[#111111] tracking-tight">
-            Executive Leadership
-          </h2>
-          <button
-            type="button"
-            onClick={() => setExecOpen((prev) => !prev)}
-            aria-label="Toggle Executive Leadership"
-            className="w-6 h-6 bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center transition-colors"
-          >
-            {execOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-          </button>
+        <div className="flex items-center justify-between border-b border-gray-200 pb-3 mb-7">
+          <div className="flex items-center gap-3">
+            <h2 className="font-din text-[26px] sm:text-[30px] font-bold text-[#111111] tracking-tight leading-none">
+              Executive Leadership
+            </h2>
+            <button
+              type="button"
+              onClick={() => setExecOpen((prev) => !prev)}
+              aria-label="Toggle Executive Leadership"
+              className="w-6 h-6 bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors"
+            >
+              {execOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+          </div>
         </div>
 
         {execOpen && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-9">
             {executives.map((person) => (
               <div key={person.id} className="group">
-                <div className="aspect-[4/5] w-full bg-[#f2f2f2] overflow-hidden mb-3.5">
+                <div className="aspect-[4/3] w-full bg-[#e8e8e8] overflow-hidden mb-3">
                   <img
                     src={
                       person.image_url ||
                       `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=111111&color=fff&size=600`
                     }
                     alt={person.name}
-                    className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (!img.dataset.fallback) {
+                        img.dataset.fallback = "1";
+                        img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=111111&color=fff&size=600`;
+                      }
+                    }}
+                    className="w-full h-full object-cover object-[50%_20%] group-hover:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
-                <h3 className="font-din text-[16px] font-bold text-[#111111] group-hover:text-[#ce1126] transition-colors leading-snug">
+                <h3 className="font-din text-[17px] font-bold text-[#111111] group-hover:text-[#ce1126] transition-colors leading-snug">
                   {person.name}
                 </h3>
-                <p className="text-[12.5px] text-gray-500 font-sans mt-0.5">
+                <p className="text-[13px] text-gray-500 font-sans mt-1 leading-snug">
                   {person.role_title}
                 </p>
               </div>
@@ -116,39 +124,47 @@ export default function LeadershipClient({ members }: { members: TeamMember[] })
 
       {/* Section 2: Our Contributors */}
       <section className="pt-4">
-        <div className="flex items-center gap-3 mb-7">
-          <div className="w-[3px] h-6 bg-[#111111]" />
-          <h2 className="font-din text-[22px] sm:text-[24px] font-bold text-[#111111] tracking-tight">
-            Our Contributors
-          </h2>
-          <button
-            type="button"
-            onClick={() => setContribOpen((prev) => !prev)}
-            aria-label="Toggle Our Contributors"
-            className="w-6 h-6 bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center transition-colors"
-          >
-            {contribOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-          </button>
+        <div className="flex items-center justify-between border-b border-gray-200 pb-3 mb-7">
+          <div className="flex items-center gap-3">
+            <h2 className="font-din text-[26px] sm:text-[30px] font-bold text-[#111111] tracking-tight leading-none">
+              Our Contributors
+            </h2>
+            <button
+              type="button"
+              onClick={() => setContribOpen((prev) => !prev)}
+              aria-label="Toggle Our Contributors"
+              className="w-6 h-6 bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors"
+            >
+              {contribOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+          </div>
         </div>
 
         {contribOpen && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-9">
             {contributors.map((person) => (
               <div key={person.id} className="group">
-                <div className="aspect-[4/5] w-full bg-[#f2f2f2] overflow-hidden mb-3.5">
+                <div className="aspect-[4/3] w-full bg-[#e8e8e8] overflow-hidden mb-3">
                   <img
                     src={
                       person.image_url ||
                       `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=111111&color=fff&size=600`
                     }
                     alt={person.name}
-                    className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (!img.dataset.fallback) {
+                        img.dataset.fallback = "1";
+                        img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=111111&color=fff&size=600`;
+                      }
+                    }}
+                    className="w-full h-full object-cover object-[50%_20%] group-hover:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
-                <h3 className="font-din text-[16px] font-bold text-[#111111] group-hover:text-[#ce1126] transition-colors leading-snug">
+                <h3 className="font-din text-[17px] font-bold text-[#111111] group-hover:text-[#ce1126] transition-colors leading-snug">
                   {person.name}
                 </h3>
-                <p className="text-[12.5px] text-gray-500 font-sans mt-0.5">
+                <p className="text-[13px] text-gray-500 font-sans mt-1 leading-snug">
                   {person.role_title}
                 </p>
               </div>

@@ -18,7 +18,7 @@ async function uploadMemberImageToB2(imageBase64?: string): Promise<string | nul
 
   const rawBuffer = Buffer.from(matches[2], 'base64');
   const webpBuffer = await sharp(rawBuffer)
-    .resize({ width: 800, height: 1000, fit: 'cover', position: 'top', withoutEnlargement: true })
+    .resize({ width: 800, height: 600, fit: 'cover', position: 'attention', withoutEnlargement: true })
     .webp({ quality: 85 })
     .toBuffer();
 
@@ -34,6 +34,26 @@ export async function GET() {
   } catch (err: any) {
     console.error('[GET /api/team Error]:', err);
     return NextResponse.json({ error: 'Failed to load team members' }, { status: 500 });
+  }
+}
+
+async function resequenceSection(section: 'executive' | 'contributor', movedId?: number, targetPos?: number) {
+  const [rows]: any = await pool.execute(
+    'SELECT id FROM team_members WHERE section = ? ORDER BY display_order ASC, id ASC',
+    [section]
+  );
+  const ids: number[] = (rows || []).map((r: any) => Number(r.id));
+  if (movedId !== undefined && targetPos !== undefined && targetPos >= 1) {
+    const filtered = ids.filter((id) => id !== Number(movedId));
+    const clampedIdx = Math.min(Math.max(0, Number(targetPos) - 1), filtered.length);
+    filtered.splice(clampedIdx, 0, Number(movedId));
+    for (let i = 0; i < filtered.length; i++) {
+      await pool.execute('UPDATE team_members SET display_order = ? WHERE id = ?', [i + 1, filtered[i]]);
+    }
+  } else {
+    for (let i = 0; i < ids.length; i++) {
+      await pool.execute('UPDATE team_members SET display_order = ? WHERE id = ?', [i + 1, ids[i]]);
+    }
   }
 }
 
@@ -68,8 +88,12 @@ export async function POST(request: Request) {
     const [result]: any = await pool.execute(
       `INSERT INTO team_members (name, role_title, section, image_url, bio, display_order)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [name.trim(), role_title.trim(), validSection, finalImageUrl, bio.trim(), Number(display_order) || 0]
+      [name.trim(), role_title.trim(), validSection, finalImageUrl, bio.trim(), Number(display_order) || 999]
     );
+
+    const insertedId = Number(result.insertId);
+    const requestedPos = Number(display_order) > 0 ? Number(display_order) : undefined;
+    await resequenceSection(validSection, insertedId, requestedPos);
 
     const b2BackupUrl = await syncTeamDataToBackblaze();
     revalidatePath('/leadership');
@@ -145,6 +169,13 @@ export async function PUT(request: Request) {
       ]
     );
 
+    if (display_order !== undefined && Number(display_order) > 0) {
+      await resequenceSection(validSection, Number(id), Number(display_order));
+    }
+    if (existing.section !== validSection) {
+      await resequenceSection(existing.section);
+    }
+
     const b2BackupUrl = await syncTeamDataToBackblaze();
     revalidatePath('/leadership');
 
@@ -165,10 +196,15 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Member ID is required' }, { status: 400 });
     }
 
-    const [existingRows]: any = await pool.execute('SELECT image_url FROM team_members WHERE id = ?', [id]);
+    const [existingRows]: any = await pool.execute('SELECT image_url, section FROM team_members WHERE id = ?', [id]);
     const oldImage = existingRows?.[0]?.image_url;
+    const oldSection = existingRows?.[0]?.section;
 
     await pool.execute('DELETE FROM team_members WHERE id = ?', [id]);
+
+    if (oldSection === 'executive' || oldSection === 'contributor') {
+      await resequenceSection(oldSection);
+    }
 
     if (oldImage && oldImage.includes('backblazeb2.com')) {
       deleteFromB2(oldImage).catch(() => {});
