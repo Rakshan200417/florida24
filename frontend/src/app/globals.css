@@ -1,0 +1,197 @@
+@import url('https://fonts.cdnfonts.com/css/din-2014');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-white text-politico-black font-sans antialiased selection:bg-politico-red selection:text-white;
+  }
+}
+
+/* Custom Editorial Styling Utilities */
+.font-author {
+  font-family: "Encercle Sans Cir", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+  letter-spacing: 0.12em;
+}
+
+.font-georgia-regular {
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif !important;
+  font-weight: 400 !important;
+}
+
+.font-ecoleta {
+  font-family: "Ecoleta Emi Old", "Ecoleta", Georgia, Cambria, "Times New Roman", Times, serif !important;
+}
+
+.font-din {
+  font-family: "DIN 2014", "DIN", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+}
+
+.politico-header-border {
+  border-bottom: 3px solid #111111;
+}
+
+.politico-section-title {
+  @apply font-bold text-xs tracking-wider uppercase text-politico-red flex items-center gap-1.5 mb-3;
+}
+
+.politico-headline {
+  @apply font-bold text-politico-black hover:text-politico-red transition-colors duration-150 leading-tight font-sans tracking-tight;
+}
+
+.politico-byline {
+  @apply text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-1.5;
+}
+
+.politico-rule-y {
+  @apply border-r border-gray-200;
+}
+
+.politico-rule-x {
+  @apply border-b border-gray-200;
+}
+
+/* Hide scrollbar while keeping scrollable */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth right-to-left continuous market ticker carousel */
+@keyframes marketTickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.market-ticker-track {
+  display: inline-flex;
+  width: max-content;
+  animation: marketTickerScroll 34s linear infinite;
+  will-change: transform;
+}
+
+/* Fallback Typography Styles for Editor */
+.prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.prose blockquote,
+blockquote {
+  border-left: 4px solid #ce1126 !important;
+  padding-left: 1rem !important;
+  color: #1f2937;
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flow-root !important;
+  position: relative;
+}
+.prose blockquote p,
+blockquote p {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Floated image support so surrounding text and mention lines wrap cleanly */
+.prose figure.float-left,
+figure.float-left,
+img.float-left {
+  float: left !important;
+  margin-right: 1.5rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.prose figure.float-right,
+figure.float-right,
+img.float-right {
+  float: right !important;
+  margin-left: 1.5rem !important;
+  margin-bottom: 1rem !important;
+}
+
+
+@media (min-height: 1020px) {
+  .tall-sticky {
+    position: sticky !important;
+    top: calc(100vh - 865px) !important;
+    flex: none !important;
+  }
+  .tall-sticky-right {
+    position: sticky !important;
+    top: calc(100vh - 970px) !important;
+    flex: none !important;
+  }
+  .tall-static {
+    position: static !important;
+  }
+}
+
+/* Article and preview styling: strict sharp corners and float alignment */
+.article-content img,
+.prose img {
+  border-radius: 0 !important;
+}
+
+.article-content figure,
+.prose figure {
+  border-radius: 0 !important;
+}
+
+.article-content figure.float-left,
+.prose figure.float-left {
+  float: left !important;
+  margin-top: 0.25rem !important;
+  margin-right: 1.5rem !important;
+  margin-bottom: 1rem !important;
+  margin-left: 0 !important;
+  clear: left;
+}
+
+.article-content figure.float-right,
+.prose figure.float-right {
+  float: right !important;
+  margin-top: 0.25rem !important;
+  margin-left: 1.5rem !important;
+  margin-bottom: 1rem !important;
+  margin-right: 0 !important;
+  clear: right;
+}
+
+.article-content img {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.article-content figure:not(.float-left):not(.float-right) img {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Prevent images in editor from being highlighted during text selection */
+.editor-canvas img,
+.editor-canvas figure,
+[contenteditable="true"] img,
+[contenteditable="true"] figure {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+}
+

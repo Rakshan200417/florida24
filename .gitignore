@@ -1,5 +1,21 @@
+# Dependencies
 node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# Next.js builds
 .next/
+frontend/.next/
 out/
+frontend/out/
 *.tsbuildinfo
-.env*.local
+
+# Environment & Secrets (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
+
+# Standalone Backend (kept strictly out of Git as requested)
+backend/
