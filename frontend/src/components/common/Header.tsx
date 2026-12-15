@@ -470,7 +470,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
           })()}
 
           {/* Desktop Navigation Bar */}
-          <div className="w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal text-[#1e1e1e] tracking-tight py-1 flex items-center justify-center">
+          <div className="w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal font-din text-[#1e1e1e] tracking-tight py-1 flex items-center justify-center">
             <div className="flex flex-wrap items-center justify-center gap-x-2.5 xl:gap-x-3 2xl:gap-x-3.5 gap-y-1 text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] relative z-30">
               {navCategories.map((cat) => (
                 <div

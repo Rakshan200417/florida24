@@ -96,7 +96,7 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
           <div className="mb-4">
             <a
               href={`/category/${categorySlug}`}
-              className="text-[12px] font-black uppercase tracking-[0.1em] text-[#1a202c] hover:underline"
+              className="text-[12px] font-black uppercase tracking-[0.1em] text-[#1a202c] hover:underline font-din"
             >
               {articleData.category}
             </a>
