@@ -4,185 +4,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { slugify } from "@/data/newsArticles";
 
-const magazineArticles = [
-  {
-    id: "1",
-    tag: "COLUMN",
-    title: "Will Kevin Warsh Squander a Huge Opportunity?",
-    deck: "The new Fed chair will have the spotlight at the central bank's high-profile conference in Jackson Hole. He should use it.",
-    author: "BY VICTORIA GUIDA",
-    image:
-      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "2",
-    tag: "COLUMN",
-    title: "A Pork Tenderloin, a State Fair and Democrats' Best Shot at Iowa in Decades",
-    deck: "Rob Sand is betting his independent streak can help him win over Iowa's increasingly Republican voters.",
-    author: "BY JONATHAN MARTIN",
-    image:
-      "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "3",
-    tag: "MAGAZINE",
-    title: "He's a Former General and a Grieving Father. And He Could Defeat Netanyahu.",
-    deck: "Gadi Eisenkot's party is leading many polls. Will he loosen Netanyahu's grip on power?",
-    author: "BY JAN PHILIPP BURGARD",
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "4",
-    tag: "COLUMN",
-    title: "The Massive Movermaking Exodus from Hollywood",
-    deck: "From Illinois to the Canary Islands and Cape Town, governments have turned film production into an auction with no clear winner.",
-    author: "BY DANIEL MILLER",
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "5",
-    tag: "COLUMN",
-    title: "The Republican Party's Midterm Nightmare Is Taking Shape",
-    deck: "Democrats see an opening in the states where Trump's policies are hitting hardest.",
-    author: "BY JONATHAN MARTIN",
-    image:
-      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "6",
-    tag: "COLUMN",
-    title: "The British Prime Minister's New Digs",
-    deck: "A look at Andy Burnham's Manchester office and what it reveals about his political ambitions.",
-    author: "BY DAN BLOOM",
-    image:
-      "https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "7",
-    tag: "COLUMN",
-    title: "How Badly Does Debbie Wasserman Schultz Want to Stay in Congress?",
-    deck: "A decade after her career seemed to implode, the former DNC chair is back in the thick of Democratic politics.",
-    author: "BY KIMBERLY LEONARD",
-    image:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "8",
-    tag: "COLUMN",
-    title: "TACO No More: How Trump Won on Tariffs",
-    deck: "Backlash against tariffs has the potential to cost the White House dearly in the November elections.",
-    author: "BY VICTORIA GUIDA",
-    image:
-      "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "9",
-    tag: "COLUMN",
-    title: "What Happens If the AI Boom Stops Paying for Itself?",
-    deck: "The industry is betting on utility-scale power and massive data-center spending, but demand can shift quickly.",
-    author: "BY HILARY RUSSO",
-    image:
-      "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "10",
-    tag: "COLUMN",
-    title: "A Quiet Power Shift in the Senate Is Changing the Budget Fight",
-    deck: "Theold guard is losing ground as the next generation of lawmakers pushes a tougher line against spending.",
-    author: "BY DIANA MENGO",
-    image:
-      "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "11",
-    tag: "MAGAZINE",
-    title: "Why Small Cities Are Becoming the New Political Battleground",
-    deck: "Local mayors and school-board races are producing a sharper national picture in a divided electorate.",
-    author: "BY SAMANTHA KORN",
-    image:
-      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "12",
-    tag: "COLUMN",
-    title: "Inside the Battle for Swing State Voters' Hearts",
-    deck: "Political operatives are doubling down on micro-targeting strategies that could reshape the electoral map.",
-    author: "BY ALEX BURNS",
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "13",
-    tag: "MAGAZINE",
-    title: "The Tech Executive Who Could Change How Congress Works",
-    deck: "Meet the Silicon Valley insider advising lawmakers on artificial intelligence regulation and crypto policy.",
-    author: "BY NANCY SCOLA",
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "14",
-    tag: "COLUMN",
-    title: "The DNC's New Blueprint for Winning the Electoral College",
-    deck: "Democratic strategists are rolling out a data-driven approach to target college-educated suburban voters.",
-    author: "BY MICHAEL STRATFORD",
-    image:
-      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "15",
-    tag: "MAGAZINE",
-    title: "How Federal Judges Are Reshaping the Immigration Debate",
-    deck: "A wave of court decisions is undoing decades of precedent on refugee policy and border enforcement.",
-    author: "BY JOSH GERSTEIN",
-    image:
-      "https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "16",
-    tag: "COLUMN",
-    title: "The Secret Behind Biden's Surprisingly Strong Approval Among Latinos",
-    deck: "Economic messaging and local organizing efforts are paying dividends with a crucial voting bloc.",
-    author: "BY ZAINEB D'SOUZA",
-    image:
-      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "17",
-    tag: "MAGAZINE",
-    title: "Corporate America's New Political Tightrope",
-    deck: "Fortune 500 executives are navigating increasingly polarized politics while protecting their bottom lines.",
-    author: "BY LAUREN GARDNER",
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    id: "18",
-    tag: "COLUMN",
-    title: "The Unexpected Coalition Shaking Up Senate Republicans",
-    deck: "A bloc of moderates is pushing back against hardline demands and reshaping GOP priorities.",
-    author: "BY BURGESS EVERETT",
-    image:
-      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80",
-  },
-];
-
 export default function MagazineCarousel({ articles }: { articles?: any[] }) {
-  // Guarantee exactly 12 articles in the carousel even without backend connection or with partial articles
-  const default12 = magazineArticles.slice(0, 12);
-  let displayedArticles = default12;
-
-  if (articles && articles.length > 0) {
-    const combined = [...articles];
-    let fillIdx = 0;
-    while (combined.length < 12 && fillIdx < default12.length) {
-      combined.push(default12[fillIdx]);
-      fillIdx++;
-    }
-    displayedArticles = combined.slice(0, 12);
-  }
+  const displayedArticles = (articles || []).slice(0, 12);
   const [startIndex, setStartIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(4);
   const [cardWidth, setCardWidth] = useState(260);
@@ -256,8 +79,43 @@ export default function MagazineCarousel({ articles }: { articles?: any[] }) {
   const totalPages = pageStarts.length;
   const progressWidth = `${100 / totalPages}%`;
 
+  if (displayedArticles.length === 0) {
+    return (
+      <section className="w-full my-6 font-sans">
+        <div className="w-full flex items-center justify-center mb-5 pb-2 border-b border-gray-200">
+          <h2 className="text-[15px] sm:text-[17px] font-black tracking-[0.16em] text-[#111111] uppercase font-din text-center">
+            SPOTLIGHT
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((slotIdx) => (
+            <div
+              key={slotIdx}
+              className="border border-dashed border-gray-200 bg-gray-50/40 p-3 flex flex-col justify-between min-h-[260px]"
+            >
+              <div className="aspect-[16/10] w-full bg-gray-100/80 mb-3 flex items-center justify-center">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-300 font-din">
+                  Spotlight Slot {slotIdx + 1}
+                </span>
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 w-3/4 bg-gray-100 rounded-xs" />
+                <div className="h-2.5 w-1/2 bg-gray-100 rounded-xs" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="w-full my-6 font-sans">
+      <div className="w-full flex items-center justify-center mb-5 pb-2 border-b border-gray-200">
+        <h2 className="text-[15px] sm:text-[17px] font-black tracking-[0.16em] text-[#111111] uppercase font-din text-center">
+          SPOTLIGHT
+        </h2>
+      </div>
       <div
         ref={containerRef}
         className="overflow-hidden w-full"

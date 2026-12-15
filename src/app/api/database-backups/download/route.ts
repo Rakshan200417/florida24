@@ -17,12 +17,17 @@ export async function GET(request: Request) {
 
     const buffer = await getObjectFromB2(key);
 
+    const safeFilename = (filename || 'backup.json').endsWith('.json')
+      ? (filename || 'backup.json')
+      : `${filename}.json`;
+
     return new Response(new Uint8Array(buffer), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': `attachment; filename="${safeFilename}"`,
         'Content-Length': buffer.length.toString(),
+        'Cache-Control': 'no-store',
       },
     });
   } catch (error: any) {

@@ -12,36 +12,37 @@ import {
   isAuthorDashboardRole,
 } from '@/lib/contributorService';
 
-const DEFAULT_ADMIN_EMAILS = [
+const SUPER_ADMIN_EMAILS = [
+  'direct@florida24news.com',
   'akramyoonos006@gmail.com',
   'geethliyanage979@gmail.com',
 ];
 const DEFAULT_ADMIN_PASS = 'pass123#';
 
-const isDefaultAdmin = (email?: string | null): boolean => {
+const isSuperAdmin = (email?: string | null): boolean => {
   if (!email) return false;
-  return DEFAULT_ADMIN_EMAILS.includes(email.toLowerCase().trim());
+  return SUPER_ADMIN_EMAILS.includes(email.toLowerCase().trim());
 };
 
-async function ensureDefaultAdmin() {
+async function ensureSuperAdmins() {
   try {
-    for (const adminEmail of DEFAULT_ADMIN_EMAILS) {
+    for (const adminEmail of SUPER_ADMIN_EMAILS) {
       const [rows]: any = await pool.execute(
-        'SELECT id, role, password FROM users WHERE LOWER(email) = ?',
+        'SELECT id, name, role, password FROM users WHERE LOWER(email) = ?',
         [adminEmail]
       );
       if (rows.length === 0) {
         const hashedPass = await bcrypt.hash(DEFAULT_ADMIN_PASS, 10);
         await pool.execute(
           'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-          ['Default Admin', adminEmail, hashedPass, 'admin']
+          ['Super Admin', adminEmail, hashedPass, 'admin']
         );
-      } else if (rows[0].role !== 'admin') {
-        await pool.execute('UPDATE users SET role = "admin" WHERE id = ?', [rows[0].id]);
+      } else if (rows[0].role !== 'admin' || rows[0].name === 'Default Admin') {
+        await pool.execute('UPDATE users SET role = "admin", name = "Super Admin" WHERE id = ?', [rows[0].id]);
       }
     }
   } catch (err) {
-    console.warn('Could not auto-ensure default admin in users table:', err);
+    console.warn('Could not auto-ensure super admins in users table:', err);
   }
 }
 
@@ -49,7 +50,7 @@ async function ensureDefaultAdmin() {
 export async function GET() {
   try {
     await ensureUsersRoleAndHoldSchema();
-    await ensureDefaultAdmin();
+    await ensureSuperAdmins();
     await runWeeklyContributorSweep(false);
 
     const [rows]: any = await pool.query(`
@@ -130,7 +131,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     await ensureUsersRoleAndHoldSchema();
-    await ensureDefaultAdmin();
+    await ensureSuperAdmins();
 
     const { name, email, password, role, loggedInEmail } = await request.json();
     if (!email || !password || !role) {
@@ -145,9 +146,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized: Admin role required' }, { status: 403 });
     }
 
-    // Only default admin can create another admin
-    if (role === 'admin' && !isDefaultAdmin(effectiveAdminEmail)) {
-      return NextResponse.json({ error: 'Only default admin can create admin users' }, { status: 403 });
+    // Only super admin can create another admin
+    if (role === 'admin' && !isSuperAdmin(effectiveAdminEmail)) {
+      return NextResponse.json({ error: 'Only Super Admin can create admin users' }, { status: 403 });
     }
 
     // Hash password with bcrypt before saving
@@ -192,13 +193,13 @@ export async function DELETE(request: Request) {
     }
     const userToDelete = userRows[0];
 
-    // No one can delete default admin
-    if (isDefaultAdmin(userToDelete.email)) {
-      return NextResponse.json({ error: 'Cannot delete the default admin' }, { status: 403 });
+    // No one can delete super admin
+    if (isSuperAdmin(userToDelete.email)) {
+      return NextResponse.json({ error: 'Cannot delete a Super Admin' }, { status: 403 });
     }
 
     // Normal admin can ONLY delete reader and writer
-    if (!isDefaultAdmin(effectiveAdminEmail)) {
+    if (!isSuperAdmin(effectiveAdminEmail)) {
       if (userToDelete.role === 'admin') {
         return NextResponse.json({ error: 'Normal admin can only delete reader and writer accounts' }, { status: 403 });
       }
@@ -235,20 +236,20 @@ export async function PUT(request: Request) {
     }
     const userToUpdate = userRows[0];
 
-    // No one can edit default admin data except default admin themselves
-    const isTargetDefaultAdmin = isDefaultAdmin(userToUpdate.email);
-    if (isTargetDefaultAdmin && !isDefaultAdmin(effectiveAdminEmail)) {
-      return NextResponse.json({ error: 'Cannot edit default admin account' }, { status: 403 });
+    // No one can edit super admin data except super admin themselves
+    const isTargetSuperAdmin = isSuperAdmin(userToUpdate.email);
+    if (isTargetSuperAdmin && !isSuperAdmin(effectiveAdminEmail)) {
+      return NextResponse.json({ error: 'Cannot edit Super Admin account' }, { status: 403 });
     }
 
-    // Cannot demote default admin role
+    // Cannot demote super admin role
     const newRole = role || userToUpdate.role;
-    if (isTargetDefaultAdmin && newRole !== 'admin') {
-      return NextResponse.json({ error: 'Cannot change default admin role' }, { status: 403 });
+    if (isTargetSuperAdmin && newRole !== 'admin') {
+      return NextResponse.json({ error: 'Cannot change Super Admin role' }, { status: 403 });
     }
 
     // Normal admin can ONLY edit reader and writer data (or their own name/password)
-    if (!isDefaultAdmin(effectiveAdminEmail)) {
+    if (!isSuperAdmin(effectiveAdminEmail)) {
       if (userToUpdate.role === 'admin' && userToUpdate.email !== effectiveAdminEmail) {
         return NextResponse.json({ error: 'Normal admin can only edit reader and writer accounts' }, { status: 403 });
       }

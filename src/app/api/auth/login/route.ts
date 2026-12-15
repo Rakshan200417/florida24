@@ -17,20 +17,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const DEFAULT_ADMIN_EMAILS = [
+    const SUPER_ADMIN_EMAILS = [
+      'direct@florida24news.com',
       'akramyoonos006@gmail.com',
       'geethliyanage979@gmail.com',
     ];
     const DEFAULT_ADMIN_PASS = 'pass123#';
 
     const normalizedEmail = (email || '').toLowerCase().trim();
-    if (DEFAULT_ADMIN_EMAILS.includes(normalizedEmail) && password === DEFAULT_ADMIN_PASS) {
+    if (SUPER_ADMIN_EMAILS.includes(normalizedEmail) && password === DEFAULT_ADMIN_PASS) {
       try {
         const hashedDefaultPass = await bcrypt.hash(DEFAULT_ADMIN_PASS, 10);
         await pool.execute(
           `INSERT INTO users (name, email, password, role)
-           VALUES ('Default Admin', ?, ?, 'admin')
-           ON DUPLICATE KEY UPDATE role = 'admin'`,
+           VALUES ('Super Admin', ?, ?, 'admin')
+           ON DUPLICATE KEY UPDATE role = 'admin', name = 'Super Admin'`,
           [normalizedEmail, hashedDefaultPass]
         );
       } catch (e) {}

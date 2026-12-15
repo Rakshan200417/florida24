@@ -660,7 +660,7 @@ export default function AdminDashboard() {
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#c89126] transition-all group-hover:w-2"></div>
           <div>
             <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Newsletter Subs</div>
-            <div className="text-3xl font-black text-gray-900">{newsletters.length > 0 ? newsletters.length : 13}</div>
+            <div className="text-3xl font-black text-gray-900">{newsletters.length}</div>
           </div>
           <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center text-[#c89126]">
             <Mail size={22} />
@@ -1261,17 +1261,17 @@ export default function AdminDashboard() {
                       return true;
                     })
                     .map((sysUser, idx) => {
-                      const DEFAULT_ADMIN_EMAILS = ['akramyoonos006@gmail.com', 'geethliyanage979@gmail.com'];
-                      const isDefaultAdmin = DEFAULT_ADMIN_EMAILS.includes(sysUser.email?.toLowerCase());
+                      const SUPER_ADMIN_EMAILS = ['direct@florida24news.com', 'akramyoonos006@gmail.com', 'geethliyanage979@gmail.com'];
+                      const isSuperAdmin = SUPER_ADMIN_EMAILS.includes(sysUser.email?.toLowerCase());
                       const isCurrentUser = sysUser.email?.toLowerCase() === user?.email?.toLowerCase();
-                      const isDefaultAdminLoggedIn = DEFAULT_ADMIN_EMAILS.includes(user?.email?.toLowerCase() || '');
+                      const isSuperAdminLoggedIn = SUPER_ADMIN_EMAILS.includes(user?.email?.toLowerCase() || '');
                       const isStaffWriter = sysUser.role === 'staff_writer' || sysUser.role === 'writer';
                       const isContributor = sysUser.role === 'contributor';
                       const isBlocked = (isStaffWriter || isContributor) && Boolean(sysUser.is_held);
 
                       // Permission logic:
-                      const canEdit = isCurrentUser || (!isDefaultAdmin && (isDefaultAdminLoggedIn || sysUser.role !== 'admin'));
-                      const canDelete = !isDefaultAdmin && !isCurrentUser && (isDefaultAdminLoggedIn || sysUser.role !== 'admin');
+                      const canEdit = isCurrentUser || (!isSuperAdmin && (isSuperAdminLoggedIn || sysUser.role !== 'admin'));
+                      const canDelete = !isSuperAdmin && !isCurrentUser && (isSuperAdminLoggedIn || sysUser.role !== 'admin');
 
                       return (
                         <tr key={sysUser.id || idx} className="hover:bg-gray-50/50 transition-colors">
@@ -1282,9 +1282,9 @@ export default function AdminDashboard() {
                                 <span className="text-[9px] font-black text-indigo-700 border border-indigo-200 bg-indigo-50 px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap">
                                   You
                                 </span>
-                              ) : isDefaultAdmin ? (
+                              ) : isSuperAdmin ? (
                                 <span className="text-[8px] font-bold text-amber-600 border border-amber-200 bg-amber-50 px-1.5 py-0.5 rounded-sm uppercase tracking-widest whitespace-nowrap">
-                                  Default Admin
+                                  Super Admin
                                 </span>
                               ) : null}
                               {isBlocked && (
@@ -1300,13 +1300,13 @@ export default function AdminDashboard() {
                           <td className="py-4 px-4 text-xs font-medium text-gray-600">{sysUser.email}</td>
                           <td className="py-4 px-4">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${isDefaultAdmin ? 'text-amber-800 bg-amber-50 border border-amber-300' :
+                              <span className={`text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-wider whitespace-nowrap ${isSuperAdmin ? 'text-amber-800 bg-amber-50 border border-amber-300' :
                                   sysUser.role === 'admin' ? 'text-[#ce1126] bg-red-50 border border-red-200' :
                                     isStaffWriter ? 'text-blue-700 bg-blue-50 border border-blue-200' :
                                       isContributor ? 'text-purple-700 bg-purple-50 border border-purple-200' :
                                         'text-emerald-700 bg-emerald-50 border border-emerald-200'
                                 }`}>
-                                {isDefaultAdmin ? 'Default Admin' : isStaffWriter ? 'Staff Writer' : isContributor ? 'Contributor' : sysUser.role}
+                                {isSuperAdmin ? 'Super Admin' : isStaffWriter ? 'Staff Writer' : isContributor ? 'Contributor' : sysUser.role}
                               </span>
                               {isContributor && typeof sysUser.submitted_this_week === 'number' && (
                                 <span className={`text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider whitespace-nowrap ${sysUser.submitted_this_week >= (sysUser.weekly_quota || 5)
@@ -1557,8 +1557,8 @@ export default function AdminDashboard() {
                         )}
                       </div>
 
-                      {/* 3. Admin (Default Admins only) */}
-                      {(user?.email === 'akramyoonos006@gmail.com' || user?.email === 'geethliyanage979@gmail.com' || user?.email === 'admin@example.com') && (
+                      {/* 3. Admin (Super Admins only) */}
+                      {(user?.email?.toLowerCase() === 'direct@florida24news.com' || user?.email?.toLowerCase() === 'akramyoonos006@gmail.com' || user?.email?.toLowerCase() === 'geethliyanage979@gmail.com' || user?.email?.toLowerCase() === 'admin@example.com') && (
                         <button
                           type="button"
                           onClick={() => {

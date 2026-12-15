@@ -62,6 +62,23 @@
   display: none;
 }
 
+/* Smooth right-to-left continuous market ticker carousel */
+@keyframes marketTickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.market-ticker-track {
+  display: inline-flex;
+  width: max-content;
+  animation: marketTickerScroll 34s linear infinite;
+  will-change: transform;
+}
+
 /* Fallback Typography Styles for Editor */
 .prose ul {
   list-style-type: disc;

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Search, Menu, X, User, BookOpen, LogOut, PenTool, Shield, ChevronDown } from "lucide-react";
 import ProfileModal from "@/components/profile/ProfileModal";
+import MarketTickerBar from "@/components/common/MarketTickerBar";
 
 export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
   const pathname = usePathname();
@@ -252,99 +253,10 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
     opinion: [
       { name: "Editorials", href: "/category/editorials" },
     ],
-  };
-
-  const categoryHoverArticlesFallback: Record<string, { title: string; slug: string; writer_name: string; image: string }[]> = {
-    world: [
-      { title: "Diplomatic Talks Advance as European Leaders Convene on Regional Security Framework", slug: "diplomatic-talks-advance-european-leaders", writer_name: "Sarah Jenkins", image: "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=600&q=80" },
-      { title: "Global Maritime Routes Realign Following Pacific Multilateral Trade Accord", slug: "global-maritime-routes-realign", writer_name: "Michael Chang", image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80" },
-      { title: "G20 Delegates Finalize Comprehensive Emerging Markets Fiscal Protocol", slug: "g20-delegates-finalize-emerging-markets", writer_name: "Elena Rostova", image: "https://images.unsplash.com/photo-1521790797524-b2497295b8a0?auto=format&fit=crop&w=600&q=80" },
-      { title: "Cross-Border Energy Grid Modernization Gains Multilateral Financial Backing", slug: "cross-border-energy-grid-modernization", writer_name: "David Chen", image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80" },
-    ],
-    "world-politics": [
-      { title: "Congressional Leaders Negotiate Bipartisan Budget Accord Ahead of Fiscal Deadline", slug: "congressional-leaders-negotiate-budget-accord", writer_name: "Lisa Kashinsky", image: "https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=600&q=80" },
-      { title: "White House Signals New Executive Directive on Strategic Technology Controls", slug: "white-house-signals-executive-directive", writer_name: "Jordain Carney", image: "https://images.unsplash.com/photo-1572949645841-094f3a9c4c94?auto=format&fit=crop&w=600&q=80" },
-      { title: "Key Battleground States Report Unprecedented Voter Registration Surges Ahead of Primaries", slug: "key-battleground-states-voter-registration-surges", writer_name: "Mia McCarthy", image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=600&q=80" },
-      { title: "United Nations General Assembly Adopts Historic Conflict Resolution Protocol", slug: "un-general-assembly-conflict-resolution-protocol", writer_name: "Ryan Heath", image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" },
-    ],
-    companies: [
-      { title: "Aerospace Megamerger Clears Federal Antitrust Review Under Stricter Divestment Terms", slug: "aerospace-megamerger-clears-antitrust", writer_name: "James O'Connor", image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80" },
-      { title: "Retail Giants Expand Automated Logistics Hubs Across Southeastern Corridors", slug: "retail-giants-expand-automated-logistics", writer_name: "Sophia Martinez", image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80" },
-      { title: "Automotive Conglomerate Unveils Next-Generation Solid-State Battery Assembly Facility", slug: "automotive-conglomerate-solid-state-battery", writer_name: "David Chen", image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80" },
-      { title: "Pharmaceutical Consortium Secures Global Distribution Rights for Breakthrough Vaccine", slug: "pharma-consortium-global-distribution-breakthrough", writer_name: "Chloe Dubois", image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80" },
-    ],
-    startups: [
-      { title: "Autonomous Drone Delivery Startup Secures $150M Series C Funding for Urban Expansion", slug: "drone-delivery-startup-secures-150m-series-c", writer_name: "David Reynolds", image: "https://images.unsplash.com/photo-1527977966376-1c8408f9f108?auto=format&fit=crop&w=600&q=80" },
-      { title: "AI-Powered Diagnostics Platform Gains FDA Fast-Track Clearance for Pediatric Care", slug: "ai-diagnostics-platform-fda-fast-track", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80" },
-      { title: "CleanTech Pioneer Commercializes Low-Cost Carbon Capture for Industrial Smokestacks", slug: "cleantech-carbon-capture-industrial", writer_name: "Sarah Jenkins", image: "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=600&q=80" },
-      { title: "Cyber Defense Unicorn Prepares Public Listing as Enterprise Demand Accelerates", slug: "cyber-defense-unicorn-public-listing", writer_name: "Michael Chang", image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80" },
-    ],
-    markets: [
-      { title: "Federal Reserve Signals Prolonged Pause as Core Inflation Cools Toward Target", slug: "federal-reserve-signals-pause-inflation-cools", writer_name: "Sarah Jenkins", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=600&q=80" },
-      { title: "Treasury Yields Stabilize Following Record Demand at 10-Year Benchmark Auction", slug: "treasury-yields-stabilize-record-demand", writer_name: "Michael Stratford", image: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=600&q=80" },
-      { title: "Commodity Index Rallies Led by Critical Minerals and Industrial Metal Contracts", slug: "commodity-index-rallies-critical-minerals", writer_name: "Elena Rostova", image: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=600&q=80" },
-      { title: "Semiconductor Index Hits Multi-Year High as Chip Foundry Capacity Expands", slug: "semiconductor-index-multi-year-high", writer_name: "David Chen", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80" },
-    ],
-    economy: [
-      { title: "National GDP Growth Accelerates to 2.8% on Resilient Consumer and Capital Spending", slug: "national-gdp-growth-accelerates-resilient-spending", writer_name: "Ryan Heath", image: "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=600&q=80" },
-      { title: "Labor Market Demonstrates Continued Strength as High-Tech Manufacturing Jobs Expand", slug: "labor-market-high-tech-manufacturing-jobs", writer_name: "Sophia Martinez", image: "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80" },
-      { title: "State Fiscal Reserves Reach Historic Peak Amid Prudent Budget Management", slug: "state-fiscal-reserves-historic-peak", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80" },
-      { title: "Trade Deficit Narrows as Domestic Advanced Energy and Agritech Exports Surge", slug: "trade-deficit-narrows-domestic-exports-surge", writer_name: "Chloe Dubois", image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80" },
-    ],
-    finance: [
-      { title: "Regional Banking Consortium Clears Capital Stress Test with Highest Tier-1 Buffers", slug: "regional-banking-consortium-capital-stress-test", writer_name: "James O'Connor", image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=600&q=80" },
-      { title: "Decentralized Settlement Network Integrates Instant Clearing for Institutional Clients", slug: "decentralized-settlement-network-instant-clearing", writer_name: "David Reynolds", image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=600&q=80" },
-      { title: "Corporate Bond Issuance Surpasses Annual Forecasts as Borrowing Costs Moderate", slug: "corporate-bond-issuance-surpasses-forecasts", writer_name: "Michael Stratford", image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=600&q=80" },
-      { title: "Wealth Advisory Firms Report Influx of Retail Capital into Index Dividend Funds", slug: "wealth-advisory-retail-capital-index-dividend", writer_name: "Sarah Jenkins", image: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&w=600&q=80" },
-    ],
-    technology: [
-      { title: "Space Exploration Consortium Prepares Crewed Lunar Gateway Logistics Mission", slug: "space-exploration-consortium-lunar-gateway", writer_name: "James O'Connor", image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80" },
-      { title: "Quantum Computing Lab Announces High-Fidelity Two-Qubit Room-Temp Gate", slug: "quantum-computing-high-fidelity-gate", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=600&q=80" },
-      { title: "Federal Trade Commission Publishes New Guidelines for AI Algorithmic Transparency", slug: "ftc-guidelines-ai-algorithmic-transparency", writer_name: "David Chen", image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80" },
-      { title: "Open-Source Foundation Releases Comprehensive Zero-Trust Security Architecture", slug: "open-source-zero-trust-architecture", writer_name: "Elena Rostova", image: "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?auto=format&fit=crop&w=600&q=80" },
-    ],
-    industries: [
-      { title: "Commercial Real Estate Debt Refinancing Clears Hurdle Amid Regional Bank Strength", slug: "commercial-real-estate-refinancing-clears", writer_name: "Sophia Martinez", image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80" },
-      { title: "Clean Hydrogen Pipeline Network Receives Federal Regulatory Right-of-Way Approvals", slug: "hydrogen-pipeline-regulatory-approvals", writer_name: "Elena Rostova", image: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=80" },
-      { title: "Next-Gen Bioengineered Fibers Commercialized for Industrial and High-Performance Wear", slug: "bioengineered-fibers-commercialized-industrial", writer_name: "Chloe Dubois", image: "https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=600&q=80" },
-      { title: "Automated Precision Agriculture Equipment Reduces Water and Fertilizer Waste by 40%", slug: "precision-agriculture-reduces-waste", writer_name: "David Chen", image: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80" },
-    ],
-    leaders: [
-      { title: "Annual Executive Roundtable: C-Suite Priorities on Supply Chain and AI Integration", slug: "executive-roundtable-c-suite-priorities-ai", writer_name: "Sarah Jenkins", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80" },
-      { title: "Chief Technology Officers Outline Strategy for Enterprise Multi-Cloud Resilience", slug: "cto-strategy-enterprise-multi-cloud", writer_name: "Michael Chang", image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80" },
-      { title: "Boardroom Governance Reforms Accelerate Accountability on Data Privacy and Security", slug: "boardroom-governance-reforms-data-privacy", writer_name: "James O'Connor", image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80" },
-      { title: "Executive Mentorship Initiatives Drive Retention Across High-Impact STEM Sectors", slug: "executive-mentorship-initiatives-retention", writer_name: "Chloe Dubois", image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=600&q=80" },
-    ],
-    legal: [
-      { title: "Supreme Court Reviews Landmark Federal Regulatory Authority Challenge", slug: "supreme-court-reviews-federal-regulatory-authority", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80" },
-      { title: "New Corporate Disclosure Rules Reshape Board Compliance Standards Nationwide", slug: "new-corporate-disclosure-rules-compliance", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=600&q=80" },
-      { title: "Appellate Panel Clarifies Cross-Border Digital Privacy Jurisdiction", slug: "appellate-panel-digital-privacy-jurisdiction", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1521791055366-0d553872125f?auto=format&fit=crop&w=600&q=80" },
-      { title: "Antitrust Enforcement Accelerates Across Healthcare and Cloud Markets", slug: "antitrust-enforcement-healthcare-cloud-markets", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=600&q=80" },
-    ],
-    investigations: [
-      { title: "Special Investigation: Tracing Offshore Procurement Contracts Across Municipal Agencies", slug: "special-investigation-offshore-procurement", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1453928582365-b6ad33cbcf64?auto=format&fit=crop&w=600&q=80" },
-      { title: "Inside the Audit Trail: How Billions in Infrastructure Grants Went Unmonitored", slug: "audit-trail-infrastructure-grants-unmonitored", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80" },
-      { title: "Whistleblower Filings Reveal Systemic Gaps in Coastal Environmental Oversight", slug: "whistleblower-filings-coastal-oversight", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80" },
-      { title: "Public Accountability Report: Mapping Lobbying Disclosures in State Energy Bills", slug: "public-accountability-lobbying-energy-bills", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=600&q=80" },
-    ],
-    sports: [
-      { title: "Championship Quarterfinals Set as Defensive Powerhouses Dominate Late Season", slug: "championship-quarterfinals-defensive-powerhouses", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80" },
-      { title: "International Cricket Series Delivers Record Broadcast Ratings Across North America", slug: "international-cricket-series-record-ratings", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=600&q=80" },
-      { title: "Playoff Basketball Analytics: How Three-Point Spacing Transformed Modern Rosters", slug: "playoff-basketball-analytics-three-point-spacing", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=600&q=80" },
-      { title: "Grand Slam Tennis Preview: Rising Contenders Challenge Veteran Baseline Dominance", slug: "grand-slam-tennis-preview-rising-contenders", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=600&q=80" },
-    ],
-    "ufo-space": [
-      { title: "Declassified Aviation Logs Prompt New Congressional Briefing on UAP Encounters", slug: "declassified-aviation-logs-uap-briefing", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=600&q=80" },
-      { title: "Deep-Space Observatory Detects Unexpected Atmospheric Signatures on Exoplanet", slug: "deep-space-observatory-exoplanet-signatures", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=600&q=80" },
-      { title: "Florida Space Coast Prepares Next-Generation Heavy-Lift Lunar Cargo Launch", slug: "florida-space-coast-lunar-cargo-launch", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=600&q=80" },
-      { title: "Independent Scientists Deploy Multi-Sensor Sky Arrays to Track Anomalous Sightings", slug: "independent-scientists-multi-sensor-sky-arrays", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80" },
-    ],
-    opinion: [
-      { title: "Editorial: Why Transparent Public Data Is the Cornerstone of Modern Journalism", slug: "editorial-transparent-public-data-journalism", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=600&q=80" },
-      { title: "Editorial: Rebalancing Urban Growth and Coastal Resilience Across Florida", slug: "editorial-rebalancing-urban-growth-florida", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=600&q=80" },
-      { title: "Opinion: The Economic Case for Smarter Regional Transit Investments", slug: "opinion-economic-case-regional-transit", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80" },
-      { title: "Editorial: Safeguarding Civic Trust in an Era of Synthetic Media", slug: "editorial-safeguarding-civic-trust-synthetic-media", writer_name: "Rakshan", image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=600&q=80" },
-    ],
+    health: [],
+    education: [],
+    entertainment: [],
+    science: [],
   };
 
   const handleCategoryMouseEnter = (categoryId: string) => {
@@ -353,8 +265,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
       hoverTimeoutRef.current = null;
     }
 
-    // Standalone categories (Health, Education, Entertainment, Science) have no mega menu
-    if (!megaMenuData[categoryId] || megaMenuData[categoryId].length === 0) {
+    if (!(categoryId in megaMenuData)) {
       setHoveredCategory(null);
       return;
     }
@@ -388,9 +299,12 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
 
   return (
     <header className={`w-full bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} sticky top-0 z-50 shadow-sm font-sans md:transition-all md:duration-300 md:ease-out will-change-[height]`}>
+      {/* Full-Width Live Market Ticker at Very Top of Site */}
+      {!isRegistrationPage && <MarketTickerBar />}
+
       {/* Top Header Bar */}
       <div
-        className={`w-full px-3 flex items-center justify-between relative z-20 border-b border-gray-200 transition-[height] duration-200 ease-out ${isCompact ? "h-12 min-[1280px]:h-12" : "h-16 md:h-20 min-[1280px]:h-[90px]"
+        className={`w-full px-3 flex items-center justify-between relative z-20 border-b border-gray-200 transition-[height] duration-200 ease-out ${isCompact ? "h-12 min-[1280px]:h-12" : "h-14 md:h-16 min-[1280px]:h-[72px]"
           }`}
       >
         {/* Left Menu Toggle Button + Live GMT Clock */}
@@ -473,8 +387,11 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
           onMouseLeave={handleCategoryMouseLeave}
           className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
         >
-          {/* Category Hover Mega Menu (Uniform Compact Height + Scrollable Hidden-Scrollbar Sections + 2x2 Compact Horizontal Stories) */}
-          {!isMenuOpen && hoveredCategory && (megaMenuData[hoveredCategory]?.length || 0) > 0 && (
+          {/* Category Hover Mega Menu (Uniform Compact Height + Optional Scrollable Subcategories + 2x2 Compact Horizontal Stories) */}
+          {!isMenuOpen && hoveredCategory && hoveredCategory in megaMenuData && (() => {
+            const subItems = megaMenuData[hoveredCategory] || [];
+            const hasSubcategories = subItems.length > 0;
+            return (
             <div
               onMouseEnter={() => {
                 if (hoverTimeoutRef.current) {
@@ -486,73 +403,73 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
               className="absolute left-0 top-full w-full bg-[#fafafa] shadow-lg border-b border-gray-200 border-t border-gray-100 z-50 py-5 animate-in fade-in duration-150"
             >
               <div className="max-w-[1240px] mx-auto px-6 grid grid-cols-12 gap-7 items-start">
-                {/* Left Column: Scrollable Subcategories (Hidden Scrollbar, Uniform Height) */}
-                <div className="col-span-2 border-r border-gray-200 pr-5">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3">
-                    SECTIONS
+                {/* Left Column: Shown ONLY for categories that have subcategories */}
+                {hasSubcategories && (
+                  <div className="col-span-2 border-r border-gray-200 pr-5">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3 font-din">
+                      SECTIONS
+                    </div>
+                    <ul className="max-h-[146px] overflow-y-auto scrollbar-hide space-y-2.5 text-[13px] font-bold text-gray-800 pr-1">
+                      {subItems.map((sub) => (
+                        <li key={sub.name}>
+                          <a
+                            href={sub.href}
+                            className="hover:text-[#ce1126] transition-colors block leading-snug"
+                          >
+                            {sub.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="max-h-[146px] overflow-y-auto scrollbar-hide space-y-2.5 text-[13px] font-bold text-gray-800 pr-1">
-                    {(megaMenuData[hoveredCategory] || []).map((sub) => (
-                      <li key={sub.name}>
-                        <a
-                          href={sub.href}
-                          className="hover:text-[#ce1126] transition-colors block leading-snug"
-                        >
-                          {sub.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                )}
 
                 {/* Right Column: 4 Recent Articles in Compact 2x2 Horizontal Layout */}
-                <div className="col-span-10">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3.5">
+                <div className={hasSubcategories ? "col-span-10" : "col-span-12"}>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3.5 font-din">
                     LATEST IN {navCategories.find((c) => c.id === hoveredCategory)?.name?.toUpperCase()}
                   </div>
                   <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                    {(() => {
-                      const live = liveMegaMenuArticles[hoveredCategory] || [];
-                      const fallback = categoryHoverArticlesFallback[hoveredCategory] || categoryHoverArticlesFallback["world"] || [];
-                      const combined: { title: string; deck?: string; slug: string; writer_name: string; image: string }[] = [...live];
-                      for (const fb of fallback) {
-                        if (combined.length >= 4) break;
-                        if (!combined.some((item) => item.slug === fb.slug)) {
-                          combined.push(fb);
-                        }
-                      }
-                      return combined.slice(0, 4);
-                    })().map((art, idx) => (
-                      <a
-                        key={art.slug || idx}
-                        href={`/news/${art.slug}`}
-                        className="group flex items-start gap-3.5 min-w-0"
-                      >
-                        <div className="w-[62px] h-[62px] bg-gray-200 overflow-hidden rounded-[2px] shrink-0">
-                          <img
-                            src={art.image}
-                            alt={art.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-[13.5px] font-bold font-din leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors truncate">
-                            {art.title}
-                          </h4>
-                          <p className="mt-1 text-[11.5px] leading-[1.38] text-gray-500 font-sans line-clamp-2">
-                            {art.deck || `Read the latest Florida 24 coverage and analysis by ${art.writer_name}.`}
-                          </p>
-                        </div>
-                      </a>
-                    ))}
+                    {(liveMegaMenuArticles[hoveredCategory] || []).length > 0 ? (
+                      (liveMegaMenuArticles[hoveredCategory] || []).slice(0, 4).map((art, idx) => (
+                        <a
+                          key={art.slug || idx}
+                          href={`/news/${art.slug}`}
+                          className="group flex items-start gap-3.5 min-w-0"
+                        >
+                          {art.image ? (
+                            <div className="w-[62px] h-[62px] bg-gray-200 overflow-hidden rounded-[2px] shrink-0">
+                              <img
+                                src={art.image}
+                                alt={art.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            </div>
+                          ) : null}
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-[13.5px] font-bold font-din leading-snug text-gray-900 group-hover:text-[#ce1126] transition-colors truncate">
+                              {art.title}
+                            </h4>
+                            <p className="mt-1 text-[11.5px] leading-[1.38] text-gray-500 font-sans line-clamp-2">
+                              {art.deck || `Read the latest Florida 24 coverage and analysis by ${art.writer_name}.`}
+                            </p>
+                          </div>
+                        </a>
+                      ))
+                    ) : (
+                      <div className="col-span-2 py-6 text-xs text-gray-400">
+                        No published articles in this category yet.
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* Desktop Navigation Bar */}
-          <div className="w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal text-[#1e1e1e] tracking-tight py-1.5 flex items-center justify-center">
+          <div className="w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal text-[#1e1e1e] tracking-tight py-1 flex items-center justify-center">
             <div className="flex flex-wrap items-center justify-center gap-x-2.5 xl:gap-x-3 2xl:gap-x-3.5 gap-y-1 text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] relative z-30">
               {navCategories.map((cat) => (
                 <div

@@ -67,27 +67,7 @@ export default async function AuthorProfilePage({ params, searchParams }: { para
     authorLinkedInUrl = `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(authorName)}`;
   }
 
-  let displayArticles = articles || [];
-  if (displayArticles.length === 0) {
-    const mockTopics = [
-      { cat: "Politics", title: `${authorName} explores the high-stakes policy debate shaking Capitol Hill` },
-      { cat: "Economy", title: `Behind the numbers: How new federal regulations affect global commerce` },
-      { cat: "Technology", title: `The race for AI governance: What insiders are telling policymakers` },
-      { cat: "World", title: `Diplomatic shifts in Europe and what it means for US trade relations` },
-      { cat: "Leadership Strategies", title: `Inside the C-suite: How modern executives navigate crisis communication` }
-    ];
-
-    displayArticles = mockTopics.map((topic, idx) => ({
-      id: `mock-author-${idx}`,
-      slug: slugify(topic.title),
-      title: topic.title,
-      deck: `An in-depth analysis investigating the political and economic implications shaping today's headlines, reported directly by ${authorName}.`,
-      category: topic.cat,
-      writer_name: authorName,
-      created_at: new Date(Date.now() - (idx + 1) * 86400000 * 3).toISOString(),
-      image: `https://picsum.photos/seed/${params.slug}${idx}/800/600`
-    })) as any[];
-  }
+  const displayArticles = articles || [];
 
   // Fetch top most read articles written specifically by this author
   let mostReadArticles: any[] = await getMostReadArticlesByAuthor(authorName, 5);

@@ -86,6 +86,7 @@ function StoryRow({ story }: { story: CategoryStory }) {
 
 export default function CategoryPage({ category }: { category: CategoryPageData }) {
   const leadSlug = category.lead?.slug || slugify(category.lead?.title || "");
+  const hasAnyArticles = Boolean(category.lead) || (category.sideStories && category.sideStories.length > 0) || (category.moreStories && category.moreStories.length > 0);
 
   return (
     <main className="mx-auto w-full max-w-[1080px] px-4 pb-16 font-sans sm:px-6 overflow-x-hidden">
@@ -102,6 +103,13 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
         )}
       </header>
 
+      {!hasAnyArticles ? (
+        <section className="py-20 text-center">
+          <p className="text-base font-medium text-gray-500">No published articles in {category.name} yet.</p>
+          <p className="mt-2 text-xs text-gray-400">Articles approved and published under {category.name} will appear here automatically.</p>
+        </section>
+      ) : (
+        <>
       {/* Lead Section: 1 Lead + Side Stories (Max 2 side stories to equal 3 top stories) */}
       <section className="grid gap-7 pt-8 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] overflow-hidden">
         {category.lead && (
@@ -230,6 +238,8 @@ export default function CategoryPage({ category }: { category: CategoryPageData 
           )}
         </div>
       </section>
+        </>
+      )}
     </main>
   );
 }

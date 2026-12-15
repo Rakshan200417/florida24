@@ -13,7 +13,7 @@ export interface CategoryPageData {
   slug: string;
   name: string;
   description: string;
-  lead: CategoryStory;
+  lead?: CategoryStory;
   sideStories: CategoryStory[];
   moreStories: CategoryStory[];
   totalPages?: number;

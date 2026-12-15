@@ -31,6 +31,13 @@ export default function ManageTeam() {
     display_order: 0,
   });
 
+  // Interactive 4:3 Portrait Framing controls (position & zoom)
+  const [cropPosX, setCropPosX] = useState(50); // 0..100%
+  const [cropPosY, setCropPosY] = useState(15); // 0..100% (default near top so faces are visible)
+  const [cropZoom, setCropZoom] = useState(1);  // 1..2.5x
+  const [isDraggingCrop, setIsDraggingCrop] = useState(false);
+  const [dragStart, setDragStart] = useState<{ x: number; y: number; startPosX: number; startPosY: number } | null>(null);
+
   const loadMembers = async () => {
     setLoading(true);
     try {
@@ -66,6 +73,9 @@ export default function ManageTeam() {
       image_base64: "",
       display_order: getSectionCount(defaultSection) + 1,
     });
+    setCropPosX(50);
+    setCropPosY(15);
+    setCropZoom(1);
     setModalOpen(true);
   };
 
@@ -84,6 +94,9 @@ export default function ManageTeam() {
       image_base64: "",
       display_order: currentPos,
     });
+    setCropPosX(50);
+    setCropPosY(15);
+    setCropZoom(1);
     setModalOpen(true);
   };
 
@@ -96,9 +109,54 @@ export default function ManageTeam() {
     }
     const reader = new FileReader();
     reader.onload = () => {
+      setCropPosX(50);
+      setCropPosY(15);
+      setCropZoom(1);
       setForm((prev) => ({ ...prev, image_base64: reader.result as string }));
     };
     reader.readAsDataURL(file);
+  };
+
+  // Renders the exact framed 4:3 portrait onto an 800x600 canvas so the face is permanently centered as previewed
+  const renderCroppedPortraitBase64 = (src: string, posX: number, posY: number, zoom: number): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const outW = 800;
+          const outH = 600; // exact 4:3 card aspect ratio
+          const canvas = document.createElement("canvas");
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(src);
+            return;
+          }
+
+          // Compute cover scale + zoom
+          const baseScale = Math.max(outW / img.naturalWidth, outH / img.naturalHeight);
+          const scale = baseScale * zoom;
+          const drawW = img.naturalWidth * scale;
+          const drawH = img.naturalHeight * scale;
+
+          // Position according to posX/posY percentages (matches CSS object-position)
+          const dx = (outW - drawW) * (posX / 100);
+          const dy = (outH - drawH) * (posY / 100);
+
+          ctx.fillStyle = "#e8e8e8";
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+
+          resolve(canvas.toDataURL("image/jpeg", 0.92));
+        } catch {
+          resolve(src);
+        }
+      };
+      img.onerror = () => resolve(src);
+      img.src = src;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -106,11 +164,22 @@ export default function ManageTeam() {
     if (!form.name.trim() || !form.role_title.trim()) return;
     setSaving(true);
     try {
+      let finalPayload = { ...form };
+      // If user uploaded a new local image (base64), bake the exact 4:3 face framing into the uploaded image
+      if (form.image_base64) {
+        finalPayload.image_base64 = await renderCroppedPortraitBase64(
+          form.image_base64,
+          cropPosX,
+          cropPosY,
+          cropZoom
+        );
+      }
+
       const isEdit = Boolean(editingMember);
       const res = await fetch("/api/team", {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isEdit ? { id: editingMember!.id, ...form } : form),
+        body: JSON.stringify(isEdit ? { id: editingMember!.id, ...finalPayload } : finalPayload),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -234,7 +303,7 @@ export default function ManageTeam() {
                       img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=111111&color=fff&size=600`;
                     }
                   }}
-                  className="w-full h-full object-cover object-[50%_20%]"
+                  className="w-full h-full object-cover object-top"
                 />
                 <span
                   className={`absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 ${
@@ -255,6 +324,11 @@ export default function ManageTeam() {
                     {member.name}
                   </h4>
                   <p className="text-xs text-gray-500 mt-0.5">{member.role_title}</p>
+                  {member.bio && member.bio.trim() && (
+                    <p className="text-[11px] text-gray-600 mt-1.5 leading-snug line-clamp-2">
+                      {member.bio}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-gray-100">
                   <button
@@ -291,38 +365,102 @@ export default function ManageTeam() {
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              {/* Portrait Upload */}
+              {/* Portrait Upload + Live 4:3 Face Framing Preview */}
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">
                   Portrait Photo (Saved to Backblaze B2)
                 </label>
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-20 bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
-                    {form.image_base64 || form.image_url ? (
+
+                {(form.image_base64 || form.image_url) && (
+                  <div className="mb-3">
+                    <div
+                      className={`aspect-[4/3] w-full max-w-[260px] mx-auto bg-gray-100 border border-gray-300 overflow-hidden relative select-none ${
+                        form.image_base64 ? "cursor-grab active:cursor-grabbing" : ""
+                      }`}
+                      onMouseDown={(e) => {
+                        if (!form.image_base64) return;
+                        setIsDraggingCrop(true);
+                        setDragStart({ x: e.clientX, y: e.clientY, startPosX: cropPosX, startPosY: cropPosY });
+                      }}
+                      onMouseMove={(e) => {
+                        if (!isDraggingCrop || !dragStart) return;
+                        const dx = e.clientX - dragStart.x;
+                        const dy = e.clientY - dragStart.y;
+                        setCropPosX(Math.max(0, Math.min(100, Math.round(dragStart.startPosX - dx * 0.4))));
+                        setCropPosY(Math.max(0, Math.min(100, Math.round(dragStart.startPosY - dy * 0.4))));
+                      }}
+                      onMouseUp={() => {
+                        setIsDraggingCrop(false);
+                        setDragStart(null);
+                      }}
+                      onMouseLeave={() => {
+                        setIsDraggingCrop(false);
+                        setDragStart(null);
+                      }}
+                    >
                       <img
                         src={form.image_base64 || form.image_url}
-                        alt="Preview"
-                        className="w-full h-full object-cover object-top"
+                        alt="Card Preview"
+                        draggable={false}
+                        style={{
+                          objectPosition: `${cropPosX}% ${cropPosY}%`,
+                          transform: `scale(${cropZoom})`,
+                          transformOrigin: `${cropPosX}% ${cropPosY}%`,
+                        }}
+                        className="w-full h-full object-cover pointer-events-none"
                       />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-300 text-[10px]">
-                        No Photo
+                      <span className="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wider">
+                        Card Preview (4:3)
+                      </span>
+                    </div>
+
+                    {form.image_base64 && (
+                      <div className="mt-2.5 p-2.5 bg-gray-50 border border-gray-200 space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-gray-600">
+                          <span>Face Position (Up / Down)</span>
+                          <span className="text-[#ce1126]">{cropPosY}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={cropPosY}
+                          onChange={(e) => setCropPosY(Number(e.target.value))}
+                          className="w-full accent-[#ce1126] cursor-pointer"
+                        />
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-gray-600 pt-1">
+                          <span>Zoom</span>
+                          <span className="text-[#ce1126]">{cropZoom.toFixed(1)}x</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={1}
+                          max={2.5}
+                          step={0.1}
+                          value={cropZoom}
+                          onChange={(e) => setCropZoom(Number(e.target.value))}
+                          className="w-full accent-[#ce1126] cursor-pointer"
+                        />
+                        <p className="text-[10px] text-gray-400">
+                          Tip: Drag the preview or move the sliders so the face is centered cleanly.
+                        </p>
                       </div>
                     )}
                   </div>
-                  <div className="flex-1 space-y-2">
-                    <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold cursor-pointer transition">
-                      <Upload size={13} /> Upload Image
-                      <input type="file" accept="image/*" onChange={handleImageFileChange} className="hidden" />
-                    </label>
-                    <input
-                      type="url"
-                      value={form.image_url}
-                      onChange={(e) => setForm({ ...form, image_url: e.target.value, image_base64: "" })}
-                      placeholder="Or paste image URL..."
-                      className="w-full border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-[#ce1126]"
-                    />
-                  </div>
+                )}
+
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold cursor-pointer transition shrink-0">
+                    <Upload size={13} /> Upload Image
+                    <input type="file" accept="image/*" onChange={handleImageFileChange} className="hidden" />
+                  </label>
+                  <input
+                    type="url"
+                    value={form.image_url}
+                    onChange={(e) => setForm({ ...form, image_url: e.target.value, image_base64: "" })}
+                    placeholder="Or paste image URL..."
+                    className="w-full border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-[#ce1126]"
+                  />
                 </div>
               </div>
 
@@ -400,13 +538,13 @@ export default function ManageTeam() {
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
-                  Short Bio (Optional)
+                  Description / Short Bio (Shown in Lightbox)
                 </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={form.bio}
                   onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                  placeholder="Brief editorial background..."
+                  placeholder="Write a short paragraph about this team member (displayed when visitors click their card)..."
                   className="w-full border border-gray-200 px-3.5 py-2 text-xs focus:outline-none focus:border-[#ce1126]"
                 />
               </div>

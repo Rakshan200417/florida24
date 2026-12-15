@@ -1,5 +1,4 @@
 export const dynamic = 'force-dynamic';
-import { slugify } from "@/data/newsArticles";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import LatestNewsList from "@/components/home/LatestNewsList";
@@ -64,7 +63,7 @@ export default async function Home() {
               {/* Lower Section: Exactly Aligned - More Top Headlines (Center) & Newsletters (Right) */}
               <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_285px] gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
                 {/* Center: More Top Headlines */}
-                <div className="pt-0">
+                <div className="pt-0 h-full">
                   <MoreTopHeadlines />
                 </div>
 
@@ -103,7 +102,7 @@ export default async function Home() {
                       </button>
                     </form>
                     <p className="text-[11px] text-gray-600 mt-4 font-sans leading-relaxed">
-                      By signing up, you acknowledge and agree to our <a href="/privacy" className="underline hover:text-black">Privacy Policy</a> and <a href="/terms" className="underline hover:text-black">Terms of Service</a>. You may unsubscribe at any time by following the directions at the bottom of the email or by contacting us here. This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">Terms of Service</a> apply.
+                      By signing up, you acknowledge and agree to our Privacy Policy and Terms of Service. You may unsubscribe at any time by following the directions at the bottom of the email or by contacting us here. This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.
                     </p>
                   </div>
                 </div>
@@ -136,21 +135,6 @@ export default async function Home() {
               
               {/* Sticky Block for Left Column */}
               <div className="flex-1 w-full tall-sticky self-start divide-y divide-gray-200 flex flex-col">
-                <div className="group cursor-pointer px-3 lg:px-4 py-4">
-                  <a href={`/news/${slugify("Poll: Trump's MAGA voters would stick by a candidate through the most serious of scandals")}`} className="block">
-                    <div className="w-full aspect-[4/3] bg-gray-200 mb-2 overflow-hidden">
-                      <img src="https://picsum.photos/seed/53/800/600" alt="News" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
-                    </div>
-                    <h3 className="text-[15px] font-bold leading-[1.2] text-[#111111] group-hover:text-[#ce1126] transition-colors font-din mb-1 line-clamp-3">
-                      Poll: Trump&apos;s MAGA voters would stick by a candidate through the most serious of scandals
-                    </h3>
-                    <p className="text-[9px] uppercase tracking-[0.12em] text-gray-500 mt-1.5 font-author">
-                      <span className="font-normal font-author">By </span>
-                      <span className="font-bold font-author">ERIN DOHERTY</span>
-                    </p>
-                  </a>
-                </div>
-              
                 <div className="flex-1 w-full">
                   <div className="space-y-6 lg:sticky lg:top-[calc(100vh-600px)] tall-static flex flex-col items-center px-3 lg:px-4 py-6 pb-8">
                     {[2, 3].map((i) => (

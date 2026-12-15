@@ -115,21 +115,19 @@ export async function checkAndRunAutomated24hBackup() {
 }
 
 /**
- * Creates a complete JSON snapshot of all core MySQL tables and uploads to Backblaze B2 database-backups/
+ * Creates a clean JSON snapshot of ONLY current Admin Dashboard data (excluding writer drafts)
+ * ordered strictly by the Admin Dashboard sidebar tabs, and uploads it to Backblaze B2 database-backups/.
  * @param prefix Prefix for the filename, e.g. 'manual' or 'auto_daily'
  */
 export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'manual'): Promise<BackupResult> {
-  // Query all tables in project
+  // Query ONLY Admin Dashboard tables & current admin-visible articles (strictly exclude writer drafts/trash/rejected)
+  const [adminArticleRows]: any = await pool.query(
+    "SELECT * FROM `articles` WHERE LOWER(`status`) IN ('pending', 'published') ORDER BY `id` ASC"
+  );
+  const [subscriberRows]: any = await pool.query('SELECT * FROM `newsletter_subscribers` ORDER BY `id` ASC');
   const [userRows]: any = await pool.query('SELECT * FROM `users` ORDER BY `id` ASC');
   const [profileRows]: any = await pool.query('SELECT * FROM `profile_details`');
-  const [savedArticleRows]: any = await pool.query('SELECT * FROM `saved_articles`');
-  const [articleRows]: any = await pool.query('SELECT * FROM `articles` ORDER BY `id` ASC');
   const [commentRows]: any = await pool.query('SELECT * FROM `comments` ORDER BY `id` ASC');
-  const [subscriberRows]: any = await pool.query('SELECT * FROM `newsletter_subscribers` ORDER BY `id` ASC');
-  const [adRows]: any = await pool.query('SELECT * FROM `ads` ORDER BY `id` ASC');
-  const [contactRows]: any = await pool.query('SELECT * FROM `contact_submissions` ORDER BY `id` ASC');
-  const [advertiseLeadRows]: any = await pool.query('SELECT * FROM `advertise_leads` ORDER BY `id` ASC');
-  const [shortsReelsRows]: any = await pool.query('SELECT * FROM `shorts_reels` ORDER BY `id` ASC');
   let teamMemberRows: any[] = [];
   try {
     const [rows]: any = await pool.query('SELECT * FROM `team_members` ORDER BY `display_order` ASC, `id` ASC');
@@ -137,19 +135,15 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
   } catch {
     teamMemberRows = [];
   }
+  const [adRows]: any = await pool.query('SELECT * FROM `ads` ORDER BY `id` ASC');
+  const [contactRows]: any = await pool.query('SELECT * FROM `contact_submissions` ORDER BY `id` ASC');
+  const [advertiseLeadRows]: any = await pool.query('SELECT * FROM `advertise_leads` ORDER BY `id` ASC');
+  const [shortsReelsRows]: any = await pool.query('SELECT * FROM `shorts_reels` ORDER BY `id` ASC');
 
   // Build lookup maps
   const profileByEmail = new Map<string, any>();
   for (const p of profileRows) {
     if (p.email) profileByEmail.set(p.email.toLowerCase().trim(), p);
-  }
-
-  const bookmarksByEmail = new Map<string, string[]>();
-  for (const sa of savedArticleRows) {
-    if (!sa.user_email) continue;
-    const em = sa.user_email.toLowerCase().trim();
-    if (!bookmarksByEmail.has(em)) bookmarksByEmail.set(em, []);
-    bookmarksByEmail.get(em)!.push(sa.slug || String(sa.id));
   }
 
   const commentsByArticleSlug = new Map<string, any[]>();
@@ -159,167 +153,105 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
     commentsByArticleSlug.get(slug)!.push({
       id: `comment-${c.id}`,
       date: c.created_at ? new Date(c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '',
-      userId: '',
       content: c.comment_text,
       userName: c.commenter_name,
       userRole: 'Reader',
     });
   }
 
-  // 1. Format Users
+  const parseJsonArray = (val: any): string[] => {
+    if (!val) return [];
+    if (Array.isArray(val)) return val;
+    try {
+      const parsed = typeof val === 'string' ? JSON.parse(val) : val;
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // fall through
+    }
+    return String(val).split(',').map((s) => s.trim()).filter(Boolean);
+  };
+
+  const formatAdminArticle = (a: any) => ({
+    id: `art-${a.id}`,
+    articleId: a.id,
+    title: a.title,
+    slug: a.slug || '',
+    subtitle: a.deck || '',
+    category: a.category,
+    subCategories: parseJsonArray(a.subcategories),
+    tags: parseJsonArray(a.tags),
+    summary: a.card_summary || a.deck || '',
+    fullContent: a.content || '',
+    image: a.image || '',
+    readTime: a.read_time || '5 min read',
+    author: a.writer_name || '',
+    writerId: a.writer_email || '',
+    status: a.status ? a.status.charAt(0).toUpperCase() + a.status.slice(1).toLowerCase() : 'Published',
+    date: a.created_at
+      ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : '',
+    comments: commentsByArticleSlug.get(a.slug || '') || [],
+    homeSection: a.homepage_placement || '',
+    focusKeyword: a.focus_keyword || '',
+    metaDescription: a.meta_description || '',
+    views: a.views || 0,
+  });
+
+  // 1. Overview Articles (Pending review in Admin Overview tab)
+  const overviewArticleRows = adminArticleRows.filter((a: any) => (a.status || '').toLowerCase() === 'pending');
+  const formattedOverviewArticles = overviewArticleRows.map(formatAdminArticle);
+
+  // 2. Newsletter Subscribers (Newsletter tab)
+  const formattedSubscribers = subscriberRows.map((s: any) => ({
+    id: `nl-${s.id}`,
+    email: s.email,
+    newsletters: parseJsonArray(s.newsletters),
+    subscribedAt: s.subscribed_at
+      ? new Date(s.subscribed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Recent',
+  }));
+
+  // 3. Published Posts (Published Posts tab)
+  const publishedArticleRows = adminArticleRows.filter((a: any) => (a.status || '').toLowerCase() === 'published');
+  const formattedPublishedArticles = publishedArticleRows.map(formatAdminArticle);
+
+  // 4. Users (Users tab)
   const formattedUsers = userRows.map((u: any) => {
     const emailKey = (u.email || '').toLowerCase().trim();
     const prof = profileByEmail.get(emailKey);
-    const bookmarks = bookmarksByEmail.get(emailKey) || [];
 
-    // Role display format
     let roleStr = 'Reader';
-    if (String(u.role).toLowerCase() === 'admin') roleStr = 'Admin';
-    else if (String(u.role).toLowerCase() === 'writer') roleStr = 'Writer';
+    const rawRole = String(u.role || '').toLowerCase();
+    if (rawRole === 'admin') roleStr = 'Admin';
+    else if (rawRole === 'staff_writer' || rawRole === 'writer') roleStr = 'Staff Writer';
+    else if (rawRole === 'contributor') roleStr = 'Contributor';
 
     return {
       id: `user-${u.id}`,
       name: u.name || prof?.full_name || '',
       email: u.email,
-      password: u.password,
       role: roleStr,
-      bookmarks,
-      likes: [],
+      isBlocked: Boolean(u.is_held),
+      blockReason: u.hold_reason || null,
       bio: prof?.bio || '',
       avatar: u.avatar_url || prof?.avatar_url || '',
       linkedin: prof?.linkedin_profile || null,
     };
   });
 
-  // 2. Format Articles
-  const formattedArticles = articleRows.map((a: any) => {
-    let subCategories: string[] = [];
-    if (a.subcategories) {
-      try {
-        subCategories = typeof a.subcategories === 'string' ? JSON.parse(a.subcategories) : a.subcategories;
-      } catch {
-        subCategories = String(a.subcategories).split(',').map(s => s.trim()).filter(Boolean);
-      }
-    }
+  // 5. Leadership / Team (Leadership / Team tab)
+  const formattedTeamMembers = teamMemberRows.map((m: any) => ({
+    id: m.id,
+    name: m.name || '',
+    roleTitle: m.role_title || '',
+    section: m.section || 'executive',
+    bio: m.bio || '',
+    imageUrl: m.image_url || '',
+    linkedinUrl: m.linkedin_url || '',
+    displayOrder: m.display_order || 0,
+  }));
 
-    let tags: string[] = [];
-    if (a.tags) {
-      try {
-        tags = typeof a.tags === 'string' ? JSON.parse(a.tags) : a.tags;
-      } catch {
-        tags = String(a.tags).split(',').map(s => s.trim()).filter(Boolean);
-      }
-    }
-
-    const dateFormatted = a.created_at
-      ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-      : '';
-
-    const articleComments = commentsByArticleSlug.get(a.slug || '') || [];
-
-    let statusDisplay = 'Published';
-    if (a.status) {
-      statusDisplay = a.status.charAt(0).toUpperCase() + a.status.slice(1).toLowerCase();
-    }
-
-    return {
-      id: `art-${a.id}`,
-      title: a.title,
-      subtitle: a.deck || '',
-      category: a.category,
-      subCategories,
-      tags,
-      summary: a.card_summary || a.deck || '',
-      fullContent: a.content || '',
-      image: a.image || '',
-      readTime: a.read_time || '5 min read',
-      author: a.writer_name || '',
-      writerId: a.writer_email || '',
-      status: statusDisplay,
-      date: dateFormatted,
-      likes: [],
-      comments: articleComments,
-      spotlightPosition: a.homepage_placement || null,
-      homeSection: a.homepage_placement || '',
-      newsletterBanner: a.targeted_email_distribution || 'middle',
-      focusKeyword: a.focus_keyword || '',
-      metaDescription: a.meta_description || '',
-      customRecipients: null,
-      views: a.views || 0,
-    };
-  });
-
-  // 3. Format Newsletter Subscribers
-  const formattedSubscribers = subscriberRows.map((s: any) => {
-    let newsletters: string[] = [];
-    if (s.newsletters) {
-      try {
-        newsletters = typeof s.newsletters === 'string' && s.newsletters.startsWith('[')
-          ? JSON.parse(s.newsletters)
-          : String(s.newsletters).split(',').map(item => item.trim()).filter(Boolean);
-      } catch {
-        newsletters = [String(s.newsletters)];
-      }
-    }
-
-    return {
-      id: `nl-${s.id}`,
-      email: s.email,
-      newsletters,
-      subscribedAt: s.subscribed_at
-        ? new Date(s.subscribed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-        : 'Recent',
-    };
-  });
-
-  // 4. Submissions & Overview Section Articles (Pending review articles from Overview tab)
-  const overviewArticleRows = articleRows.filter((a: any) => (a.status || '').toLowerCase() === 'pending');
-  const formattedOverviewArticles = overviewArticleRows.map((a: any) => {
-    let subCategories: string[] = [];
-    if (a.subcategories) {
-      try {
-        subCategories = typeof a.subcategories === 'string' ? JSON.parse(a.subcategories) : a.subcategories;
-      } catch {
-        subCategories = String(a.subcategories).split(',').map(s => s.trim()).filter(Boolean);
-      }
-    }
-
-    let tags: string[] = [];
-    if (a.tags) {
-      try {
-        tags = typeof a.tags === 'string' ? JSON.parse(a.tags) : a.tags;
-      } catch {
-        tags = String(a.tags).split(',').map(s => s.trim()).filter(Boolean);
-      }
-    }
-
-    return {
-      id: `art-${a.id}`,
-      articleId: a.id,
-      title: a.title,
-      subtitle: a.deck || '',
-      category: a.category,
-      subCategories,
-      tags,
-      summary: a.card_summary || a.deck || '',
-      fullContent: a.content || '',
-      image: a.image || '',
-      readTime: a.read_time || '5 min read',
-      author: a.writer_name || '',
-      writerId: a.writer_email || '',
-      status: 'Pending',
-      date: a.created_at
-        ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-        : '',
-      submittedDate: a.created_at ? new Date(a.created_at).toISOString() : new Date().toISOString(),
-      homeSection: a.homepage_placement || '',
-      focusKeyword: a.focus_keyword || '',
-      metaDescription: a.meta_description || '',
-      views: a.views || 0,
-    };
-  });
-
-  // 5. Format Ads
+  // 6. Manage Ads (Manage Ads tab)
   const formattedAds = adRows.map((ad: any) => ({
     id: `ad-${ad.slot_key || ad.id}`,
     slotName: ad.slot_key || ad.name,
@@ -329,8 +261,8 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
     isActive: ad.active ? 1 : 0,
   }));
 
-  // 6. Format Contact Messages
-  const formattedContactMessages = contactRows.map((cm: any) => ({
+  // 7. Contact Us Submissions (Contact Us Submissions tab)
+  const formattedContactSubmissions = contactRows.map((cm: any) => ({
     id: `msg-${cm.id}`,
     name: cm.name || '',
     email: cm.email || '',
@@ -343,7 +275,7 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
     submittedAt: cm.created_at ? new Date(cm.created_at).toISOString() : new Date().toISOString(),
   }));
 
-  // 7. Format Advertise Leads
+  // 8. Advertise Leads (Advertise Leads tab)
   const formattedAdvertiseLeads = advertiseLeadRows.map((al: any) => ({
     id: `lead-${al.id}`,
     name: al.name || '',
@@ -357,40 +289,52 @@ export async function createDatabaseBackup(prefix: 'manual' | 'auto_daily' = 'ma
     submittedAt: al.created_at ? new Date(al.created_at).toISOString() : new Date().toISOString(),
   }));
 
-  // Construct complete snapshot preserving both the requested project format and table schema format
+  // 9. Shorts & Reels (Shorts & Reels tab)
+  const formattedShortsReels = shortsReelsRows.map((sr: any) => ({
+    id: sr.id,
+    slotNumber: sr.slot_number,
+    title: sr.title || '',
+    videoUrl: sr.video_url || '',
+    platform: sr.platform || 'YouTube',
+    thumbnailUrl: sr.thumbnail_url || '',
+    duration: sr.duration || '0:45',
+    active: Boolean(sr.active),
+  }));
+
+  // Construct Admin Dashboard snapshot strictly in Admin sidebar order (no writer draft data)
   const snapshotData = {
-    version: 1,
+    version: 2,
+    scope: 'admin_dashboard_only',
     backupDate: new Date().toISOString(),
     timestamp: new Date().toISOString(),
     type: prefix === 'auto_daily' ? 'automated_24h_snapshot' : 'manual_snapshot',
     database: process.env.DB_NAME || 'Florida24',
-    // 1. Users, 2. Articles, 3. Overview section articles, 4. Submissions, 5. Newsletter, 6. Ads, 7. Contact, 8. Advertise leads, 9. Shorts & reels
+    // Exact Admin Dashboard sidebar order:
+    // 1. Overview, 2. Newsletter, 3. Published Posts, 4. Users, 5. Leadership / Team,
+    // 6. Manage Ads, 7. Contact Us Submissions, 8. Advertise Leads, 9. Shorts & Reels
     data: {
-      users: formattedUsers,
-      articles: formattedArticles,
       overview_articles: formattedOverviewArticles,
-      submissions: formattedOverviewArticles,
       newsletter_subscribers: formattedSubscribers,
+      published_articles: formattedPublishedArticles,
+      users: formattedUsers,
+      team_members: formattedTeamMembers,
       ads: formattedAds,
-      contact_messages: formattedContactMessages,
+      contact_submissions: formattedContactSubmissions,
       advertise_leads: formattedAdvertiseLeads,
-      shorts_reels: shortsReelsRows,
-      team_members: teamMemberRows,
+      shorts_reels: formattedShortsReels,
     },
-    // Raw table rows for direct SQL restore compatibility
+    // Raw SQL table rows for direct restore compatibility (Admin Dashboard data only — excludes writer drafts)
     tables: {
+      articles: adminArticleRows,
+      newsletter_subscribers: subscriberRows,
       users: userRows,
       profile_details: profileRows,
-      saved_articles: savedArticleRows,
-      articles: articleRows,
-      overview_articles: overviewArticleRows,
-      comments: commentRows,
-      newsletter_subscribers: subscriberRows,
+      team_members: teamMemberRows,
       ads: adRows,
       contact_submissions: contactRows,
       advertise_leads: advertiseLeadRows,
       shorts_reels: shortsReelsRows,
-      team_members: teamMemberRows,
+      comments: commentRows,
     },
   };
 

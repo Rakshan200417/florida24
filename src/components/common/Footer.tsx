@@ -1,5 +1,5 @@
 import React from "react";
-import { Linkedin, Mail, Play } from "lucide-react";
+import { Linkedin, Mail } from "lucide-react";
 
 export default function Footer({ className = "" }: { className?: string }) {
   const currentYear = new Date().getFullYear();
@@ -137,15 +137,6 @@ export default function Footer({ className = "" }: { className?: string }) {
         </svg>
       ),
     },
-    {
-      name: "Rumble",
-      href: "https://rumble.com",
-      icon: (
-        <span className="w-4 h-4 rounded-full bg-[#85c742] flex items-center justify-center text-white shrink-0">
-          <Play size={9} fill="white" className="ml-0.5 text-white" />
-        </span>
-      ),
-    },
   ];
 
   return (
@@ -177,7 +168,7 @@ export default function Footer({ className = "" }: { className?: string }) {
 
           {/* Column 2: Main Categories (3-Column Grid) */}
           <div className="lg:col-span-3">
-            <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4 font-din">
               MAIN CATEGORIES
             </h3>
             <ul className="grid grid-cols-3 gap-x-3 gap-y-2 text-[11.5px] text-gray-300 font-medium leading-snug">
@@ -193,7 +184,7 @@ export default function Footer({ className = "" }: { className?: string }) {
 
           {/* Column 3: All Subcategories (3-Column Grid) */}
           <div className="lg:col-span-5">
-            <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-[#d32f2f] mb-4 font-din">
               SUBCATEGORIES
             </h3>
             <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-[11px] text-gray-300 font-medium leading-snug">

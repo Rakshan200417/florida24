@@ -12,53 +12,15 @@ interface VideoItem {
   active: boolean | number;
 }
 
-const fallbackVideos: VideoItem[] = [
-  {
-    slot_number: 1,
-    title: "Anthropic's Sarah Heck discusses the AI race, American voters and more",
-    video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-    platform: "YouTube",
-    thumbnail_url: "https://picsum.photos/seed/91/800/600",
-    active: 1
-  },
-  {
-    slot_number: 2,
-    title: "Rep. Greg Casar talks AI reform during Trump Presidency",
-    video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-    platform: "YouTube",
-    thumbnail_url: "https://picsum.photos/seed/92/800/600",
-    active: 1
-  },
-  {
-    slot_number: 3,
-    title: "Hugging Face CEO talks cyberattacks, regulatory enforcement and China",
-    video_url: "https://rumble.com",
-    platform: "Rumble",
-    thumbnail_url: "https://picsum.photos/seed/93/800/600",
-    active: 1
-  },
-  {
-    slot_number: 4,
-    title: "Gina Raimondo: 'You\\'re not going to beat China if you have destabilizing unemployment'",
-    video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-    platform: "YouTube",
-    thumbnail_url: "https://picsum.photos/seed/94/800/600",
-    active: 1
-  }
-];
-
 async function getActiveVideos(): Promise<VideoItem[]> {
   try {
     const [rows]: any = await pool.query(
       "SELECT * FROM shorts_reels WHERE active = 1 ORDER BY slot_number ASC"
     );
-    if (rows && rows.length > 0) {
-      return rows;
-    }
+    return Array.isArray(rows) ? rows : [];
   } catch (err) {
-    // Table might not exist yet or connection error, return fallback
+    return [];
   }
-  return fallbackVideos;
 }
 
 export default async function HomeVideoSection() {
@@ -92,11 +54,13 @@ export default async function HomeVideoSection() {
                 className="flex gap-3 group block cursor-pointer"
               >
                 <div className="w-[80px] h-[55px] bg-gray-200 shrink-0 overflow-hidden relative">
-                  <img
-                    src={video.thumbnail_url || `https://picsum.photos/seed/${video.slot_number * 31}/800/600`}
-                    alt={video.title}
-                    className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-300"
-                  />
+                  {video.thumbnail_url && (
+                    <img
+                      src={video.thumbnail_url}
+                      alt={video.title}
+                      className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-300"
+                    />
+                  )}
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition-colors">
                     <div className="w-6 h-6 rounded-full bg-[#d32f2f] flex items-center justify-center shadow">
                       <div className="w-0 h-0 border-t-[3px] border-l-[5px] border-b-[3px] border-transparent border-l-white ml-0.5"></div>

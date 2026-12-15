@@ -85,42 +85,43 @@ export default function DatabaseBackups() {
     }
   };
 
-  // Download directly prompting save location instead of opening raw text in a browser tab
+  // Download directly as a verified .json file (never leaves an empty .tmp file)
   const handleDownload = async (backup: BackupItem) => {
     try {
-      showToast("info", `Preparing download for ${backup.filename}...`);
-      const key = (backup as any).key || `database-backups/${backup.filename}`;
+      const safeFilename = backup.filename.endsWith(".json")
+        ? backup.filename
+        : `${backup.filename}.json`;
 
-      // Use the direct attachment download endpoint
-      const downloadUrl = `/api/database-backups/download?key=${encodeURIComponent(key)}&filename=${encodeURIComponent(backup.filename)}`;
-      
-      const res = await fetch(downloadUrl);
+      showToast("info", `Preparing download for ${safeFilename}...`);
+      const key = (backup as any).key || `database-backups/${safeFilename}`;
+      const downloadUrl = `/api/database-backups/download?key=${encodeURIComponent(key)}&filename=${encodeURIComponent(safeFilename)}`;
+
+      const res = await fetch(downloadUrl, { cache: "no-store" });
       if (!res.ok) {
-        // Fallback to direct download using blob if endpoint failed
-        const fallbackUrl = (backup as any).url || `${process.env.NEXT_PUBLIC_B2_PUBLIC_URL || 'https://Politico.s3.us-east-005.backblazeb2.com'}/database-backups/${backup.filename}`;
-        const blobRes = await fetch(fallbackUrl);
-        const blob = await blobRes.blob();
-        const blobUrl = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = backup.filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(blobUrl);
-      } else {
-        const blob = await res.blob();
-        const blobUrl = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = backup.filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(blobUrl);
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Download failed (${res.status})`);
       }
 
-      showToast("success", `Download completed: ${backup.filename}`);
+      const jsonText = await res.text();
+      if (!jsonText || jsonText.trim().length === 0) {
+        throw new Error("Backup file returned empty content.");
+      }
+
+      const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = safeFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Keep the Blob URL alive long enough for Chrome/Brave/Edge to finish writing the .json file to disk
+      setTimeout(() => {
+        window.URL.revokeObjectURL(blobUrl);
+      }, 15000);
+
+      showToast("success", `Download completed: ${safeFilename}`);
     } catch (err: any) {
       showToast("error", err.message || "Failed to download backup file");
     }
@@ -382,14 +383,25 @@ export default function DatabaseBackups() {
                         {isRestoring ? "Restoring..." : "Restore"}
                       </button>
 
-                      {/* Download Button - Directly downloads file to PC location */}
-                      <button
-                        onClick={() => handleDownload(item)}
-                        className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors cursor-pointer"
+                      {/* Download Button - Native HTTP attachment download (guaranteed .json, never blob .tmp) */}
+                      <a
+                        href={`/api/database-backups/download?key=${encodeURIComponent(
+                          (item as any).key || `database-backups/${item.filename}`
+                        )}&filename=${encodeURIComponent(
+                          item.filename.endsWith(".json") ? item.filename : `${item.filename}.json`
+                        )}`}
+                        download={item.filename.endsWith(".json") ? item.filename : `${item.filename}.json`}
+                        onClick={() =>
+                          showToast(
+                            "success",
+                            `Downloading ${item.filename.endsWith(".json") ? item.filename : `${item.filename}.json`}...`
+                          )
+                        }
+                        className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors cursor-pointer inline-flex items-center justify-center"
                         title="Download JSON Snapshot"
                       >
                         <Download size={15} />
-                      </button>
+                      </a>
 
                       {/* Delete Button */}
                       <button

@@ -48,33 +48,7 @@ export default async function LatestNewsList() {
     return diffYears === 1 ? "1 year" : `${diffYears} years`;
   };
 
-  // Pad to 10 articles if needed
-  const mockTitles = [
-    "Senate Committee Approves New Cybersecurity Legislation",
-    "Global Markets React to Unprecedented Tech Merger",
-    "Climate Accord Reaches Critical Milestone at Geneva Summit",
-    "A proven kidney treatment exists. It's time to expand US access",
-    "Supreme Court Issues Ruling on Contentious State Boundary Dispute",
-    "New Breakthrough in Quantum Computing Announced by Researchers",
-    "Major Retailer Announces Closure of 500 Stores Nationwide",
-    "Diplomatic Talks Resume Between Rival Nations After Decade Gap",
-    "FDA Approves Innovative New Alzheimer's Treatment Protocol",
-    "Voter Turnout Reaches Historic Highs in Early Voting Returns"
-  ];
-
-  let displayArticles = [...(articles || [])];
-  let mockIndex = 0;
-  while (displayArticles.length < 10 && mockIndex < mockTitles.length) {
-    displayArticles.push({
-      id: `mock-${mockIndex}`,
-      title: mockTitles[mockIndex],
-      slug: slugify(mockTitles[mockIndex]),
-      is_sponsored: mockIndex === 3,
-      tags: '[]',
-      writer_name: mockIndex === 3 ? "Fresenius Medical Care" : "Florida 24 Staff"
-    } as any);
-    mockIndex++;
-  }
+  const displayArticles = [...(articles || [])];
 
   return (
     <aside className="w-full font-sans">
@@ -85,9 +59,25 @@ export default async function LatestNewsList() {
         </h2>
       </div>
 
-      {/* News List spanning 100% full width with dividing lines touching vertical borders */}
+      {/* News List spanning 100% full width with dividing lines touching vertical borders (always 10 slots) */}
       <div className="w-full divide-y divide-gray-200">
-        {displayArticles.map((item, index) => {
+        {Array.from({ length: 10 }, (_, index) => {
+          const item = displayArticles[index];
+          if (!item) {
+            return (
+              <div key={`empty-latest-${index}`} className="w-full px-3 lg:px-4 py-3">
+                <div className="flex items-start gap-2.5">
+                  <span className="text-[10px] font-bold text-gray-300 min-w-[52px] pt-0.5 font-din">
+                    #{index + 1}
+                  </span>
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3.5 w-11/12 bg-gray-100/80 rounded-xs" />
+                    <div className="h-2.5 w-1/3 bg-gray-100/60 rounded-xs" />
+                  </div>
+                </div>
+              </div>
+            );
+          }
           const isSponsored = item.is_sponsored || (item as any).isSponsored || (item.tags && typeof item.tags === 'string' ? item.tags.includes("sponsored") : Array.isArray(item.tags) && item.tags.includes("sponsored"));
           return (
             <article key={item.id} className="group cursor-pointer w-full px-3 lg:px-4 py-2.5">

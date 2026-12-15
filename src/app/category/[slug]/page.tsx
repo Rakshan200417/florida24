@@ -7,7 +7,6 @@ import CategoryPage from "@/components/category/CategoryPage";
 import WorldCategoryPage from "@/components/category/WorldCategoryPage";
 import { getPublishedArticlesByCategory } from "@/lib/articleService";
 import type { CategoryPageData, CategoryStory } from "@/components/category/categoryData";
-import { getMockArticlesByCategory, EDITORIAL_NEWS_IMAGES } from "@/data/mockArticlesCatalog";
 
 import { formatPublishDate } from "@/utils/dateFormatter";
 
@@ -170,13 +169,7 @@ export default async function CategoryRoute({ params, searchParams }: { params: 
     0
   );
 
-  let initialArticles = topArticles || [];
-  const curatedMocks = getMockArticlesByCategory(categoryName, 10);
-
-  // If there are no DB articles (e.g. Vercel preview without backend DB), fill with curated mock stories + real Unsplash images
-  if (initialArticles.length === 0) {
-    initialArticles = curatedMocks.slice(0, 3) as any;
-  }
+  const initialArticles = topArticles || [];
 
   // 2. Fetch the paginated "More News" stories (10 per page, offset by top 3)
   const moreOffset = 3 + (currentPageParam - 1) * MORE_PAGE_SIZE;
@@ -189,21 +182,18 @@ export default async function CategoryRoute({ params, searchParams }: { params: 
     moreOffset
   );
 
-  let moreArticlesList = moreArticlesRaw || [];
-  if (moreArticlesList.length === 0) {
-    moreArticlesList = curatedMocks.slice(3, 10) as any;
-  }
+  const moreArticlesList = moreArticlesRaw || [];
 
   // Remaining articles for the "More News" section after the top 3
-  const totalMoreNewsCount = Math.max(moreArticlesList.length, totalArticles - 3);
+  const totalMoreNewsCount = Math.max(0, totalArticles - 3);
   const totalMorePages = Math.max(1, Math.ceil(totalMoreNewsCount / MORE_PAGE_SIZE));
 
-  const mapToStory = (article: any, idx: number = 0): CategoryStory => {
+  const mapToStory = (article: any): CategoryStory => {
     return {
       title: article.title,
       deck: article.deck,
-      byline: article.writer_name || 'RAKSHAN',
-      image: article.image || EDITORIAL_NEWS_IMAGES[idx % EDITORIAL_NEWS_IMAGES.length],
+      byline: article.writer_name || 'FLORIDA 24 STAFF',
+      image: article.image || '',
       slug: article.slug,
       date: formatPublishDate(article.updated_at || article.created_at),
       categoryTag: undefined, // Only World category displays #region tag
@@ -211,7 +201,7 @@ export default async function CategoryRoute({ params, searchParams }: { params: 
     };
   };
 
-  const leadArticle = mapToStory(initialArticles[0]);
+  const leadArticle = initialArticles[0] ? mapToStory(initialArticles[0]) : undefined;
   const sideStories = initialArticles.slice(1, 3).map(mapToStory);
   const moreStories = moreArticlesList.map(mapToStory);
 

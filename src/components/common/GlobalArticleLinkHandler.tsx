@@ -113,11 +113,24 @@ function GlobalArticleLinkHandlerInner() {
     };
   }, [router]);
 
+  // Lock page scrolling while loading skeleton is visible so no right-side scrollbar appears
+  useEffect(() => {
+    if (!pendingPath) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [pendingPath]);
+
   if (!pendingPath) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-white overflow-y-auto"
+      className="fixed inset-0 z-[9999] bg-white overflow-hidden"
       aria-busy="true"
       aria-label="Loading upcoming page"
     >

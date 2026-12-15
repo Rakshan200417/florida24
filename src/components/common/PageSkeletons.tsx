@@ -19,7 +19,7 @@ function SkeletonHeader() {
 
 export function HomePageSkeleton() {
   return (
-    <div className="min-h-screen bg-[#f5efe6] flex flex-col">
+    <div className="h-screen overflow-hidden bg-[#f5efe6] flex flex-col">
       <SkeletonHeader />
       <main className="max-w-[1400px] w-full mx-auto bg-white px-4 sm:px-6 lg:px-8 py-6 flex-1">
         {/* Hero 3-Column Skeleton */}
@@ -91,7 +91,7 @@ export function HomePageSkeleton() {
 
 export function CategoryPageSkeleton() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="h-screen overflow-hidden bg-white flex flex-col">
       <SkeletonHeader />
       <main className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
         {/* Category Title */}
@@ -141,7 +141,7 @@ export function CategoryPageSkeleton() {
 
 export function ArticlePageSkeleton() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="h-screen overflow-hidden bg-white flex flex-col">
       <SkeletonHeader />
       <main className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -194,7 +194,7 @@ export function ArticlePageSkeleton() {
 
 export function LeadershipPageSkeleton() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="h-screen overflow-hidden bg-white flex flex-col">
       <SkeletonHeader />
       <main className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1">
         <div className="max-w-3xl space-y-4 mb-10">
@@ -226,7 +226,7 @@ export function LeadershipPageSkeleton() {
 
 export function DashboardPageSkeleton() {
   return (
-    <div className="min-h-screen bg-[#f8f9fa] flex flex-col">
+    <div className="h-screen overflow-hidden bg-[#f8f9fa] flex flex-col">
       <div className="w-full bg-white border-b border-gray-200 h-16 px-6 flex items-center justify-between">
         <div className="h-7 w-36 bg-gray-200 rounded animate-pulse" />
         <div className="flex items-center gap-3">
@@ -260,7 +260,7 @@ export function DashboardPageSkeleton() {
 
 export function GenericPageSkeleton() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="h-screen overflow-hidden bg-white flex flex-col">
       <SkeletonHeader />
       <main className="max-w-[1040px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 space-y-6">
         <div className="h-9 w-64 bg-gray-200 rounded animate-pulse" />

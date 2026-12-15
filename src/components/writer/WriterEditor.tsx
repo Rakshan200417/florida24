@@ -203,6 +203,45 @@ export const navbarSubcategoriesMap: Record<string, string[]> = {
   // kept for potential fallback usage elsewhere if needed
 };
 
+const validChecklistCategories = Array.from(
+  new Set([
+    ...mainSectionCategories,
+    ...standaloneMainCategories,
+    ...allAvailableSubcategories,
+    ...worldRegions,
+  ])
+);
+
+function sanitizeSubcategories(rawSubs: any, mainCategory: string): string[] {
+  let list: string[] = [];
+  if (Array.isArray(rawSubs)) {
+    list = rawSubs.map((s) => String(s || "").trim()).filter(Boolean);
+  } else if (typeof rawSubs === "string" && rawSubs.trim()) {
+    try {
+      const parsed = JSON.parse(rawSubs);
+      if (Array.isArray(parsed)) {
+        list = parsed.map((s) => String(s || "").trim()).filter(Boolean);
+      } else {
+        list = rawSubs.split(",").map((s) => s.trim()).filter(Boolean);
+      }
+    } catch {
+      list = rawSubs.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  const mainLower = (mainCategory || "").trim().toLowerCase();
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+  for (const item of list) {
+    if (item.toLowerCase() === mainLower) continue;
+    if (!validChecklistCategories.includes(item)) continue;
+    if (seen.has(item)) continue;
+    seen.add(item);
+    cleaned.push(item);
+    if (cleaned.length >= 5) break;
+  }
+  return cleaned;
+}
+
 export default function WriterEditor({
   initialArticle,
   onCancel,
@@ -221,7 +260,7 @@ export default function WriterEditor({
   const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [activeHoverCategory, setActiveHoverCategory] = useState<string | null>(null);
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>(
-    initialArticle?.subcategories || [],
+    sanitizeSubcategories(initialArticle?.subcategories, initialArticle?.category || "World"),
   );
   const [tags, setTags] = useState<string[]>(initialArticle?.tags || []);
   const [tagInput, setTagInput] = useState("");
@@ -544,8 +583,9 @@ export default function WriterEditor({
     if (initialArticle) {
       setTitle(initialArticle.title || "");
       setDeck(initialArticle.deck || "");
-      setCategory(initialArticle.category || "World");
-      setSelectedSubcategories(initialArticle.subcategories || []);
+      const initCat = initialArticle.category || "World";
+      setCategory(initCat);
+      setSelectedSubcategories(sanitizeSubcategories(initialArticle.subcategories, initCat));
       setTags(initialArticle.tags || []);
       setReadDuration(initialArticle.read_time || "5 min read");
       setHomepagePlacement(initialArticle.homepage_placement || "None");
@@ -1086,6 +1126,15 @@ export default function WriterEditor({
         targetElement.style.width = `${newWidth}px`;
         selectedImageNode.style.width = "100%";
         selectedImageNode.style.height = "auto";
+        if (figure) {
+          const caption = figure.querySelector("figcaption") as HTMLElement | null;
+          if (caption) {
+            const scaledPx = Math.max(10, Math.min(15, Math.round(newWidth * 0.022)));
+            caption.style.fontSize = `${scaledPx}px`;
+            caption.style.lineHeight = "1.35";
+            caption.style.gap = "8px";
+          }
+        }
         setImageRenderTick(t => t + 1);
       }
     };
@@ -1109,12 +1158,21 @@ export default function WriterEditor({
       figure.classList.remove("w-1/3", "w-1/2", "w-full");
       figure.classList.add(size);
       selectedImageNode.style.width = "100%";
-      const caption = figure.querySelector("figcaption");
+      const caption = figure.querySelector("figcaption") as HTMLElement | null;
       if (caption) {
         caption.classList.remove("text-xs", "text-sm", "text-base", "text-lg");
-        if (size === "w-1/3") caption.classList.add("text-xs");
-        else if (size === "w-1/2") caption.classList.add("text-sm");
-        else caption.classList.add("text-base");
+        if (size === "w-1/3") {
+          caption.classList.add("text-xs");
+          caption.style.fontSize = "11px";
+        } else if (size === "w-1/2") {
+          caption.classList.add("text-sm");
+          caption.style.fontSize = "13px";
+        } else {
+          caption.classList.add("text-base");
+          caption.style.fontSize = "15px";
+        }
+        caption.style.lineHeight = "1.35";
+        caption.style.gap = "8px";
       }
     } else {
       selectedImageNode.style.width = '';
@@ -1209,13 +1267,14 @@ export default function WriterEditor({
     showToast("✔ Image placed at your chosen spot!");
   };
 
-  // Subcategory toggle
+  // Subcategory toggle (strictly excludes main category and allows up to 5 visible selections)
   const toggleSubcategory = (sub: string) => {
-    if (selectedSubcategories.includes(sub)) {
-      setSelectedSubcategories(selectedSubcategories.filter((s) => s !== sub));
+    const cleanCurrent = sanitizeSubcategories(selectedSubcategories, category);
+    if (cleanCurrent.includes(sub)) {
+      setSelectedSubcategories(cleanCurrent.filter((s) => s !== sub));
     } else {
-      if (selectedSubcategories.length >= 5) return;
-      setSelectedSubcategories([...selectedSubcategories, sub]);
+      if (cleanCurrent.length >= 5) return;
+      setSelectedSubcategories([...cleanCurrent, sub]);
     }
   };
 
@@ -1520,11 +1579,26 @@ export default function WriterEditor({
                     ))}
 
                     {/* 3. Standalone Main Categories (Health, Education, Entertainment, Science) */}
-                    <div className="border-t border-gray-200 my-1 pt-1">
-                      <div className="px-4 py-1 text-[10px] font-black uppercase tracking-wider text-gray-400">
-                        Standalone Categories
-                      </div>
-                      {standaloneMainCategories.map((cat) => (
+                    {standaloneMainCategories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          setCategory(cat);
+                          setIsCategoryDropdownOpen(false);
+                          setSelectedSubcategories([]);
+                          setActiveHoverCategory(null);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-xs transition-colors ${category === cat ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+
+                    {/* 4. All Separate Sub-Category Pages (unified flat list, no group headings) */}
+                    {allAvailableSubcategories
+                      .filter((sub) => !worldRegions.includes(sub))
+                      .map((cat) => (
                         <button
                           key={cat}
                           type="button"
@@ -1539,31 +1613,6 @@ export default function WriterEditor({
                           {cat}
                         </button>
                       ))}
-                    </div>
-
-                    {/* 4. All Separate Sub-Category Pages (including Congress, White House, Election, United Nations, Courts, Football, etc.) */}
-                    <div className="border-t border-gray-200 my-1 pt-1">
-                      <div className="px-4 py-1 text-[10px] font-black uppercase tracking-wider text-gray-400">
-                        Category Pages (Sub-Sections)
-                      </div>
-                      {allAvailableSubcategories
-                        .filter((sub) => !worldRegions.includes(sub))
-                        .map((cat) => (
-                          <button
-                            key={cat}
-                            type="button"
-                            onClick={() => {
-                              setCategory(cat);
-                              setIsCategoryDropdownOpen(false);
-                              setSelectedSubcategories([]);
-                              setActiveHoverCategory(null);
-                            }}
-                            className={`w-full text-left px-4 py-2 text-xs transition-colors ${category === cat ? "bg-red-50 text-[#ce1126] font-bold" : "text-gray-700 hover:bg-gray-50 font-medium"}`}
-                          >
-                            {cat}
-                          </button>
-                        ))}
-                    </div>
                   </div>
                 </>
               )}
@@ -2052,7 +2101,7 @@ export default function WriterEditor({
         <main className="flex-1 w-full min-w-0 bg-white border border-gray-200/90 rounded-none p-4 sm:p-8 lg:p-10 shadow-xs relative">
           {/* Editor Action Toolbar (Sticky at top of canvas beneath navbar) */}
           <div
-            className="sticky top-14 sm:top-16 z-30 bg-[#f8fafc] border border-slate-200 rounded-none p-2 sm:p-2.5 mb-6 sm:mb-8 flex items-center gap-1 sm:gap-2 flex-wrap shadow-md"
+            className="sticky top-14 sm:top-16 z-40 bg-[#f8fafc] border border-slate-200 rounded-none p-2 sm:p-2.5 mb-6 sm:mb-8 flex items-center gap-1 sm:gap-2 flex-wrap shadow-md"
             onMouseDown={(e) => e.preventDefault()}
           >
             <button
@@ -2200,7 +2249,7 @@ export default function WriterEditor({
             {/* Floating Image Toolbar */}
             {selectedImageNode && (
               <div
-                className="image-toolbar absolute z-50 bg-[#1e293b] text-white rounded-none shadow-2xl flex items-center p-1.5 gap-2 border border-slate-700"
+                className="image-toolbar absolute z-20 bg-[#1e293b] text-white rounded-none shadow-2xl flex items-center p-1.5 gap-2 border border-slate-700"
                 style={{ top: toolbarPosition.top, left: toolbarPosition.left }}
               >
                 <button
@@ -2300,7 +2349,7 @@ export default function WriterEditor({
             {/* Image Resize Overlay */}
             {selectedImageNode && (
               <div
-                className="image-resizer absolute border-2 border-blue-500 pointer-events-none z-40"
+                className="image-resizer absolute border-2 border-blue-500 pointer-events-none z-10"
                 style={{
                   top: imageRect.top,
                   left: imageRect.left,

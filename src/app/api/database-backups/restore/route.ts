@@ -162,16 +162,23 @@ export async function POST(request: Request) {
         restoredTables.push(`users (${data.users.length} records)`);
       }
 
-      // 2. Restore Articles & Comments
-      if (Array.isArray(data.articles) && data.articles.length > 0) {
+      // 2. Restore Articles & Comments (supports both legacy data.articles and new admin overview_articles + published_articles)
+      const combinedDataArticles = Array.isArray(data.articles)
+        ? data.articles
+        : [
+            ...(Array.isArray(data.overview_articles) ? data.overview_articles : []),
+            ...(Array.isArray(data.published_articles) ? data.published_articles : []),
+          ];
+
+      if (combinedDataArticles.length > 0) {
         await connection.query('TRUNCATE TABLE `articles`');
         if (await checkTableExists('comments')) {
           await connection.query('TRUNCATE TABLE `comments`');
         }
 
         const articleChunkSize = 50;
-        for (let i = 0; i < data.articles.length; i += articleChunkSize) {
-          const chunk = data.articles.slice(i, i + articleChunkSize);
+        for (let i = 0; i < combinedDataArticles.length; i += articleChunkSize) {
+          const chunk = combinedDataArticles.slice(i, i + articleChunkSize);
           for (const a of chunk) {
             const artNumId = parseInt(String(a.id || '').replace(/^art-/, ''), 10);
             const slug = (a.title || 'article')
@@ -260,7 +267,7 @@ export async function POST(request: Request) {
             }
           }
         }
-        restoredTables.push(`articles (${data.articles.length} records)`);
+        restoredTables.push(`articles (${combinedDataArticles.length} records)`);
       }
 
       // 2b. Restore Overview Section Articles (pending review submissions) if provided

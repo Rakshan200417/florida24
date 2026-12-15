@@ -20,57 +20,6 @@ async function ensureShortsTable() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
-
-    // Default 4 initial placeholder slots
-    const defaultSlots = [
-      {
-        slot_number: 1,
-        title: "Anthropic's Sarah Heck discusses the AI race, American voters and more",
-        video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        platform: "YouTube",
-        thumbnail_url: "https://picsum.photos/seed/91/800/600",
-        duration: "0:45",
-        active: 1
-      },
-      {
-        slot_number: 2,
-        title: "Rep. Greg Casar talks AI reform during Trump Presidency",
-        video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        platform: "YouTube",
-        thumbnail_url: "https://picsum.photos/seed/92/800/600",
-        duration: "0:38",
-        active: 1
-      },
-      {
-        slot_number: 3,
-        title: "Hugging Face CEO talks cyberattacks, regulatory enforcement and China",
-        video_url: "https://rumble.com",
-        platform: "Rumble",
-        thumbnail_url: "https://picsum.photos/seed/93/800/600",
-        duration: "0:41",
-        active: 1
-      },
-      {
-        slot_number: 4,
-        title: "Gina Raimondo: 'You\\'re not going to beat China if you have destabilizing unemployment'",
-        video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        platform: "YouTube",
-        thumbnail_url: "https://picsum.photos/seed/94/800/600",
-        duration: "0:52",
-        active: 1
-      }
-    ];
-
-    const [rows]: any = await pool.query('SELECT COUNT(*) as count FROM shorts_reels');
-    if (rows && rows[0] && rows[0].count === 0) {
-      for (const slot of defaultSlots) {
-        await pool.execute(
-          `INSERT INTO shorts_reels (slot_number, title, video_url, platform, thumbnail_url, duration, active)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [slot.slot_number, slot.title, slot.video_url, slot.platform, slot.thumbnail_url, slot.duration, slot.active]
-        );
-      }
-    }
   } catch (err) {
     console.warn('[DB] Could not ensure shorts_reels table:', err);
   }

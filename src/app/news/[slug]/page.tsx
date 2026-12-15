@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import BackButton from "@/components/common/BackButton";
@@ -9,20 +10,13 @@ import CommentsSection from "@/components/news/CommentsSection";
 import { slugify } from "@/data/newsArticles";
 import ArticleAudioPlayer from "@/components/article/ArticleAudioPlayer";
 import ArticleSaveButton from "@/components/article/ArticleSaveButton";
-import { findMockArticle } from "@/data/mockArticlesCatalog";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug, false);
   if (!article) {
-    const mock = findMockArticle(params.slug);
     return {
-      title: `${mock.title} - Florida 24`,
-      description: mock.deck,
-      openGraph: {
-        title: `${mock.title} - Florida 24`,
-        description: mock.deck,
-        images: [mock.image],
-      },
+      title: "Article Not Found - Florida 24",
+      description: "The requested article could not be found.",
     };
   }
   
@@ -32,42 +26,18 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     openGraph: {
       title: `${article.title} - Florida 24`,
       description: article.deck,
-      images: [article.image],
+      images: article.image ? [article.image] : [],
     },
   };
 }
 
 export default async function NewsArticlePage({ params }: { params: { slug: string } }) {
-  // Simulate network delay to ensure the loading skeleton is visible
-  await new Promise((resolve) => setTimeout(resolve, 800));
-  
-  let article = await getArticleBySlug(params.slug);
+  const article = await getArticleBySlug(params.slug);
   if (!article) {
-    const mock = findMockArticle(params.slug);
-    article = {
-      id: mock.id,
-      writer_email: mock.writer_email,
-      writer_name: mock.writer_name,
-      title: mock.title,
-      deck: mock.deck,
-      content: mock.content,
-      category: mock.category,
-      image: mock.image,
-      image_caption: mock.image_caption,
-      created_at: mock.created_at,
-      tags: mock.tags,
-      slug: mock.slug
-    } as any;
-  } else if (!article.image) {
-    const mock = findMockArticle(params.slug);
-    article.image = mock.image;
-    if (!article.image_caption) {
-      article.image_caption = mock.image_caption;
-    }
+    notFound();
   }
-  
-  // Cast to ensure TypeScript knows it's not null from here on
-  const articleData = article!;
+
+  const articleData = article;
 
   let authorProfile = await getAuthorProfile(articleData.writer_email);
   if (!authorProfile || !authorProfile.avatar_url) {
@@ -78,88 +48,12 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
   }
   const authorAvatarUrl = authorProfile?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(articleData.writer_name)}&background=111111&color=fff`;
 
-  // Fetch dynamic latest stories for related/more news with guaranteed mock fallbacks
+  // Fetch live latest stories from DB only (no mock fallbacks)
   const allLatest = await getLatestPublishedArticles(10);
-  let relatedCandidates = allLatest.filter(a => a.id !== articleData.id);
-  
-  const mockRelatedFallback = [
-    {
-      id: 9801,
-      slug: "senate-advances-bipartisan-legislation",
-      title: "Senate Committee Approves High-Stakes Regulatory Overhaul After Marathon Hearing",
-      deck: "Key lawmakers on both sides of the aisle reached an accord setting new guidelines for cross-border investments.",
-      writer_name: "FLORIDA 24 STAFF",
-      image: "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      id: 9802,
-      slug: "tech-leaders-testify-before-subcommittee",
-      title: "Silicon Valley Executives Testify on Global Tech Competition and Infrastructure",
-      deck: "Industry leaders warn that federal supply chain rules could impact research and development timelines.",
-      writer_name: "SARAH FERRIS",
-      image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      id: 9803,
-      slug: "economic-growth-exceeds-projections",
-      title: "Quarterly Growth Outpaces Federal Forecasts as Labor Markets Remain Resilient",
-      deck: "Surging consumer spending and corporate earnings bolster confidence across major economic sectors.",
-      writer_name: "VICTORIA GUIDA",
-      image: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      id: 9804,
-      slug: "white-house-signals-new-trade-strategy",
-      title: "White House Trade Officials Signal New Bilateral Tariffs in Strategic Shift",
-      deck: "Negotiators emphasize reciprocal concessions as global supply chains face tightening security reviews.",
-      writer_name: "ALEX BURNS",
-      image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=800&q=80"
-    }
-  ];
-
-  const mockMoreNewsFallback = [
-    {
-      id: 9805,
-      slug: "governors-convene-for-national-policy-forum",
-      title: "State Governors Convene to Tackle Infrastructure and Energy Grid Modernization",
-      deck: "Governors across twenty states draft coordinated plans to speed up renewable power permitting.",
-      writer_name: "JONATHAN MARTIN",
-      image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      id: 9806,
-      slug: "central-banks-evaluate-interest-rate-trajectories",
-      title: "Central Banks Weigh Next Monetary Steps as Inflation Indicators Cool Worldwide",
-      deck: "Policymakers caution against premature easing while international markets price in rate stability.",
-      writer_name: "ZACK COLMAN",
-      image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      id: 9807,
-      slug: "diplomatic-talks-advance-in-geneva",
-      title: "Diplomatic Envoys Conclude Landmark Security Dialogue in Geneva",
-      deck: "Officials announce joint protocols covering cybersecurity safeguards and maritime trade corridors.",
-      writer_name: "NAHAL TOOSI",
-      image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80"
-    }
-  ];
-
-  // Fill related stories up to 4
-  const relatedStories = [...relatedCandidates];
-  let relIdx = 0;
-  while (relatedStories.length < 4 && relIdx < mockRelatedFallback.length) {
-    relatedStories.push(mockRelatedFallback[relIdx] as any);
-    relIdx++;
-  }
-
-  // Fill more news up to 3
-  const moreCandidates = allLatest.filter(a => a.id !== articleData.id && !relatedStories.some(r => r.id === a.id));
-  const moreNews = [...moreCandidates];
-  let moreIdx = 0;
-  while (moreNews.length < 3 && moreIdx < mockMoreNewsFallback.length) {
-    moreNews.push(mockMoreNewsFallback[moreIdx] as any);
-    moreIdx++;
-  }
+  const relatedStories = allLatest.filter(a => a.id !== articleData.id).slice(0, 4);
+  const moreNews = allLatest
+    .filter(a => a.id !== articleData.id && !relatedStories.some(r => r.id === a.id))
+    .slice(0, 3);
 
   const tagsArray = articleData.tags ? articleData.tags.split(',').map(t => t.trim()) : [];
   
@@ -317,13 +211,15 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                       href={`/news/${story.slug}`}
                       className="grid grid-cols-[140px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)] gap-5 group"
                     >
-                      <div className="aspect-[4/3] overflow-hidden bg-[#f2f2f2] rounded-sm">
-                        <img
-                          src={story.image || `https://picsum.photos/seed/${story.id}/800/600`}
-                          alt=""
-                          className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                        />
-                      </div>
+                      {story.image && (
+                        <div className="aspect-[4/3] overflow-hidden bg-[#f2f2f2] rounded-sm">
+                          <img
+                            src={story.image}
+                            alt={story.title}
+                            className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          />
+                        </div>
+                      )}
                       <div>
                         <h3 className="text-[18px] sm:text-[21px] font-bold font-din leading-[1.1] tracking-[-0.02em] text-[#111] group-hover:text-[#ce1126] transition-colors">
                           {story.title}
@@ -362,13 +258,15 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
                 {relatedStories.slice(0, 3).map((story, idx) => (
                   <article key={`${story.title}-${idx}`} className="border-b border-[#e1e1e1] pb-4 last:border-b-0">
                     <a href={`/news/${story.slug}`} className="group block">
-                      <div className="aspect-[16/10] overflow-hidden bg-gray-100 rounded-none mb-2">
-                        <img
-                          src={story.image || `https://picsum.photos/seed/${story.id}/800/600`}
-                          alt=""
-                          className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300 rounded-none"
-                        />
-                      </div>
+                      {story.image && (
+                        <div className="aspect-[16/10] overflow-hidden bg-gray-100 rounded-none mb-2">
+                          <img
+                            src={story.image}
+                            alt={story.title}
+                            className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300 rounded-none"
+                          />
+                        </div>
+                      )}
                       <h4 className="text-[15px] font-bold font-din leading-tight text-[#111] group-hover:text-[#ce1126] transition-colors">
                         {story.title}
                       </h4>
