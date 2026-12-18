@@ -388,10 +388,11 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
           onMouseLeave={handleCategoryMouseLeave}
           className={`hidden lg:block bg-white ${isMenuOpen ? "border-b-0" : "border-b border-gray-200"} transition-all duration-300 ease-out relative z-10 ${isCompact ? "shadow-sm" : ""}`}
         >
-          {/* Category Hover Mega Menu (Uniform Compact Height + Optional Scrollable Subcategories + 2x2 Compact Horizontal Stories) */}
+          {/* Category Hover Mega Menu (Dynamic 1-Col / 2-Col Subcategories without Scroll + 2x2 Compact Horizontal Stories) */}
           {!isMenuOpen && hoveredCategory && hoveredCategory in megaMenuData && (() => {
             const subItems = megaMenuData[hoveredCategory] || [];
             const hasSubcategories = subItems.length > 0;
+            const useTwoCols = subItems.length > 5;
             return (
             <div
               onMouseEnter={() => {
@@ -404,18 +405,24 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
               className="absolute left-0 top-full w-full bg-[#fafafa] shadow-lg border-b border-gray-200 border-t border-gray-100 z-50 py-5 animate-in fade-in duration-150"
             >
               <div className="max-w-[1240px] mx-auto px-6 grid grid-cols-12 gap-7 items-start">
-                {/* Left Column: Shown ONLY for categories that have subcategories */}
+                {/* Left Column: Shown ONLY for categories that have subcategories (1 col for <=5, 2 cols of 5 rows for >5) */}
                 {hasSubcategories && (
-                  <div className="col-span-2 border-r border-gray-200 pr-5">
+                  <div className={`${useTwoCols ? "col-span-4" : "col-span-2"} border-r border-gray-200 pr-5`}>
                     <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3 font-din">
                       SECTIONS
                     </div>
-                    <ul className="max-h-[146px] overflow-y-auto scrollbar-hide space-y-2.5 text-[13px] font-bold text-gray-800 pr-1">
+                    <ul
+                      className={
+                        useTwoCols
+                          ? "grid grid-rows-5 grid-flow-col gap-x-6 gap-y-2.5 text-[13px] font-bold text-gray-800"
+                          : "space-y-2.5 text-[13px] font-bold text-gray-800"
+                      }
+                    >
                       {subItems.map((sub) => (
                         <li key={sub.name}>
                           <a
                             href={sub.href}
-                            className="hover:text-[#ce1126] transition-colors block leading-snug"
+                            className="hover:text-[#ce1126] transition-colors block leading-snug whitespace-nowrap"
                           >
                             {sub.name}
                           </a>
@@ -426,7 +433,7 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
                 )}
 
                 {/* Right Column: 4 Recent Articles in Compact 2x2 Horizontal Layout */}
-                <div className={hasSubcategories ? "col-span-10" : "col-span-12"}>
+                <div className={hasSubcategories ? (useTwoCols ? "col-span-8" : "col-span-10") : "col-span-12"}>
                   <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500 mb-3.5 font-din">
                     LATEST IN {navCategories.find((c) => c.id === hoveredCategory)?.name?.toUpperCase()}
                   </div>
@@ -469,9 +476,9 @@ export default function Header({ hideNav }: { hideNav?: boolean } = {}) {
             );
           })()}
 
-          {/* Desktop Navigation Bar */}
-          <div className="w-full max-w-[1540px] mx-auto px-2 xl:px-4 transition-all duration-300 ease-out font-normal font-din text-[#1e1e1e] tracking-tight py-1 flex items-center justify-center">
-            <div className="flex flex-wrap items-center justify-center gap-x-2.5 xl:gap-x-3 2xl:gap-x-3.5 gap-y-1 text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] relative z-30">
+          {/* Desktop Navigation Bar (Full-Width Edge-to-Edge with Equal Gaps) */}
+          <div className="w-full px-4 transition-all duration-300 ease-out font-normal font-din text-[#1e1e1e] tracking-tight py-1">
+            <div className="w-full flex items-center justify-between flex-nowrap text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] relative z-30">
               {navCategories.map((cat) => (
                 <div
                   key={cat.id}

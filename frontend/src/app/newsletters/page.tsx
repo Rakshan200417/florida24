@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 
@@ -145,6 +145,16 @@ export default function NewslettersPage() {
   };
 
   const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const prefilledEmail = params.get("email");
+      if (prefilledEmail) {
+        setEmail(prefilledEmail);
+      }
+    }
+  }, []);
 
   const handleSignUp = async () => {
     const selectedCategoryNames = mainCategories

@@ -35,7 +35,6 @@ import ManageTeam from "@/components/admin/ManageTeam";
 import ContactUsSubmissions from "@/components/admin/ContactUsSubmissions";
 import AdvertiseLeads from "@/components/admin/AdvertiseLeads";
 import ShortsManager from "@/components/admin/ShortsManager";
-import PlaybookSubmissions from "@/components/admin/PlaybookSubmissions";
 import DatabaseBackups from "@/components/admin/DatabaseBackups";
 import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 
@@ -58,7 +57,6 @@ const adminNavItems: NavItem[] = [
   { id: "leads", label: "Advertise Leads", icon: TrendingUp },
   { id: "backups", label: "Database Backups", icon: Database },
   { id: "shorts", label: "Shorts & Reels", icon: Video },
-  { id: "playbook", label: "Playbook Signups", icon: Inbox },
 ];
 
 const menubarCategoryOptions: string[] = [
@@ -1417,10 +1415,6 @@ export default function AdminDashboard() {
 
       {activeTab === "shorts" && (
         <ShortsManager />
-      )}
-
-      {activeTab === "playbook" && (
-        <PlaybookSubmissions />
       )}
 
       {/* User Modals */}

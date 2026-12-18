@@ -133,10 +133,6 @@ function GlobalArticleLinkHandlerInner() {
       aria-busy="true"
       aria-label="Loading upcoming page"
     >
-      {/* Top Crimson Loading Bar */}
-      <div className="fixed top-0 left-0 right-0 h-[3px] bg-gray-100 z-[10000] overflow-hidden">
-        <div className="h-full w-2/3 bg-[#ce1126] animate-pulse" />
-      </div>
       <UpcomingPageSkeleton pathname={pendingPath} />
     </div>
   );

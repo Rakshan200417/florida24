@@ -17,5 +17,8 @@ frontend/out/
 !frontend/.env.example
 !backend/.env.example
 
-# Standalone Backend (kept strictly out of Git as requested)
+# Standalone Backend & Database Dumps (kept strictly out of Git as requested)
 backend/
+database/
+*.sql
+*.zip
